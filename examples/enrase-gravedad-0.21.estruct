@@ -1,0 +1,229 @@
+{
+  "format": "nexo-structural",
+  "version": "0.8",
+  "project": {
+    "name": "Voladizo con enrase y gravedad",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Voladizo de acero de 4 m con enrase superior. Gravedad por peso propio y carga uniforme Z.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC-01",
+      "name": "Acero de ejemplo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "R",
+      "name": "Rectangular 300 × 200 mm",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.2,
+      "material": "AC-01"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "BASE",
+      "x": 0,
+      "y": -3,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "CONTROL",
+      "x": 0,
+      "y": -3,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_SUPERIOR",
+      "x": 0,
+      "y": 2,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_SUPERIOR",
+      "x": 4,
+      "y": 2,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "COL",
+      "type": "column",
+      "start": "BASE",
+      "end": "CONTROL",
+      "section": "R"
+    },
+    {
+      "id": "SUPERIOR",
+      "type": "beam",
+      "start": "I_SUPERIOR",
+      "end": "J_SUPERIOR",
+      "section": "R",
+      "placement": {
+        "version": "0.1",
+        "point": "top",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Peso propio",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Densidad del ejemplo"
+      },
+      {
+        "id": "L",
+        "name": "Carga uniforme Z",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "Ensayo de gravedad"
+      }
+    ],
+    "loads": [
+      {
+        "id": "Q",
+        "target": "SUPERIOR",
+        "pattern": "L",
+        "type": "uniform",
+        "direction": "Z",
+        "value": -5,
+        "includesSelfWeight": false,
+        "source": "Carga del ensayo"
+      }
+    ],
+    "cases": [
+      {
+        "id": "G",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "source": "Caso del ensayo"
+      },
+      {
+        "id": "L",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Caso del ensayo"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "S",
+        "name": "Gravedad de prueba",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1
+          },
+          {
+            "case": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Superposición de ensayo"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC-01",
+        "gamma": 77,
+        "source": "Peso específico del ensayo"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Verificación Euler-Bernoulli sin diseño NEC"
+  }
+}

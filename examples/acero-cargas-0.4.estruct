@@ -1,0 +1,618 @@
+{
+  "format": "nexo-structural",
+  "version": "0.3",
+  "project": {
+    "name": "Acero · Cargas ficticias para aprender",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ejemplo funcional; no coeficientes NEC ni diseño validado.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC-01",
+      "name": "Acero de ejemplo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA-01",
+      "name": "Hormigón de ejemplo",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "COL-01",
+      "name": "Columna I · ejemplo",
+      "material": "AC-01",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.3,
+      "webThickness": 0.01,
+      "flangeThickness": 0.015
+    },
+    {
+      "id": "VIG-01",
+      "name": "Viga I · ejemplo",
+      "material": "AC-01",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.15,
+      "webThickness": 0.008,
+      "flangeThickness": 0.012
+    },
+    {
+      "id": "ARR-01",
+      "name": "Tubo cuadrado · ejemplo",
+      "material": "AC-01",
+      "shape": "RHS",
+      "depth": 0.15,
+      "width": 0.15,
+      "thickness": 0.006
+    },
+    {
+      "id": "HA-C01",
+      "name": "Columna de hormigón · ejemplo",
+      "material": "HA-01",
+      "shape": "RECT",
+      "depth": 0.4,
+      "width": 0.4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N000",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N001",
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N002",
+      "x": 10,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N010",
+      "x": 0,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N011",
+      "x": 5,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N012",
+      "x": 10,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N100",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N101",
+      "x": 5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N102",
+      "x": 10,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N110",
+      "x": 0,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N111",
+      "x": 5,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N112",
+      "x": 10,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N200",
+      "x": 0,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N201",
+      "x": 5,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N202",
+      "x": 10,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N210",
+      "x": 0,
+      "y": 5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N211",
+      "x": 5,
+      "y": 5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N212",
+      "x": 10,
+      "y": 5,
+      "z": 6,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "C1",
+      "type": "column",
+      "start": "N000",
+      "end": "N100",
+      "section": "COL-01"
+    },
+    {
+      "id": "C2",
+      "type": "column",
+      "start": "N001",
+      "end": "N101",
+      "section": "COL-01"
+    },
+    {
+      "id": "C3",
+      "type": "column",
+      "start": "N002",
+      "end": "N102",
+      "section": "COL-01"
+    },
+    {
+      "id": "C4",
+      "type": "column",
+      "start": "N010",
+      "end": "N110",
+      "section": "COL-01"
+    },
+    {
+      "id": "C5",
+      "type": "column",
+      "start": "N011",
+      "end": "N111",
+      "section": "COL-01"
+    },
+    {
+      "id": "C6",
+      "type": "column",
+      "start": "N012",
+      "end": "N112",
+      "section": "COL-01"
+    },
+    {
+      "id": "C7",
+      "type": "column",
+      "start": "N100",
+      "end": "N200",
+      "section": "COL-01"
+    },
+    {
+      "id": "C8",
+      "type": "column",
+      "start": "N101",
+      "end": "N201",
+      "section": "COL-01"
+    },
+    {
+      "id": "C9",
+      "type": "column",
+      "start": "N102",
+      "end": "N202",
+      "section": "COL-01"
+    },
+    {
+      "id": "C10",
+      "type": "column",
+      "start": "N110",
+      "end": "N210",
+      "section": "COL-01"
+    },
+    {
+      "id": "C11",
+      "type": "column",
+      "start": "N111",
+      "end": "N211",
+      "section": "COL-01"
+    },
+    {
+      "id": "C12",
+      "type": "column",
+      "start": "N112",
+      "end": "N212",
+      "section": "COL-01"
+    },
+    {
+      "id": "V1",
+      "type": "beam",
+      "start": "N100",
+      "end": "N101",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V2",
+      "type": "beam",
+      "start": "N101",
+      "end": "N102",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V3",
+      "type": "beam",
+      "start": "N110",
+      "end": "N111",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V4",
+      "type": "beam",
+      "start": "N111",
+      "end": "N112",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V5",
+      "type": "beam",
+      "start": "N100",
+      "end": "N110",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V6",
+      "type": "beam",
+      "start": "N101",
+      "end": "N111",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V7",
+      "type": "beam",
+      "start": "N102",
+      "end": "N112",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V8",
+      "type": "beam",
+      "start": "N200",
+      "end": "N201",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V9",
+      "type": "beam",
+      "start": "N201",
+      "end": "N202",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V10",
+      "type": "beam",
+      "start": "N210",
+      "end": "N211",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V11",
+      "type": "beam",
+      "start": "N211",
+      "end": "N212",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V12",
+      "type": "beam",
+      "start": "N200",
+      "end": "N210",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V13",
+      "type": "beam",
+      "start": "N201",
+      "end": "N211",
+      "section": "VIG-01"
+    },
+    {
+      "id": "V14",
+      "type": "beam",
+      "start": "N202",
+      "end": "N212",
+      "section": "VIG-01"
+    },
+    {
+      "id": "D1",
+      "type": "brace",
+      "start": "N000",
+      "end": "N101",
+      "section": "ARR-01"
+    },
+    {
+      "id": "D2",
+      "type": "brace",
+      "start": "N010",
+      "end": "N111",
+      "section": "ARR-01"
+    },
+    {
+      "id": "D3",
+      "type": "brace",
+      "start": "N100",
+      "end": "N201",
+      "section": "ARR-01"
+    },
+    {
+      "id": "D4",
+      "type": "brace",
+      "start": "N110",
+      "end": "N211",
+      "section": "ARR-01"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "L1",
+      "name": "Nivel 1",
+      "z": 3
+    },
+    {
+      "id": "L2",
+      "name": "Nivel 2",
+      "z": 6
+    }
+  ],
+  "grids": [
+    {
+      "id": "X1",
+      "name": "X1",
+      "axis": "x",
+      "position": 0
+    },
+    {
+      "id": "X2",
+      "name": "X2",
+      "axis": "x",
+      "position": 5
+    },
+    {
+      "id": "X3",
+      "name": "X3",
+      "axis": "x",
+      "position": 10
+    },
+    {
+      "id": "Y1",
+      "name": "Y1",
+      "axis": "y",
+      "position": 0
+    },
+    {
+      "id": "Y2",
+      "name": "Y2",
+      "axis": "y",
+      "position": 5
+    }
+  ],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:20:35.516Z",
+    "updatedAt": "2026-11-19T19:20:35.517Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.1",
+    "patterns": [
+      {
+        "id": "D",
+        "name": "Permanente ficticia",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Supuesto funcional; no norma"
+      },
+      {
+        "id": "L",
+        "name": "Uso ficticio",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "Supuesto funcional; no norma"
+      }
+    ],
+    "loads": [
+      {
+        "id": "Q1",
+        "pattern": "D",
+        "type": "uniform",
+        "target": "V1",
+        "direction": "Z",
+        "value": -2,
+        "includesSelfWeight": false,
+        "source": "Valor ficticio para probar q por longitud"
+      },
+      {
+        "id": "P1",
+        "pattern": "L",
+        "type": "nodal",
+        "target": "N100",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Valor ficticio para probar carga nodal"
+      }
+    ],
+    "cases": [
+      {
+        "id": "CD",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "D",
+            "factor": 1
+          }
+        ],
+        "source": "Caso funcional"
+      },
+      {
+        "id": "CL",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Caso funcional"
+      },
+      {
+        "id": "MOD",
+        "type": "modal",
+        "modes": 6,
+        "source": "Número de modos ilustrativo"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "EJ",
+        "name": "Suma funcional D + L, no normativa",
+        "purpose": "other",
+        "terms": [
+          {
+            "case": "CD",
+            "factor": 1
+          },
+          {
+            "case": "CL",
+            "factor": 1
+          }
+        ],
+        "source": "Solo demostración de edición de factores"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC-01",
+        "gamma": 77,
+        "source": "Supuesto ilustrativo, no catálogo certificado"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": [
+        {
+          "pattern": "D",
+          "factor": 1
+        },
+        {
+          "pattern": "L",
+          "factor": 0.25
+        }
+      ]
+    },
+    "reference": "Ejemplo ficticio. Todos los valores y factores deben sustituirse y revisarse para un proyecto real."
+  }
+}

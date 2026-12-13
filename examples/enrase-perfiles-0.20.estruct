@@ -1,0 +1,702 @@
+{
+  "format": "nexo-structural",
+  "version": "0.8",
+  "project": {
+    "name": "Enrase de perfiles I y RHS · contraste estático",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Cuatro voladizos ficticios de 4 m con una fuerza axial de 10 kN por extremo libre. La columna fija las dos cotas de referencia.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC-01",
+      "name": "Acero de ejemplo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "R",
+      "name": "Rectangular 300 × 200 mm",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.2,
+      "material": "AC-01"
+    },
+    {
+      "id": "I300",
+      "name": "I simétrico 300 × 150",
+      "shape": "I",
+      "width": 0.15,
+      "depth": 0.3,
+      "flangeThickness": 0.012,
+      "webThickness": 0.008,
+      "material": "AC-01"
+    },
+    {
+      "id": "RHS250",
+      "name": "RHS 250 × 150 × 8",
+      "shape": "RHS",
+      "width": 0.15,
+      "depth": 0.25,
+      "thickness": 0.008,
+      "material": "AC-01"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "BASE",
+      "x": 0,
+      "y": -3,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "CONTROL",
+      "x": 0,
+      "y": -3,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_CENTRO",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_CENTRO",
+      "x": 4,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_SUPERIOR",
+      "x": 0,
+      "y": 2,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_SUPERIOR",
+      "x": 4,
+      "y": 2,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_INFERIOR",
+      "x": 0,
+      "y": 4,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_INFERIOR",
+      "x": 4,
+      "y": 4,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_DESPLAZADO",
+      "x": 0,
+      "y": 6,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_DESPLAZADO",
+      "x": 4,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_CENTRO_I300",
+      "x": 0,
+      "y": 10,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_CENTRO_I300",
+      "x": 4,
+      "y": 10,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_SUPERIOR_I300",
+      "x": 0,
+      "y": 12,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_SUPERIOR_I300",
+      "x": 4,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_INFERIOR_I300",
+      "x": 0,
+      "y": 14,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_INFERIOR_I300",
+      "x": 4,
+      "y": 14,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_DESPLAZADO_I300",
+      "x": 0,
+      "y": 16,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_DESPLAZADO_I300",
+      "x": 4,
+      "y": 16,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_CENTRO_RHS250",
+      "x": 0,
+      "y": 20,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_CENTRO_RHS250",
+      "x": 4,
+      "y": 20,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_SUPERIOR_RHS250",
+      "x": 0,
+      "y": 22,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_SUPERIOR_RHS250",
+      "x": 4,
+      "y": 22,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_INFERIOR_RHS250",
+      "x": 0,
+      "y": 24,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_INFERIOR_RHS250",
+      "x": 4,
+      "y": 24,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "I_DESPLAZADO_RHS250",
+      "x": 0,
+      "y": 26,
+      "z": 3,
+      "support": "fixed"
+    },
+    {
+      "id": "J_DESPLAZADO_RHS250",
+      "x": 4,
+      "y": 26,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "COL",
+      "type": "column",
+      "start": "BASE",
+      "end": "CONTROL",
+      "section": "R"
+    },
+    {
+      "id": "CENTRO",
+      "type": "beam",
+      "start": "I_CENTRO",
+      "end": "J_CENTRO",
+      "section": "R",
+      "placement": {
+        "version": "0.1",
+        "point": "center",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "SUPERIOR",
+      "type": "beam",
+      "start": "I_SUPERIOR",
+      "end": "J_SUPERIOR",
+      "section": "R",
+      "placement": {
+        "version": "0.1",
+        "point": "top",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "INFERIOR",
+      "type": "beam",
+      "start": "I_INFERIOR",
+      "end": "J_INFERIOR",
+      "section": "R",
+      "placement": {
+        "version": "0.1",
+        "point": "bottom",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "DESPLAZADO",
+      "type": "beam",
+      "start": "I_DESPLAZADO",
+      "end": "J_DESPLAZADO",
+      "section": "R",
+      "placement": {
+        "version": "0.1",
+        "point": "center",
+        "angle": 0,
+        "offsetI": [
+          0.1,
+          0
+        ],
+        "offsetJ": [
+          0.1,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "CENTRO_I300",
+      "type": "beam",
+      "start": "I_CENTRO_I300",
+      "end": "J_CENTRO_I300",
+      "section": "I300",
+      "placement": {
+        "version": "0.1",
+        "point": "center",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "SUPERIOR_I300",
+      "type": "beam",
+      "start": "I_SUPERIOR_I300",
+      "end": "J_SUPERIOR_I300",
+      "section": "I300",
+      "placement": {
+        "version": "0.1",
+        "point": "top",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "INFERIOR_I300",
+      "type": "beam",
+      "start": "I_INFERIOR_I300",
+      "end": "J_INFERIOR_I300",
+      "section": "I300",
+      "placement": {
+        "version": "0.1",
+        "point": "bottom",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "DESPLAZADO_I300",
+      "type": "beam",
+      "start": "I_DESPLAZADO_I300",
+      "end": "J_DESPLAZADO_I300",
+      "section": "I300",
+      "placement": {
+        "version": "0.1",
+        "point": "center",
+        "angle": 0,
+        "offsetI": [
+          0.1,
+          0
+        ],
+        "offsetJ": [
+          0.1,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "CENTRO_RHS250",
+      "type": "beam",
+      "start": "I_CENTRO_RHS250",
+      "end": "J_CENTRO_RHS250",
+      "section": "RHS250",
+      "placement": {
+        "version": "0.1",
+        "point": "center",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "SUPERIOR_RHS250",
+      "type": "beam",
+      "start": "I_SUPERIOR_RHS250",
+      "end": "J_SUPERIOR_RHS250",
+      "section": "RHS250",
+      "placement": {
+        "version": "0.1",
+        "point": "top",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "INFERIOR_RHS250",
+      "type": "beam",
+      "start": "I_INFERIOR_RHS250",
+      "end": "J_INFERIOR_RHS250",
+      "section": "RHS250",
+      "placement": {
+        "version": "0.1",
+        "point": "bottom",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    },
+    {
+      "id": "DESPLAZADO_RHS250",
+      "type": "beam",
+      "start": "I_DESPLAZADO_RHS250",
+      "end": "J_DESPLAZADO_RHS250",
+      "section": "RHS250",
+      "placement": {
+        "version": "0.1",
+        "point": "center",
+        "angle": 0,
+        "offsetI": [
+          0.1,
+          0
+        ],
+        "offsetJ": [
+          0.1,
+          0
+        ],
+        "source": "Contraste analítico de ETABS"
+      }
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "P",
+        "name": "Prueba horizontal",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Ejemplo analítico"
+      }
+    ],
+    "loads": [
+      {
+        "id": "F_CENTRO",
+        "type": "nodal",
+        "target": "J_CENTRO",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_SUPERIOR",
+        "type": "nodal",
+        "target": "J_SUPERIOR",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_INFERIOR",
+        "type": "nodal",
+        "target": "J_INFERIOR",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_DESPLAZADO",
+        "type": "nodal",
+        "target": "J_DESPLAZADO",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_CENTRO_I300",
+        "type": "nodal",
+        "target": "J_CENTRO_I300",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_SUPERIOR_I300",
+        "type": "nodal",
+        "target": "J_SUPERIOR_I300",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_INFERIOR_I300",
+        "type": "nodal",
+        "target": "J_INFERIOR_I300",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_DESPLAZADO_I300",
+        "type": "nodal",
+        "target": "J_DESPLAZADO_I300",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_CENTRO_RHS250",
+        "type": "nodal",
+        "target": "J_CENTRO_RHS250",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_SUPERIOR_RHS250",
+        "type": "nodal",
+        "target": "J_SUPERIOR_RHS250",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_INFERIOR_RHS250",
+        "type": "nodal",
+        "target": "J_INFERIOR_RHS250",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      },
+      {
+        "id": "F_DESPLAZADO_RHS250",
+        "type": "nodal",
+        "target": "J_DESPLAZADO_RHS250",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial de 10 kN"
+      }
+    ],
+    "cases": [
+      {
+        "id": "C",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "P",
+            "factor": 1
+          }
+        ],
+        "source": "Caso de prueba lineal"
+      }
+    ],
+    "combinations": [],
+    "spectra": [],
+    "densities": [],
+    "selfWeight": "disabled",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Verificación Euler-Bernoulli sin diseño NEC"
+  }
+}

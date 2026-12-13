@@ -1,0 +1,766 @@
+{
+  "format": "nexo-structural",
+  "version": "0.5",
+  "project": {
+    "name": "P-Delta elástico: dos mallas de voladizo",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ensayo ficticio de columnas de 3 m, secciones 100 × 100 mm. Cargas completas proporcionales P=50 kN y H=±1 kN. No diseño NEC.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero de ensayo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "R",
+      "name": "Cuadrado macizo ficticio 100 mm",
+      "material": "AC",
+      "shape": "RECT",
+      "depth": 0.1,
+      "width": 0.1
+    }
+  ],
+  "nodes": [
+    {
+      "id": "M12_0",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "M12_1",
+      "x": 0,
+      "y": 0,
+      "z": 0.25,
+      "support": "free"
+    },
+    {
+      "id": "M12_2",
+      "x": 0,
+      "y": 0,
+      "z": 0.5,
+      "support": "free"
+    },
+    {
+      "id": "M12_3",
+      "x": 0,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "M12_4",
+      "x": 0,
+      "y": 0,
+      "z": 1,
+      "support": "free"
+    },
+    {
+      "id": "M12_5",
+      "x": 0,
+      "y": 0,
+      "z": 1.25,
+      "support": "free"
+    },
+    {
+      "id": "M12_6",
+      "x": 0,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "M12_7",
+      "x": 0,
+      "y": 0,
+      "z": 1.75,
+      "support": "free"
+    },
+    {
+      "id": "M12_8",
+      "x": 0,
+      "y": 0,
+      "z": 2,
+      "support": "free"
+    },
+    {
+      "id": "M12_9",
+      "x": 0,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "M12_10",
+      "x": 0,
+      "y": 0,
+      "z": 2.5,
+      "support": "free"
+    },
+    {
+      "id": "M12_11",
+      "x": 0,
+      "y": 0,
+      "z": 2.75,
+      "support": "free"
+    },
+    {
+      "id": "M12_12",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "M24_0",
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "M24_1",
+      "x": 2,
+      "y": 0,
+      "z": 0.125,
+      "support": "free"
+    },
+    {
+      "id": "M24_2",
+      "x": 2,
+      "y": 0,
+      "z": 0.25,
+      "support": "free"
+    },
+    {
+      "id": "M24_3",
+      "x": 2,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "M24_4",
+      "x": 2,
+      "y": 0,
+      "z": 0.5,
+      "support": "free"
+    },
+    {
+      "id": "M24_5",
+      "x": 2,
+      "y": 0,
+      "z": 0.625,
+      "support": "free"
+    },
+    {
+      "id": "M24_6",
+      "x": 2,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "M24_7",
+      "x": 2,
+      "y": 0,
+      "z": 0.875,
+      "support": "free"
+    },
+    {
+      "id": "M24_8",
+      "x": 2,
+      "y": 0,
+      "z": 1,
+      "support": "free"
+    },
+    {
+      "id": "M24_9",
+      "x": 2,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "M24_10",
+      "x": 2,
+      "y": 0,
+      "z": 1.25,
+      "support": "free"
+    },
+    {
+      "id": "M24_11",
+      "x": 2,
+      "y": 0,
+      "z": 1.375,
+      "support": "free"
+    },
+    {
+      "id": "M24_12",
+      "x": 2,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "M24_13",
+      "x": 2,
+      "y": 0,
+      "z": 1.625,
+      "support": "free"
+    },
+    {
+      "id": "M24_14",
+      "x": 2,
+      "y": 0,
+      "z": 1.75,
+      "support": "free"
+    },
+    {
+      "id": "M24_15",
+      "x": 2,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "M24_16",
+      "x": 2,
+      "y": 0,
+      "z": 2,
+      "support": "free"
+    },
+    {
+      "id": "M24_17",
+      "x": 2,
+      "y": 0,
+      "z": 2.125,
+      "support": "free"
+    },
+    {
+      "id": "M24_18",
+      "x": 2,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "M24_19",
+      "x": 2,
+      "y": 0,
+      "z": 2.375,
+      "support": "free"
+    },
+    {
+      "id": "M24_20",
+      "x": 2,
+      "y": 0,
+      "z": 2.5,
+      "support": "free"
+    },
+    {
+      "id": "M24_21",
+      "x": 2,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "M24_22",
+      "x": 2,
+      "y": 0,
+      "z": 2.75,
+      "support": "free"
+    },
+    {
+      "id": "M24_23",
+      "x": 2,
+      "y": 0,
+      "z": 2.875,
+      "support": "free"
+    },
+    {
+      "id": "M24_24",
+      "x": 2,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "M12_E0",
+      "type": "column",
+      "start": "M12_0",
+      "end": "M12_1",
+      "section": "R"
+    },
+    {
+      "id": "M12_E1",
+      "type": "column",
+      "start": "M12_1",
+      "end": "M12_2",
+      "section": "R"
+    },
+    {
+      "id": "M12_E2",
+      "type": "column",
+      "start": "M12_2",
+      "end": "M12_3",
+      "section": "R"
+    },
+    {
+      "id": "M12_E3",
+      "type": "column",
+      "start": "M12_3",
+      "end": "M12_4",
+      "section": "R"
+    },
+    {
+      "id": "M12_E4",
+      "type": "column",
+      "start": "M12_4",
+      "end": "M12_5",
+      "section": "R"
+    },
+    {
+      "id": "M12_E5",
+      "type": "column",
+      "start": "M12_5",
+      "end": "M12_6",
+      "section": "R"
+    },
+    {
+      "id": "M12_E6",
+      "type": "column",
+      "start": "M12_6",
+      "end": "M12_7",
+      "section": "R"
+    },
+    {
+      "id": "M12_E7",
+      "type": "column",
+      "start": "M12_7",
+      "end": "M12_8",
+      "section": "R"
+    },
+    {
+      "id": "M12_E8",
+      "type": "column",
+      "start": "M12_8",
+      "end": "M12_9",
+      "section": "R"
+    },
+    {
+      "id": "M12_E9",
+      "type": "column",
+      "start": "M12_9",
+      "end": "M12_10",
+      "section": "R"
+    },
+    {
+      "id": "M12_E10",
+      "type": "column",
+      "start": "M12_10",
+      "end": "M12_11",
+      "section": "R"
+    },
+    {
+      "id": "M12_E11",
+      "type": "column",
+      "start": "M12_11",
+      "end": "M12_12",
+      "section": "R"
+    },
+    {
+      "id": "M24_E0",
+      "type": "column",
+      "start": "M24_0",
+      "end": "M24_1",
+      "section": "R"
+    },
+    {
+      "id": "M24_E1",
+      "type": "column",
+      "start": "M24_1",
+      "end": "M24_2",
+      "section": "R"
+    },
+    {
+      "id": "M24_E2",
+      "type": "column",
+      "start": "M24_2",
+      "end": "M24_3",
+      "section": "R"
+    },
+    {
+      "id": "M24_E3",
+      "type": "column",
+      "start": "M24_3",
+      "end": "M24_4",
+      "section": "R"
+    },
+    {
+      "id": "M24_E4",
+      "type": "column",
+      "start": "M24_4",
+      "end": "M24_5",
+      "section": "R"
+    },
+    {
+      "id": "M24_E5",
+      "type": "column",
+      "start": "M24_5",
+      "end": "M24_6",
+      "section": "R"
+    },
+    {
+      "id": "M24_E6",
+      "type": "column",
+      "start": "M24_6",
+      "end": "M24_7",
+      "section": "R"
+    },
+    {
+      "id": "M24_E7",
+      "type": "column",
+      "start": "M24_7",
+      "end": "M24_8",
+      "section": "R"
+    },
+    {
+      "id": "M24_E8",
+      "type": "column",
+      "start": "M24_8",
+      "end": "M24_9",
+      "section": "R"
+    },
+    {
+      "id": "M24_E9",
+      "type": "column",
+      "start": "M24_9",
+      "end": "M24_10",
+      "section": "R"
+    },
+    {
+      "id": "M24_E10",
+      "type": "column",
+      "start": "M24_10",
+      "end": "M24_11",
+      "section": "R"
+    },
+    {
+      "id": "M24_E11",
+      "type": "column",
+      "start": "M24_11",
+      "end": "M24_12",
+      "section": "R"
+    },
+    {
+      "id": "M24_E12",
+      "type": "column",
+      "start": "M24_12",
+      "end": "M24_13",
+      "section": "R"
+    },
+    {
+      "id": "M24_E13",
+      "type": "column",
+      "start": "M24_13",
+      "end": "M24_14",
+      "section": "R"
+    },
+    {
+      "id": "M24_E14",
+      "type": "column",
+      "start": "M24_14",
+      "end": "M24_15",
+      "section": "R"
+    },
+    {
+      "id": "M24_E15",
+      "type": "column",
+      "start": "M24_15",
+      "end": "M24_16",
+      "section": "R"
+    },
+    {
+      "id": "M24_E16",
+      "type": "column",
+      "start": "M24_16",
+      "end": "M24_17",
+      "section": "R"
+    },
+    {
+      "id": "M24_E17",
+      "type": "column",
+      "start": "M24_17",
+      "end": "M24_18",
+      "section": "R"
+    },
+    {
+      "id": "M24_E18",
+      "type": "column",
+      "start": "M24_18",
+      "end": "M24_19",
+      "section": "R"
+    },
+    {
+      "id": "M24_E19",
+      "type": "column",
+      "start": "M24_19",
+      "end": "M24_20",
+      "section": "R"
+    },
+    {
+      "id": "M24_E20",
+      "type": "column",
+      "start": "M24_20",
+      "end": "M24_21",
+      "section": "R"
+    },
+    {
+      "id": "M24_E21",
+      "type": "column",
+      "start": "M24_21",
+      "end": "M24_22",
+      "section": "R"
+    },
+    {
+      "id": "M24_E22",
+      "type": "column",
+      "start": "M24_22",
+      "end": "M24_23",
+      "section": "R"
+    },
+    {
+      "id": "M24_E23",
+      "type": "column",
+      "start": "M24_23",
+      "end": "M24_24",
+      "section": "R"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Axial de ensayo",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "P=50 kN por voladizo"
+      },
+      {
+        "id": "H",
+        "name": "Lateral de ensayo",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "H=1 kN por voladizo"
+      }
+    ],
+    "loads": [
+      {
+        "id": "M12_P",
+        "type": "nodal",
+        "target": "M12_12",
+        "pattern": "G",
+        "direction": "Z",
+        "value": -50,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial ficticia"
+      },
+      {
+        "id": "M12_H",
+        "type": "nodal",
+        "target": "M12_12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Fuerza lateral ficticia"
+      },
+      {
+        "id": "M24_P",
+        "type": "nodal",
+        "target": "M24_24",
+        "pattern": "G",
+        "direction": "Z",
+        "value": -50,
+        "includesSelfWeight": false,
+        "source": "Fuerza axial ficticia"
+      },
+      {
+        "id": "M24_H",
+        "type": "nodal",
+        "target": "M24_24",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Fuerza lateral ficticia"
+      }
+    ],
+    "cases": [
+      {
+        "id": "LIN_POS",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": 1
+          }
+        ],
+        "source": "Referencia elástica sin segundo orden"
+      },
+      {
+        "id": "PD_POS",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": 1
+          }
+        ],
+        "referenceCase": "LIN_POS",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-7
+        },
+        "source": "P-Delta desde cero, carga total proporcional, sin plasticidad"
+      },
+      {
+        "id": "LIN_NEG",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": -1
+          }
+        ],
+        "source": "Referencia elástica sin segundo orden"
+      },
+      {
+        "id": "PD_NEG",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": -1
+          }
+        ],
+        "referenceCase": "LIN_NEG",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-7
+        },
+        "source": "P-Delta desde cero, carga total proporcional, sin plasticidad"
+      }
+    ],
+    "combinations": [],
+    "spectra": [],
+    "densities": [],
+    "selfWeight": "disabled",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Ensayo ficticio; Euler-Bernoulli de viga-columna como referencia aproximada esbelta, comparando mallas 12 y 24. Sin peso propio para aislar P-Delta.",
+    "driftChecks": [
+      {
+        "id": "DERIVA_M12",
+        "bottom": "M12_0",
+        "top": "M12_12",
+        "direction": "X",
+        "limit": 0.002,
+        "source": "Umbral ficticio de ensayo 0.002, no NEC"
+      },
+      {
+        "id": "DERIVA_M24",
+        "bottom": "M24_0",
+        "top": "M24_24",
+        "direction": "X",
+        "limit": 0.002,
+        "source": "Umbral ficticio de ensayo 0.002, no NEC"
+      }
+    ]
+  }
+}

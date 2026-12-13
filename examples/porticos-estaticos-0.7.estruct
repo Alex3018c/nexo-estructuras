@@ -1,0 +1,484 @@
+{
+  "format": "nexo-structural",
+  "version": "0.4",
+  "project": {
+    "name": "Pórticos de referencia: acero rígido/articulado y hormigón",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Tres pórticos independientes de ensayo, de 4 m × 3 m, bases empotradas; no representan un edificio. Cargas y combinaciones ficticias. Sin P-Delta ni diseño NEC.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero elástico ficticio",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA",
+      "name": "Hormigón elástico bruto ficticio",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "SAC",
+      "name": "Cuadrado acero 300 mm ficticio",
+      "material": "AC",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.3
+    },
+    {
+      "id": "SHA",
+      "name": "Cuadrado hormigón 300 mm bruto",
+      "material": "HA",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ART_BI",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "ART_BJ",
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "ART_TI",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "ART_TJ",
+      "x": 4,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "RIG_BI",
+      "x": 0,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "RIG_BJ",
+      "x": 4,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "RIG_TI",
+      "x": 0,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "RIG_TJ",
+      "x": 4,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "HOR_BI",
+      "x": 0,
+      "y": 10,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "HOR_BJ",
+      "x": 4,
+      "y": 10,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "HOR_TI",
+      "x": 0,
+      "y": 10,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "HOR_TJ",
+      "x": 4,
+      "y": 10,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "ART_CI",
+      "type": "column",
+      "start": "ART_BI",
+      "end": "ART_TI",
+      "section": "SAC"
+    },
+    {
+      "id": "ART_CD",
+      "type": "column",
+      "start": "ART_BJ",
+      "end": "ART_TJ",
+      "section": "SAC"
+    },
+    {
+      "id": "ART_V",
+      "type": "beam",
+      "start": "ART_TI",
+      "end": "ART_TJ",
+      "section": "SAC",
+      "releases": {
+        "i": {
+          "m2": true,
+          "m3": true
+        },
+        "j": {
+          "m2": true,
+          "m3": true
+        }
+      }
+    },
+    {
+      "id": "RIG_CI",
+      "type": "column",
+      "start": "RIG_BI",
+      "end": "RIG_TI",
+      "section": "SAC"
+    },
+    {
+      "id": "RIG_CD",
+      "type": "column",
+      "start": "RIG_BJ",
+      "end": "RIG_TJ",
+      "section": "SAC"
+    },
+    {
+      "id": "RIG_V",
+      "type": "beam",
+      "start": "RIG_TI",
+      "end": "RIG_TJ",
+      "section": "SAC"
+    },
+    {
+      "id": "HOR_CI",
+      "type": "column",
+      "start": "HOR_BI",
+      "end": "HOR_TI",
+      "section": "SHA"
+    },
+    {
+      "id": "HOR_CD",
+      "type": "column",
+      "start": "HOR_BJ",
+      "end": "HOR_TJ",
+      "section": "SHA"
+    },
+    {
+      "id": "HOR_V",
+      "type": "beam",
+      "start": "HOR_TI",
+      "end": "HOR_TJ",
+      "section": "SHA"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "L1",
+      "name": "Ensayo",
+      "z": 3
+    }
+  ],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.1",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Gravedad ficticia",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Peso propio y q=5 kN/m de ensayo"
+      },
+      {
+        "id": "X",
+        "name": "Lateral X ficticia",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "10 kN por pórtico"
+      },
+      {
+        "id": "Y",
+        "name": "Transversal Y ficticia",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "2 kN/m sobre vigas"
+      }
+    ],
+    "loads": [
+      {
+        "id": "ART_Q",
+        "type": "uniform",
+        "target": "ART_V",
+        "pattern": "G",
+        "direction": "Z",
+        "value": -5,
+        "includesSelfWeight": false,
+        "source": "Carga ficticia de ensayo 5 kN/m"
+      },
+      {
+        "id": "ART_F",
+        "type": "nodal",
+        "target": "ART_TI",
+        "pattern": "X",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza ficticia de ensayo 10 kN"
+      },
+      {
+        "id": "ART_Y",
+        "type": "uniform",
+        "target": "ART_V",
+        "pattern": "Y",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Carga transversal ficticia 2 kN/m"
+      },
+      {
+        "id": "RIG_Q",
+        "type": "uniform",
+        "target": "RIG_V",
+        "pattern": "G",
+        "direction": "Z",
+        "value": -5,
+        "includesSelfWeight": false,
+        "source": "Carga ficticia de ensayo 5 kN/m"
+      },
+      {
+        "id": "RIG_F",
+        "type": "nodal",
+        "target": "RIG_TI",
+        "pattern": "X",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza ficticia de ensayo 10 kN"
+      },
+      {
+        "id": "RIG_Y",
+        "type": "uniform",
+        "target": "RIG_V",
+        "pattern": "Y",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Carga transversal ficticia 2 kN/m"
+      },
+      {
+        "id": "HOR_Q",
+        "type": "uniform",
+        "target": "HOR_V",
+        "pattern": "G",
+        "direction": "Z",
+        "value": -5,
+        "includesSelfWeight": false,
+        "source": "Carga ficticia de ensayo 5 kN/m"
+      },
+      {
+        "id": "HOR_F",
+        "type": "nodal",
+        "target": "HOR_TI",
+        "pattern": "X",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza ficticia de ensayo 10 kN"
+      },
+      {
+        "id": "HOR_Y",
+        "type": "uniform",
+        "target": "HOR_V",
+        "pattern": "Y",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Carga transversal ficticia 2 kN/m"
+      }
+    ],
+    "cases": [
+      {
+        "id": "G",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "source": "Caso lineal de verificación, sin P-Delta"
+      },
+      {
+        "id": "X",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "X",
+            "factor": 1
+          }
+        ],
+        "source": "Caso lineal de verificación, sin P-Delta"
+      },
+      {
+        "id": "Y",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "Y",
+            "factor": 1
+          }
+        ],
+        "source": "Caso lineal de verificación, sin P-Delta"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "B",
+        "name": "Suma de ensayo",
+        "purpose": "other",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1.2
+          },
+          {
+            "case": "X",
+            "factor": 1
+          },
+          {
+            "case": "Y",
+            "factor": 0.5
+          }
+        ],
+        "source": "Factores ficticios, no NEC"
+      },
+      {
+        "id": "NEG",
+        "name": "Reversión de ensayo",
+        "purpose": "other",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1
+          },
+          {
+            "case": "X",
+            "factor": -1
+          },
+          {
+            "case": "Y",
+            "factor": -1
+          }
+        ],
+        "source": "Factores ficticios, no NEC"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 77,
+        "source": "Supuesto de ensayo kN/m3"
+      },
+      {
+        "id": "HA",
+        "gamma": 24,
+        "source": "Supuesto de ensayo kN/m3"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Benchmark de tres pórticos independientes de ejes, sin offsets. Referencia plana elástica con deformación por cortante y condensación de liberaciones. Sin dimensionamiento NEC."
+  }
+}

@@ -1,0 +1,2 @@
+# Si Nexo no detecta ETABS, escribe la ruta completa a ETABS.exe en una línea.
+# Ejemplo: C:\Program Files\Computers and Structures\ETABS 23\ETABS.exe

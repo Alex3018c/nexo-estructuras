@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{tributaryModel}=require('../tests/reference/house-tributary');
+function verify(a,b){
+ const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../examples/vivienda-deck-0.13.estruct'),'utf8')),reference=tributaryModel(m),hash=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
+ for(const [r,input]of [[a,m],[b,reference]])if(r.status!=='passed'||r.serviceValidation?.status!=='passed'||r.staticResults?.status!=='passed'||r.sourceHash!==hash(input)||!r.comparisons?.length||r.comparisons.some(c=>c.pass!==true))throw Error('Informe sin aprobación o entradas distintas.');
+ let comparisons=0,maxU=0,maxForce=0;const checks=[];
+ function near(field,x,y,absolute){const tolerance=Math.max(absolute,Math.abs(y)*1e-6),pass=Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=tolerance;checks.push({field,actual:x,expected:y,tolerance,pass});if(!pass)throw Error('No coincide '+field)}
+ const outputs=r=>[...r.staticResults.cases,...r.staticResults.combinations];if(outputs(a).length!==11||outputs(b).length!==11)throw Error('Salidas inesperadas.');
+ for(const x of outputs(a)){const matches=outputs(b).filter(v=>v.case===x.case&&v.kind===x.kind);if(matches.length!==1)throw Error('Salida de referencia ambigua.');const y=matches[0];if(x.displacements.length!==m.nodes.length||y.displacements.length!==m.nodes.length||x.frameForces.length!==m.elements.length*5||y.frameForces.length!==m.elements.length*5)throw Error('Resultados incompletos.');
+  for(const n of x.displacements){const nodes=y.displacements.filter(d=>d.node===n.node);if(nodes.length!==1)throw Error('Nodo de referencia ausente o repetido.');for(const field of ['u','rotation'])for(let i=0;i<3;i++){near(x.case+'.'+n.node+'.'+field+'.'+i,n[field][i],nodes[0][field][i],1e-9);maxU=Math.max(maxU,Math.abs(n[field][i]-nodes[0][field][i]));comparisons++}}
+  for(const row of x.frameForces){const rows=y.frameForces.filter(d=>d.frame===row.frame&&Math.abs(d.station-row.station)<1e-8);if(rows.length!==1)throw Error('Estación de referencia ausente o repetida.');for(let i=0;i<6;i++){near(x.case+'.'+row.frame+'.'+row.station+'.force.'+i,row.force[i],rows[0].force[i],1e-4);maxForce=Math.max(maxForce,Math.abs(row.force[i]-rows[0].force[i]));comparisons++}}
+ }
+ return {status:'passed',distributionComparisons:comparisons,maxDifferenceDisplacementOrRotation:maxU,maxDifferenceForce:maxForce,tolerances:'u/giros max(1e-9 m/rad,1e-6 relativo); fuerzas/momentos max(1e-4 kN/kNm,1e-6 relativo).',scope:'Comparación de reparto: cargas superficiales nativas frente a q*ancho/2 en vigas. Se conserva el mismo ETABS, membranas y diafragmas; no es una referencia estructural de otro solver.',sourceHash:a.sourceHash,referenceSourceHash:b.sourceHash,checks};
+}
+if(require.main===module){const [a,b,out]=process.argv.slice(2);if(!a||!b||!out)throw Error('Indica informe nativo, informe tributario y salida.');const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')),r=verify(read(a),read(b));fs.writeFileSync(out,JSON.stringify(r,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({...r,checks:undefined}))}
+module.exports={verify};

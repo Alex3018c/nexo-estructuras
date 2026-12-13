@@ -1,0 +1,395 @@
+{
+  "format": "nexo-structural",
+  "version": "0.8",
+  "project": {
+    "name": "Encuentro ilustrativo viga–correa · puntos de enrase",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ejemplo geométrico: vigas enrasadas por arriba y correas por abajo sobre el plano Z=3 m. Cargas, conexiones constructivas y cálculo excéntrico pendientes. No utilizar como diseño.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC-01",
+      "name": "Acero de ejemplo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA-01",
+      "name": "Hormigón de ejemplo",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "COL-01",
+      "name": "Columna I · ejemplo",
+      "material": "AC-01",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.3,
+      "webThickness": 0.01,
+      "flangeThickness": 0.015
+    },
+    {
+      "id": "VIG-01",
+      "name": "Viga I · ejemplo",
+      "material": "AC-01",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.15,
+      "webThickness": 0.008,
+      "flangeThickness": 0.012
+    },
+    {
+      "id": "ARR-01",
+      "name": "Tubo cuadrado · ejemplo",
+      "material": "AC-01",
+      "shape": "RHS",
+      "depth": 0.15,
+      "width": 0.15,
+      "thickness": 0.006
+    },
+    {
+      "id": "HA-C01",
+      "name": "Columna de hormigón · ejemplo",
+      "material": "HA-01",
+      "shape": "RECT",
+      "depth": 0.4,
+      "width": 0.4
+    },
+    {
+      "id": "COR150",
+      "name": "Correa tubular ilustrativa 150x75x3",
+      "shape": "RHS",
+      "material": "AC-01",
+      "depth": 0.15,
+      "width": 0.075,
+      "provenance": {
+        "author": "",
+        "reference": "Edición de barras",
+        "assumptions": "Asignación pendiente de recálculo",
+        "status": "pending"
+      },
+      "thickness": 0.003
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N000",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N001",
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N010",
+      "x": 0,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N011",
+      "x": 5,
+      "y": 5,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N100",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N101",
+      "x": 5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N110",
+      "x": 0,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N111",
+      "x": 5,
+      "y": 5,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "C1",
+      "type": "column",
+      "start": "N000",
+      "end": "N100",
+      "section": "COL-01"
+    },
+    {
+      "id": "C2",
+      "type": "column",
+      "start": "N001",
+      "end": "N101",
+      "section": "COL-01"
+    },
+    {
+      "id": "C4",
+      "type": "column",
+      "start": "N010",
+      "end": "N110",
+      "section": "COL-01"
+    },
+    {
+      "id": "C5",
+      "type": "column",
+      "start": "N011",
+      "end": "N111",
+      "section": "COL-01"
+    },
+    {
+      "id": "V1",
+      "type": "beam",
+      "start": "N100",
+      "end": "N101",
+      "section": "VIG-01",
+      "placement": {
+        "version": "0.1",
+        "point": "top",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Demostración de enrase, sin cálculo ni detalle constructivo"
+      },
+      "provenance": {
+        "author": "",
+        "reference": "Edición de barras",
+        "assumptions": "Asignación pendiente de recálculo",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "V3",
+      "type": "beam",
+      "start": "N110",
+      "end": "N111",
+      "section": "VIG-01",
+      "placement": {
+        "version": "0.1",
+        "point": "top",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Demostración de enrase, sin cálculo ni detalle constructivo"
+      },
+      "provenance": {
+        "author": "",
+        "reference": "Edición de barras",
+        "assumptions": "Asignación pendiente de recálculo",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "V5",
+      "type": "beam",
+      "start": "N100",
+      "end": "N110",
+      "section": "COR150",
+      "placement": {
+        "version": "0.1",
+        "point": "bottom",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Demostración de enrase, sin cálculo ni detalle constructivo"
+      },
+      "provenance": {
+        "author": "",
+        "reference": "Edición de barras",
+        "assumptions": "Asignación pendiente de recálculo",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "V6",
+      "type": "beam",
+      "start": "N101",
+      "end": "N111",
+      "section": "COR150",
+      "placement": {
+        "version": "0.1",
+        "point": "bottom",
+        "angle": 0,
+        "offsetI": [
+          0,
+          0
+        ],
+        "offsetJ": [
+          0,
+          0
+        ],
+        "source": "Demostración de enrase, sin cálculo ni detalle constructivo"
+      },
+      "provenance": {
+        "author": "",
+        "reference": "Edición de barras",
+        "assumptions": "Asignación pendiente de recálculo",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "D1",
+      "type": "brace",
+      "start": "N000",
+      "end": "N101",
+      "section": "ARR-01"
+    },
+    {
+      "id": "D2",
+      "type": "brace",
+      "start": "N010",
+      "end": "N111",
+      "section": "ARR-01"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "L1",
+      "name": "Nivel 1",
+      "z": 3
+    }
+  ],
+  "grids": [
+    {
+      "id": "X1",
+      "name": "X1",
+      "axis": "x",
+      "position": 0
+    },
+    {
+      "id": "X2",
+      "name": "X2",
+      "axis": "x",
+      "position": 5
+    },
+    {
+      "id": "Y1",
+      "name": "Y1",
+      "axis": "y",
+      "position": 0
+    },
+    {
+      "id": "Y2",
+      "name": "Y2",
+      "axis": "y",
+      "position": 5
+    }
+  ],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-21T05:13:15.695Z",
+    "updatedAt": "2026-11-21T05:13:15.696Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [],
+    "loads": [],
+    "cases": [],
+    "combinations": [],
+    "spectra": [],
+    "densities": [],
+    "selfWeight": "pending",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": ""
+  }
+}

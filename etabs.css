@@ -1,0 +1,24 @@
+#etabsDialog{max-width:760px}#etabsDialog p{line-height:1.6}#etabsStatus{padding:12px;background:#edf4eb;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#etabsPreview{font:12px/1.7 'Segoe UI',sans-serif;white-space:pre-wrap;max-height:220px;overflow:auto;color:#607565}.etabs-actions,#etabsResult{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}#etabsResult[hidden]{display:none}.etabs-check{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.6;margin:18px 0}.etabs-check input{margin-top:4px}#etabsInstance{max-width:100%}
+#etabsManual[hidden],#etabsManualConfirm[hidden]{display:none}
+
+#etabsDownloadPrevious[hidden]{display:none}
+#slabDialog{max-width:850px}#slabDialog p{line-height:1.6}#slabParameters,#slabPanelFields{margin:16px 0}
+#etabsImportDialog{width:min(850px,94vw)}
+#etabsImportCanvas{width:100%;height:auto;max-height:340px;border:1px solid #d3dfcf;border-radius:8px}
+#etabsImportIssues{padding-left:22px;max-height:230px;overflow:auto;font-size:13px;line-height:1.5}
+#etabsImportIssues li{margin-bottom:10px}
+#etabsImportIssues summary{cursor:pointer}
+#etabsImportIssues details p{margin:6px 0 0;overflow-wrap:anywhere}
+#etabsImportSummary{white-space:pre-wrap;overflow-wrap:anywhere}
+#dynamicDialog{width:min(880px,calc(100vw - 2rem))}
+.dynamic-input{margin:1rem 0;padding:.85rem 1rem;border:1px solid #d8e2ec;border-radius:10px}
+.dynamic-input summary{cursor:pointer;font-weight:650}
+.dynamic-preview{margin:.7rem 0;border:1px solid #d8e2ec;border-radius:8px;background:#f8fbfd}
+#dynamicCurve{display:block;width:100%;height:auto;max-height:180px}
+.modal-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.6rem}
+.modal-controls .field,.modal-playback .field{margin:.25rem 0}
+#modalCanvas{display:block;width:100%;height:clamp(250px,45vh,460px);border:1px solid #d8e2ec;border-radius:10px;background:#f6f9fc}
+.modal-playback{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin-top:.4rem}
+.modal-playback .field{flex:1;min-width:130px}
+#dynamicResults table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#dynamicResults :is(th,td){padding:.35rem .45rem;text-align:right;border-bottom:1px solid #d8e2ec}

@@ -1,0 +1,2119 @@
+{
+  "format": "nexo-structural",
+  "version": "0.6",
+  "project": {
+    "name": "Torsión elástica: pares de fuerzas en acero y hormigón",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ensayo ficticio de Saint-Venant, sin peso propio ni alabeo restringido. Reducciones arbitrarias; no NEC.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero elástico ficticio",
+      "type": "steel",
+      "E": 200000,
+      "fy": 355,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA",
+      "name": "Hormigón bruto ficticio",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "SAC",
+      "name": "Acero ficticio 300x200 mm",
+      "material": "AC",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.2
+    },
+    {
+      "id": "SHA",
+      "name": "Hormigón bruto 400x300 mm",
+      "material": "HA",
+      "shape": "RECT",
+      "depth": 0.4,
+      "width": 0.3
+    },
+    {
+      "id": "SA",
+      "name": "Brazo cuadrado acero 200 mm",
+      "material": "AC",
+      "shape": "RECT",
+      "depth": 0.2,
+      "width": 0.2
+    },
+    {
+      "id": "HA",
+      "name": "Brazo cuadrado hormigón 200 mm",
+      "material": "HA",
+      "shape": "RECT",
+      "depth": 0.2,
+      "width": 0.2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "S8_0",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "S8_1",
+      "x": 0,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "S8_2",
+      "x": 0,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "S8_3",
+      "x": 0,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "S8_4",
+      "x": 0,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "S8_5",
+      "x": 0,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "S8_6",
+      "x": 0,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "S8_7",
+      "x": 0,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "S8_8",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "S8_MINUS",
+      "x": 0,
+      "y": -1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "S8_PLUS",
+      "x": 0,
+      "y": 1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "SR8_0",
+      "x": 8,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "SR8_1",
+      "x": 8,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "SR8_2",
+      "x": 8,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "SR8_3",
+      "x": 8,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "SR8_4",
+      "x": 8,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "SR8_5",
+      "x": 8,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "SR8_6",
+      "x": 8,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "SR8_7",
+      "x": 8,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "SR8_8",
+      "x": 8,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "SR8_MINUS",
+      "x": 8,
+      "y": -1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "SR8_PLUS",
+      "x": 8,
+      "y": 1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "S16_0",
+      "x": 16,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "S16_1",
+      "x": 16,
+      "y": 0,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "S16_2",
+      "x": 16,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "S16_3",
+      "x": 16,
+      "y": 0,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "S16_4",
+      "x": 16,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "S16_5",
+      "x": 16,
+      "y": 0,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "S16_6",
+      "x": 16,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "S16_7",
+      "x": 16,
+      "y": 0,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "S16_8",
+      "x": 16,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "S16_9",
+      "x": 16,
+      "y": 0,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "S16_10",
+      "x": 16,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "S16_11",
+      "x": 16,
+      "y": 0,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "S16_12",
+      "x": 16,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "S16_13",
+      "x": 16,
+      "y": 0,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "S16_14",
+      "x": 16,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "S16_15",
+      "x": 16,
+      "y": 0,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "S16_16",
+      "x": 16,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "S16_MINUS",
+      "x": 16,
+      "y": -1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "S16_PLUS",
+      "x": 16,
+      "y": 1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "SR16_0",
+      "x": 24,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "SR16_1",
+      "x": 24,
+      "y": 0,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "SR16_2",
+      "x": 24,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "SR16_3",
+      "x": 24,
+      "y": 0,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "SR16_4",
+      "x": 24,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "SR16_5",
+      "x": 24,
+      "y": 0,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "SR16_6",
+      "x": 24,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "SR16_7",
+      "x": 24,
+      "y": 0,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "SR16_8",
+      "x": 24,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "SR16_9",
+      "x": 24,
+      "y": 0,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "SR16_10",
+      "x": 24,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "SR16_11",
+      "x": 24,
+      "y": 0,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "SR16_12",
+      "x": 24,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "SR16_13",
+      "x": 24,
+      "y": 0,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "SR16_14",
+      "x": 24,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "SR16_15",
+      "x": 24,
+      "y": 0,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "SR16_16",
+      "x": 24,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "SR16_MINUS",
+      "x": 24,
+      "y": -1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "SR16_PLUS",
+      "x": 24,
+      "y": 1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "C8_0",
+      "x": 32,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "C8_1",
+      "x": 32,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "C8_2",
+      "x": 32,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "C8_3",
+      "x": 32,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "C8_4",
+      "x": 32,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "C8_5",
+      "x": 32,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "C8_6",
+      "x": 32,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "C8_7",
+      "x": 32,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "C8_8",
+      "x": 32,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "C8_MINUS",
+      "x": 32,
+      "y": -1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "C8_PLUS",
+      "x": 32,
+      "y": 1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "CR8_0",
+      "x": 40,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "CR8_1",
+      "x": 40,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "CR8_2",
+      "x": 40,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "CR8_3",
+      "x": 40,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "CR8_4",
+      "x": 40,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "CR8_5",
+      "x": 40,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "CR8_6",
+      "x": 40,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "CR8_7",
+      "x": 40,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "CR8_8",
+      "x": 40,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "CR8_MINUS",
+      "x": 40,
+      "y": -1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "CR8_PLUS",
+      "x": 40,
+      "y": 1,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "X8_0",
+      "x": 48,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "X8_1",
+      "x": 48.375,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_2",
+      "x": 48.75,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_3",
+      "x": 49.125,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_4",
+      "x": 49.5,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_5",
+      "x": 49.875,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_6",
+      "x": 50.25,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_7",
+      "x": 50.625,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_8",
+      "x": 51,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_MINUS",
+      "x": 51,
+      "y": -1,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "X8_PLUS",
+      "x": 51,
+      "y": 1,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_0",
+      "x": 56,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "XR8_1",
+      "x": 56.375,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_2",
+      "x": 56.75,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_3",
+      "x": 57.125,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_4",
+      "x": 57.5,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_5",
+      "x": 57.875,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_6",
+      "x": 58.25,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_7",
+      "x": 58.625,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_8",
+      "x": 59,
+      "y": 0,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_MINUS",
+      "x": 59,
+      "y": -1,
+      "z": 0,
+      "support": "free"
+    },
+    {
+      "id": "XR8_PLUS",
+      "x": 59,
+      "y": 1,
+      "z": 0,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "S8_E0",
+      "type": "column",
+      "start": "S8_0",
+      "end": "S8_1",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E1",
+      "type": "column",
+      "start": "S8_1",
+      "end": "S8_2",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E2",
+      "type": "column",
+      "start": "S8_2",
+      "end": "S8_3",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E3",
+      "type": "column",
+      "start": "S8_3",
+      "end": "S8_4",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E4",
+      "type": "column",
+      "start": "S8_4",
+      "end": "S8_5",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E5",
+      "type": "column",
+      "start": "S8_5",
+      "end": "S8_6",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E6",
+      "type": "column",
+      "start": "S8_6",
+      "end": "S8_7",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_E7",
+      "type": "column",
+      "start": "S8_7",
+      "end": "S8_8",
+      "section": "SAC"
+    },
+    {
+      "id": "S8_MINUS_ARM",
+      "type": "beam",
+      "start": "S8_MINUS",
+      "end": "S8_8",
+      "section": "SA"
+    },
+    {
+      "id": "S8_PLUS_ARM",
+      "type": "beam",
+      "start": "S8_8",
+      "end": "S8_PLUS",
+      "section": "SA"
+    },
+    {
+      "id": "SR8_E0",
+      "type": "column",
+      "start": "SR8_0",
+      "end": "SR8_1",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E1",
+      "type": "column",
+      "start": "SR8_1",
+      "end": "SR8_2",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E2",
+      "type": "column",
+      "start": "SR8_2",
+      "end": "SR8_3",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E3",
+      "type": "column",
+      "start": "SR8_3",
+      "end": "SR8_4",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E4",
+      "type": "column",
+      "start": "SR8_4",
+      "end": "SR8_5",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E5",
+      "type": "column",
+      "start": "SR8_5",
+      "end": "SR8_6",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E6",
+      "type": "column",
+      "start": "SR8_6",
+      "end": "SR8_7",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_E7",
+      "type": "column",
+      "start": "SR8_7",
+      "end": "SR8_8",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR8_MINUS_ARM",
+      "type": "beam",
+      "start": "SR8_MINUS",
+      "end": "SR8_8",
+      "section": "SA"
+    },
+    {
+      "id": "SR8_PLUS_ARM",
+      "type": "beam",
+      "start": "SR8_8",
+      "end": "SR8_PLUS",
+      "section": "SA"
+    },
+    {
+      "id": "S16_E0",
+      "type": "column",
+      "start": "S16_0",
+      "end": "S16_1",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E1",
+      "type": "column",
+      "start": "S16_1",
+      "end": "S16_2",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E2",
+      "type": "column",
+      "start": "S16_2",
+      "end": "S16_3",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E3",
+      "type": "column",
+      "start": "S16_3",
+      "end": "S16_4",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E4",
+      "type": "column",
+      "start": "S16_4",
+      "end": "S16_5",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E5",
+      "type": "column",
+      "start": "S16_5",
+      "end": "S16_6",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E6",
+      "type": "column",
+      "start": "S16_6",
+      "end": "S16_7",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E7",
+      "type": "column",
+      "start": "S16_7",
+      "end": "S16_8",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E8",
+      "type": "column",
+      "start": "S16_8",
+      "end": "S16_9",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E9",
+      "type": "column",
+      "start": "S16_9",
+      "end": "S16_10",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E10",
+      "type": "column",
+      "start": "S16_10",
+      "end": "S16_11",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E11",
+      "type": "column",
+      "start": "S16_11",
+      "end": "S16_12",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E12",
+      "type": "column",
+      "start": "S16_12",
+      "end": "S16_13",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E13",
+      "type": "column",
+      "start": "S16_13",
+      "end": "S16_14",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E14",
+      "type": "column",
+      "start": "S16_14",
+      "end": "S16_15",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_E15",
+      "type": "column",
+      "start": "S16_15",
+      "end": "S16_16",
+      "section": "SAC"
+    },
+    {
+      "id": "S16_MINUS_ARM",
+      "type": "beam",
+      "start": "S16_MINUS",
+      "end": "S16_16",
+      "section": "SA"
+    },
+    {
+      "id": "S16_PLUS_ARM",
+      "type": "beam",
+      "start": "S16_16",
+      "end": "S16_PLUS",
+      "section": "SA"
+    },
+    {
+      "id": "SR16_E0",
+      "type": "column",
+      "start": "SR16_0",
+      "end": "SR16_1",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E1",
+      "type": "column",
+      "start": "SR16_1",
+      "end": "SR16_2",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E2",
+      "type": "column",
+      "start": "SR16_2",
+      "end": "SR16_3",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E3",
+      "type": "column",
+      "start": "SR16_3",
+      "end": "SR16_4",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E4",
+      "type": "column",
+      "start": "SR16_4",
+      "end": "SR16_5",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E5",
+      "type": "column",
+      "start": "SR16_5",
+      "end": "SR16_6",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E6",
+      "type": "column",
+      "start": "SR16_6",
+      "end": "SR16_7",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E7",
+      "type": "column",
+      "start": "SR16_7",
+      "end": "SR16_8",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E8",
+      "type": "column",
+      "start": "SR16_8",
+      "end": "SR16_9",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E9",
+      "type": "column",
+      "start": "SR16_9",
+      "end": "SR16_10",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E10",
+      "type": "column",
+      "start": "SR16_10",
+      "end": "SR16_11",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E11",
+      "type": "column",
+      "start": "SR16_11",
+      "end": "SR16_12",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E12",
+      "type": "column",
+      "start": "SR16_12",
+      "end": "SR16_13",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E13",
+      "type": "column",
+      "start": "SR16_13",
+      "end": "SR16_14",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E14",
+      "type": "column",
+      "start": "SR16_14",
+      "end": "SR16_15",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_E15",
+      "type": "column",
+      "start": "SR16_15",
+      "end": "SR16_16",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "SR16_MINUS_ARM",
+      "type": "beam",
+      "start": "SR16_MINUS",
+      "end": "SR16_16",
+      "section": "SA"
+    },
+    {
+      "id": "SR16_PLUS_ARM",
+      "type": "beam",
+      "start": "SR16_16",
+      "end": "SR16_PLUS",
+      "section": "SA"
+    },
+    {
+      "id": "C8_E0",
+      "type": "column",
+      "start": "C8_0",
+      "end": "C8_1",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E1",
+      "type": "column",
+      "start": "C8_1",
+      "end": "C8_2",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E2",
+      "type": "column",
+      "start": "C8_2",
+      "end": "C8_3",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E3",
+      "type": "column",
+      "start": "C8_3",
+      "end": "C8_4",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E4",
+      "type": "column",
+      "start": "C8_4",
+      "end": "C8_5",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E5",
+      "type": "column",
+      "start": "C8_5",
+      "end": "C8_6",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E6",
+      "type": "column",
+      "start": "C8_6",
+      "end": "C8_7",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_E7",
+      "type": "column",
+      "start": "C8_7",
+      "end": "C8_8",
+      "section": "SHA"
+    },
+    {
+      "id": "C8_MINUS_ARM",
+      "type": "beam",
+      "start": "C8_MINUS",
+      "end": "C8_8",
+      "section": "HA"
+    },
+    {
+      "id": "C8_PLUS_ARM",
+      "type": "beam",
+      "start": "C8_8",
+      "end": "C8_PLUS",
+      "section": "HA"
+    },
+    {
+      "id": "CR8_E0",
+      "type": "column",
+      "start": "CR8_0",
+      "end": "CR8_1",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E1",
+      "type": "column",
+      "start": "CR8_1",
+      "end": "CR8_2",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E2",
+      "type": "column",
+      "start": "CR8_2",
+      "end": "CR8_3",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E3",
+      "type": "column",
+      "start": "CR8_3",
+      "end": "CR8_4",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E4",
+      "type": "column",
+      "start": "CR8_4",
+      "end": "CR8_5",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E5",
+      "type": "column",
+      "start": "CR8_5",
+      "end": "CR8_6",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E6",
+      "type": "column",
+      "start": "CR8_6",
+      "end": "CR8_7",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_E7",
+      "type": "column",
+      "start": "CR8_7",
+      "end": "CR8_8",
+      "section": "SHA",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.5,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "CR8_MINUS_ARM",
+      "type": "beam",
+      "start": "CR8_MINUS",
+      "end": "CR8_8",
+      "section": "HA"
+    },
+    {
+      "id": "CR8_PLUS_ARM",
+      "type": "beam",
+      "start": "CR8_8",
+      "end": "CR8_PLUS",
+      "section": "HA"
+    },
+    {
+      "id": "X8_E0",
+      "type": "beam",
+      "start": "X8_0",
+      "end": "X8_1",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E1",
+      "type": "beam",
+      "start": "X8_1",
+      "end": "X8_2",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E2",
+      "type": "beam",
+      "start": "X8_2",
+      "end": "X8_3",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E3",
+      "type": "beam",
+      "start": "X8_3",
+      "end": "X8_4",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E4",
+      "type": "beam",
+      "start": "X8_4",
+      "end": "X8_5",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E5",
+      "type": "beam",
+      "start": "X8_5",
+      "end": "X8_6",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E6",
+      "type": "beam",
+      "start": "X8_6",
+      "end": "X8_7",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_E7",
+      "type": "beam",
+      "start": "X8_7",
+      "end": "X8_8",
+      "section": "SAC"
+    },
+    {
+      "id": "X8_MINUS_ARM",
+      "type": "beam",
+      "start": "X8_MINUS",
+      "end": "X8_8",
+      "section": "SA"
+    },
+    {
+      "id": "X8_PLUS_ARM",
+      "type": "beam",
+      "start": "X8_8",
+      "end": "X8_PLUS",
+      "section": "SA"
+    },
+    {
+      "id": "XR8_E0",
+      "type": "beam",
+      "start": "XR8_0",
+      "end": "XR8_1",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E1",
+      "type": "beam",
+      "start": "XR8_1",
+      "end": "XR8_2",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E2",
+      "type": "beam",
+      "start": "XR8_2",
+      "end": "XR8_3",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E3",
+      "type": "beam",
+      "start": "XR8_3",
+      "end": "XR8_4",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E4",
+      "type": "beam",
+      "start": "XR8_4",
+      "end": "XR8_5",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E5",
+      "type": "beam",
+      "start": "XR8_5",
+      "end": "XR8_6",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E6",
+      "type": "beam",
+      "start": "XR8_6",
+      "end": "XR8_7",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_E7",
+      "type": "beam",
+      "start": "XR8_7",
+      "end": "XR8_8",
+      "section": "SAC",
+      "modifiers": {
+        "area": 1,
+        "shear2": 1,
+        "shear3": 1,
+        "torsion": 0.4,
+        "i2": 1,
+        "i3": 1,
+        "source": "Reducción torsional ficticia de ensayo, no factor NEC"
+      }
+    },
+    {
+      "id": "XR8_MINUS_ARM",
+      "type": "beam",
+      "start": "XR8_MINUS",
+      "end": "XR8_8",
+      "section": "SA"
+    },
+    {
+      "id": "XR8_PLUS_ARM",
+      "type": "beam",
+      "start": "XR8_8",
+      "end": "XR8_PLUS",
+      "section": "SA"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": "Ocho ménsulas independientes con dos brazos simétricos; torsión lineal de barras 6 GDL, sin alabeo restringido"
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "BASE",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "TOP",
+      "name": "Cota superior",
+      "z": 3
+    }
+  ],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "T",
+        "name": "Par de fuerzas ficticio",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Ensayo de torque conocido: fuerzas opuestas separadas 2 m"
+      }
+    ],
+    "loads": [
+      {
+        "id": "S8_MINUS_F",
+        "type": "nodal",
+        "target": "S8_MINUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "S8_PLUS_F",
+        "type": "nodal",
+        "target": "S8_PLUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "SR8_MINUS_F",
+        "type": "nodal",
+        "target": "SR8_MINUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "SR8_PLUS_F",
+        "type": "nodal",
+        "target": "SR8_PLUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "S16_MINUS_F",
+        "type": "nodal",
+        "target": "S16_MINUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "S16_PLUS_F",
+        "type": "nodal",
+        "target": "S16_PLUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "SR16_MINUS_F",
+        "type": "nodal",
+        "target": "SR16_MINUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "SR16_PLUS_F",
+        "type": "nodal",
+        "target": "SR16_PLUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "C8_MINUS_F",
+        "type": "nodal",
+        "target": "C8_MINUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "C8_PLUS_F",
+        "type": "nodal",
+        "target": "C8_PLUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "CR8_MINUS_F",
+        "type": "nodal",
+        "target": "CR8_MINUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "CR8_PLUS_F",
+        "type": "nodal",
+        "target": "CR8_PLUS",
+        "pattern": "T",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "X8_MINUS_F",
+        "type": "nodal",
+        "target": "X8_MINUS",
+        "pattern": "T",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "X8_PLUS_F",
+        "type": "nodal",
+        "target": "X8_PLUS",
+        "pattern": "T",
+        "direction": "Z",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "XR8_MINUS_F",
+        "type": "nodal",
+        "target": "XR8_MINUS",
+        "pattern": "T",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      },
+      {
+        "id": "XR8_PLUS_F",
+        "type": "nodal",
+        "target": "XR8_PLUS",
+        "pattern": "T",
+        "direction": "Z",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Fuerza del par ficticio: ±10 kN a ±1 m"
+      }
+    ],
+    "cases": [
+      {
+        "id": "POS",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "T",
+            "factor": 1
+          }
+        ],
+        "source": "Torque completo positivo"
+      },
+      {
+        "id": "NEG",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "T",
+            "factor": -1
+          }
+        ],
+        "source": "Inversión del torque"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "SCALE",
+        "name": "Escala de ensayo 1.5",
+        "purpose": "other",
+        "terms": [
+          {
+            "case": "POS",
+            "factor": 1.5
+          }
+        ],
+        "source": "Ensayo de superposición, no combinación NEC"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 77,
+        "source": "Ensayo kN/m³"
+      },
+      {
+        "id": "HA",
+        "gamma": 24,
+        "source": "Ensayo kN/m³"
+      }
+    ],
+    "selfWeight": "disabled",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Ensayo de pórticos de ejes con dos mallas de acero y una de hormigón bruto. Referencia independiente de rigidez geométrica integrada; no dimensionamiento NEC.",
+    "driftChecks": []
+  }
+}

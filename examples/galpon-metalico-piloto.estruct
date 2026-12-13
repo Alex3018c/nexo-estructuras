@@ -1,0 +1,495 @@
+{
+  "format": "nexo-structural",
+  "version": "0.5",
+  "project": {
+    "name": "Pórtico de galpón metálico ficticio de 12 m",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ensayo de un pórtico transversal de acero, dos columnas y dos faldones. Viento impuesto, no calculado para un sitio. Sin sismo ni diseño constructivo.",
+    "provenance": {
+      "author": "",
+      "reference": "Piloto ficticio de Nexo",
+      "assumptions": "Pórtico interior, ancho tributario 6 m, alero 5 m, cumbrera 6,5 m. Bases empotradas, correas y revestimiento idealizados por su peso. Sin sistema longitudinal.",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero ficticio Fy 345 MPa",
+      "type": "steel",
+      "E": 200000,
+      "fy": 345,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "IC",
+      "name": "I columna 300 × 250 × 10 × 16",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.25,
+      "webThickness": 0.01,
+      "flangeThickness": 0.016
+    },
+    {
+      "id": "IV",
+      "name": "I faldón 420 × 200 × 8 × 14",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.42,
+      "width": 0.2,
+      "webThickness": 0.008,
+      "flangeThickness": 0.014
+    },
+    {
+      "id": "IT",
+      "name": "I faldón de prueba liviano 220 × 110 × 5 × 7",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.22,
+      "width": 0.11,
+      "webThickness": 0.005,
+      "flangeThickness": 0.007
+    }
+  ],
+  "nodes": [
+    {
+      "id": "P0BL",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "P0BR",
+      "x": 12,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "P0EL",
+      "x": 0,
+      "y": 0,
+      "z": 5,
+      "support": "free"
+    },
+    {
+      "id": "P0ER",
+      "x": 12,
+      "y": 0,
+      "z": 5,
+      "support": "free"
+    },
+    {
+      "id": "P0C",
+      "x": 6,
+      "y": 0,
+      "z": 6.5,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "P0CL",
+      "start": "P0BL",
+      "end": "P0EL",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P0CR",
+      "start": "P0BR",
+      "end": "P0ER",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P0FL",
+      "start": "P0EL",
+      "end": "P0C",
+      "section": "IT",
+      "type": "beam"
+    },
+    {
+      "id": "P0FR",
+      "start": "P0ER",
+      "end": "P0C",
+      "section": "IV",
+      "type": "beam"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-12-08T00:00:00Z",
+    "updatedAt": "2026-12-08T00:00:00Z",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "D",
+        "name": "Permanente",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Peso propio más 0,25 kN/m² de cubierta sobre proyección horizontal."
+      },
+      {
+        "id": "R",
+        "name": "Sobrecarga de cubierta",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "0,70 kN/m² uniforme en proyección horizontal, NEC-SE-CG tabla 9."
+      },
+      {
+        "id": "WX",
+        "name": "Viento ficticio +X",
+        "category": "wind",
+        "selfWeightMultiplier": 0,
+        "source": "Empuje equivalente +X de 0,65 kN/m² y succión vertical de 0,70 kN/m²."
+      }
+    ],
+    "loads": [
+      {
+        "id": "F1",
+        "type": "uniform",
+        "target": "P0FL",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -1.455213750217998,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      },
+      {
+        "id": "F2",
+        "type": "uniform",
+        "target": "P0FL",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -4.074598500610394,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      },
+      {
+        "id": "F3",
+        "type": "uniform",
+        "target": "P0FL",
+        "pattern": "WX",
+        "direction": "Z",
+        "value": 4.074598500610394,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      },
+      {
+        "id": "F4",
+        "type": "uniform",
+        "target": "P0FR",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -1.455213750217998,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      },
+      {
+        "id": "F5",
+        "type": "uniform",
+        "target": "P0FR",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -4.074598500610394,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      },
+      {
+        "id": "F6",
+        "type": "uniform",
+        "target": "P0FR",
+        "pattern": "WX",
+        "direction": "Z",
+        "value": 4.074598500610394,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      },
+      {
+        "id": "F7",
+        "type": "uniform",
+        "target": "P0CL",
+        "pattern": "WX",
+        "direction": "X",
+        "value": 3.9000000000000004,
+        "includesSelfWeight": false,
+        "source": "Carga tributaria ficticia de galpón"
+      }
+    ],
+    "cases": [
+      {
+        "id": "D",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "D",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "R",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "R",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "WX",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "LIN_WX",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "D",
+            "factor": 1.2
+          },
+          {
+            "pattern": "R",
+            "factor": 0.5
+          },
+          {
+            "pattern": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "PD_WX",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "D",
+            "factor": 1.2
+          },
+          {
+            "pattern": "R",
+            "factor": 0.5
+          },
+          {
+            "pattern": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto",
+        "referenceCase": "LIN_WX",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-8
+        }
+      }
+    ],
+    "combinations": [
+      {
+        "id": "U1",
+        "name": "1.4 D",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.4
+          }
+        ],
+        "source": "NEC-SE-CG 3.4.3, aplicada a las acciones ficticias modeladas"
+      },
+      {
+        "id": "U2",
+        "name": "1.2 D + 0.5 Lr",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG 3.4.3, aplicada a las acciones ficticias modeladas"
+      },
+      {
+        "id": "U3",
+        "name": "1.2 D + 1.6 Lr",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          }
+        ],
+        "source": "NEC-SE-CG 3.4.3, aplicada a las acciones ficticias modeladas"
+      },
+      {
+        "id": "U3_WX",
+        "name": "1.2 D + 1.6 Lr + 0.5 WX",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          },
+          {
+            "case": "WX",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG 3.4.3, aplicada a las acciones ficticias modeladas"
+      },
+      {
+        "id": "U4_WX",
+        "name": "1.2 D + WX + 0.5 Lr",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "WX",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG 3.4.3, aplicada a las acciones ficticias modeladas"
+      },
+      {
+        "id": "U6_WX",
+        "name": "0.9 D + WX",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 0.9
+          },
+          {
+            "case": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "NEC-SE-CG 3.4.3, aplicada a las acciones ficticias modeladas"
+      },
+      {
+        "id": "S_GRAV",
+        "name": "D + Lr",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio ilustrativa del ensayo"
+      },
+      {
+        "id": "S_WX",
+        "name": "D + WX",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio ilustrativa del ensayo"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 78.5,
+        "source": "NEC-SE-CG tabla 8"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Ensayo de galpón metálico. Caso simulado de viento +X con succión. Diagnóstico P-Delta WX separado del diseño lineal."
+  }
+}

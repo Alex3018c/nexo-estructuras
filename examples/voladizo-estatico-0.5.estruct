@@ -1,0 +1,231 @@
+{
+  "format": "nexo-structural",
+  "version": "0.3",
+  "project": {
+    "name": "Voladizo: verificación estática ficticia",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Geometría ilustrativa. Secciones sin dimensionamiento validado. No utilizar como diseño constructivo.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC-01",
+      "name": "Acero de ejemplo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA-01",
+      "name": "Hormigón de ejemplo",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "R",
+      "name": "Cuadrado 200 mm",
+      "shape": "RECT",
+      "depth": 0.2,
+      "width": 0.2,
+      "material": "AC-01"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "BASE",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "TIP",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "COL",
+      "type": "column",
+      "start": "BASE",
+      "end": "TIP",
+      "section": "R"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "L1",
+      "name": "Nivel 1",
+      "z": 3
+    },
+    {
+      "id": "L2",
+      "name": "Nivel 2",
+      "z": 6
+    }
+  ],
+  "grids": [
+    {
+      "id": "X1",
+      "name": "X1",
+      "axis": "x",
+      "position": 0
+    },
+    {
+      "id": "X2",
+      "name": "X2",
+      "axis": "x",
+      "position": 5
+    },
+    {
+      "id": "X3",
+      "name": "X3",
+      "axis": "x",
+      "position": 10
+    },
+    {
+      "id": "Y1",
+      "name": "Y1",
+      "axis": "y",
+      "position": 0
+    },
+    {
+      "id": "Y2",
+      "name": "Y2",
+      "axis": "y",
+      "position": 5
+    }
+  ],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.1",
+    "patterns": [
+      {
+        "id": "P",
+        "name": "Prueba horizontal",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Ejemplo analítico"
+      }
+    ],
+    "loads": [
+      {
+        "id": "F",
+        "type": "nodal",
+        "target": "TIP",
+        "pattern": "P",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "P=10 kN"
+      },
+      {
+        "id": "Q",
+        "type": "uniform",
+        "target": "COL",
+        "pattern": "P",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "q=2 kN/m"
+      }
+    ],
+    "cases": [
+      {
+        "id": "C",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "P",
+            "factor": 1
+          }
+        ],
+        "source": "Caso de prueba lineal"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "B",
+        "name": "Identidad funcional",
+        "purpose": "other",
+        "terms": [
+          {
+            "case": "C",
+            "factor": 1
+          }
+        ],
+        "source": "Solo prueba"
+      }
+    ],
+    "spectra": [],
+    "densities": [],
+    "selfWeight": "disabled",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Verificación Euler-Bernoulli sin diseño NEC"
+  }
+}

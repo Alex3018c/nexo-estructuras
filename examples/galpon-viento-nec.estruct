@@ -1,0 +1,1444 @@
+{
+  "format": "nexo-structural",
+  "version": "0.5",
+  "project": {
+    "name": "Galpón ficticio de dos pórticos · viento NEC",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ensayo de presiones de fachada y faldón, en cuatro sentidos. Testeros rectangulares hasta el alero; hastiales triangulares y presión en faldones por viento longitudinal quedan fuera.",
+    "provenance": {
+      "author": "",
+      "reference": "Piloto ficticio de Nexo",
+      "assumptions": "Luz 12 m, crujía 6 m, alero 5 m, cumbrera 6,5 m y bases empotradas. Velocidad, Ce y presiones interiores de ensayo.",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero ficticio Fy 345 MPa",
+      "type": "steel",
+      "E": 200000,
+      "fy": 345,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "IC",
+      "name": "I columna 300 × 250 × 10 × 16",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.25,
+      "webThickness": 0.01,
+      "flangeThickness": 0.016
+    },
+    {
+      "id": "IV",
+      "name": "I faldón 420 × 200 × 8 × 14",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.42,
+      "width": 0.2,
+      "webThickness": 0.008,
+      "flangeThickness": 0.014
+    },
+    {
+      "id": "CUB",
+      "name": "Correa tubular",
+      "material": "AC",
+      "shape": "RHS",
+      "depth": 0.18,
+      "width": 0.18,
+      "thickness": 0.006
+    },
+    {
+      "id": "LAR",
+      "name": "Larguero tubular",
+      "material": "AC",
+      "shape": "RHS",
+      "depth": 0.14,
+      "width": 0.14,
+      "thickness": 0.005
+    },
+    {
+      "id": "ARR",
+      "name": "Diagonal tubular",
+      "material": "AC",
+      "shape": "RHS",
+      "depth": 0.1,
+      "width": 0.1,
+      "thickness": 0.005
+    }
+  ],
+  "nodes": [
+    {
+      "id": "P0BL",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "P0ML",
+      "x": 0,
+      "y": 0,
+      "z": 2.5,
+      "support": "free"
+    },
+    {
+      "id": "P0EL",
+      "x": 0,
+      "y": 0,
+      "z": 5,
+      "support": "free"
+    },
+    {
+      "id": "P0OL",
+      "x": 3,
+      "y": 0,
+      "z": 5.75,
+      "support": "free"
+    },
+    {
+      "id": "P0C",
+      "x": 6,
+      "y": 0,
+      "z": 6.5,
+      "support": "free"
+    },
+    {
+      "id": "P0OE",
+      "x": 9,
+      "y": 0,
+      "z": 5.75,
+      "support": "free"
+    },
+    {
+      "id": "P0ER",
+      "x": 12,
+      "y": 0,
+      "z": 5,
+      "support": "free"
+    },
+    {
+      "id": "P0MR",
+      "x": 12,
+      "y": 0,
+      "z": 2.5,
+      "support": "free"
+    },
+    {
+      "id": "P0BR",
+      "x": 12,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "P1BL",
+      "x": 0,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "P1ML",
+      "x": 0,
+      "y": 6,
+      "z": 2.5,
+      "support": "free"
+    },
+    {
+      "id": "P1EL",
+      "x": 0,
+      "y": 6,
+      "z": 5,
+      "support": "free"
+    },
+    {
+      "id": "P1OL",
+      "x": 3,
+      "y": 6,
+      "z": 5.75,
+      "support": "free"
+    },
+    {
+      "id": "P1C",
+      "x": 6,
+      "y": 6,
+      "z": 6.5,
+      "support": "free"
+    },
+    {
+      "id": "P1OE",
+      "x": 9,
+      "y": 6,
+      "z": 5.75,
+      "support": "free"
+    },
+    {
+      "id": "P1ER",
+      "x": 12,
+      "y": 6,
+      "z": 5,
+      "support": "free"
+    },
+    {
+      "id": "P1MR",
+      "x": 12,
+      "y": 6,
+      "z": 2.5,
+      "support": "free"
+    },
+    {
+      "id": "P1BR",
+      "x": 12,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    }
+  ],
+  "elements": [
+    {
+      "id": "P0BLML",
+      "start": "P0BL",
+      "end": "P0ML",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P0MLEL",
+      "start": "P0ML",
+      "end": "P0EL",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P0BRMR",
+      "start": "P0BR",
+      "end": "P0MR",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P0MRER",
+      "start": "P0MR",
+      "end": "P0ER",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P0ELOL",
+      "start": "P0EL",
+      "end": "P0OL",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P0OLC",
+      "start": "P0OL",
+      "end": "P0C",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P0EROE",
+      "start": "P0ER",
+      "end": "P0OE",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P0OEC",
+      "start": "P0OE",
+      "end": "P0C",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P1BLML",
+      "start": "P1BL",
+      "end": "P1ML",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P1MLEL",
+      "start": "P1ML",
+      "end": "P1EL",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P1BRMR",
+      "start": "P1BR",
+      "end": "P1MR",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P1MRER",
+      "start": "P1MR",
+      "end": "P1ER",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "P1ELOL",
+      "start": "P1EL",
+      "end": "P1OL",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P1OLC",
+      "start": "P1OL",
+      "end": "P1C",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P1EROE",
+      "start": "P1ER",
+      "end": "P1OE",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "P1OEC",
+      "start": "P1OE",
+      "end": "P1C",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "LEL",
+      "start": "P0EL",
+      "end": "P1EL",
+      "section": "CUB",
+      "type": "beam"
+    },
+    {
+      "id": "LOL",
+      "start": "P0OL",
+      "end": "P1OL",
+      "section": "CUB",
+      "type": "beam"
+    },
+    {
+      "id": "LC",
+      "start": "P0C",
+      "end": "P1C",
+      "section": "CUB",
+      "type": "beam"
+    },
+    {
+      "id": "LOE",
+      "start": "P0OE",
+      "end": "P1OE",
+      "section": "CUB",
+      "type": "beam"
+    },
+    {
+      "id": "LER",
+      "start": "P0ER",
+      "end": "P1ER",
+      "section": "CUB",
+      "type": "beam"
+    },
+    {
+      "id": "LBL",
+      "start": "P0BL",
+      "end": "P1BL",
+      "section": "LAR",
+      "type": "beam"
+    },
+    {
+      "id": "LML",
+      "start": "P0ML",
+      "end": "P1ML",
+      "section": "LAR",
+      "type": "beam"
+    },
+    {
+      "id": "LBR",
+      "start": "P0BR",
+      "end": "P1BR",
+      "section": "LAR",
+      "type": "beam"
+    },
+    {
+      "id": "LMR",
+      "start": "P0MR",
+      "end": "P1MR",
+      "section": "LAR",
+      "type": "beam"
+    },
+    {
+      "id": "AVL",
+      "start": "P0BL",
+      "end": "P1EL",
+      "section": "ARR",
+      "type": "brace",
+      "releases": {
+        "i": {
+          "m2": true,
+          "m3": true
+        },
+        "j": {
+          "m2": true,
+          "m3": true
+        }
+      }
+    },
+    {
+      "id": "AVR",
+      "start": "P0BR",
+      "end": "P1ER",
+      "section": "ARR",
+      "type": "brace",
+      "releases": {
+        "i": {
+          "m2": true,
+          "m3": true
+        },
+        "j": {
+          "m2": true,
+          "m3": true
+        }
+      }
+    },
+    {
+      "id": "ACL",
+      "start": "P0EL",
+      "end": "P1C",
+      "section": "ARR",
+      "type": "brace",
+      "releases": {
+        "i": {
+          "m2": true,
+          "m3": true
+        },
+        "j": {
+          "m2": true,
+          "m3": true
+        }
+      }
+    },
+    {
+      "id": "ACR",
+      "start": "P0ER",
+      "end": "P1C",
+      "section": "ARR",
+      "type": "brace",
+      "releases": {
+        "i": {
+          "m2": true,
+          "m3": true
+        },
+        "j": {
+          "m2": true,
+          "m3": true
+        }
+      }
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-12-08T00:00:00Z",
+    "updatedAt": "2026-12-08T00:00:00Z",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.4",
+    "patterns": [
+      {
+        "id": "D",
+        "name": "Permanente",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Peso propio más 0,25 kN/m² de cubierta sobre proyección horizontal."
+      },
+      {
+        "id": "R",
+        "name": "Sobrecarga de cubierta",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "0,70 kN/m² uniforme en proyección horizontal, NEC-SE-CG tabla 9."
+      },
+      {
+        "id": "WX",
+        "name": "Viento transversal +X",
+        "category": "wind",
+        "selfWeightMultiplier": 0,
+        "source": "Presión y succión ficticias sobre fachadas laterales y cubierta."
+      },
+      {
+        "id": "WN",
+        "name": "Viento transversal −X",
+        "category": "wind",
+        "selfWeightMultiplier": 0,
+        "source": "Presión y succión ficticias sobre fachadas laterales y cubierta."
+      },
+      {
+        "id": "WY",
+        "name": "Viento +Y",
+        "source": "Dirección longitudinal de ensayo",
+        "category": "wind",
+        "selfWeightMultiplier": 0
+      },
+      {
+        "id": "WS",
+        "name": "Viento −Y",
+        "source": "Dirección longitudinal de ensayo",
+        "category": "wind",
+        "selfWeightMultiplier": 0
+      }
+    ],
+    "loads": [
+      {
+        "id": "Q1",
+        "type": "uniform",
+        "target": "LEL",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -0.375,
+        "includesSelfWeight": false,
+        "source": "Permanente de cubierta sobre proyección horizontal, sin peso propio"
+      },
+      {
+        "id": "Q2",
+        "type": "uniform",
+        "target": "LEL",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -1.0499999999999998,
+        "includesSelfWeight": false,
+        "source": "Sobrecarga de cubierta sobre proyección horizontal"
+      },
+      {
+        "id": "Q3",
+        "type": "uniform",
+        "target": "LOL",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -0.75,
+        "includesSelfWeight": false,
+        "source": "Permanente de cubierta sobre proyección horizontal, sin peso propio"
+      },
+      {
+        "id": "Q4",
+        "type": "uniform",
+        "target": "LOL",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -2.0999999999999996,
+        "includesSelfWeight": false,
+        "source": "Sobrecarga de cubierta sobre proyección horizontal"
+      },
+      {
+        "id": "Q5",
+        "type": "uniform",
+        "target": "LC",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -0.75,
+        "includesSelfWeight": false,
+        "source": "Permanente de cubierta sobre proyección horizontal, sin peso propio"
+      },
+      {
+        "id": "Q6",
+        "type": "uniform",
+        "target": "LC",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -2.0999999999999996,
+        "includesSelfWeight": false,
+        "source": "Sobrecarga de cubierta sobre proyección horizontal"
+      },
+      {
+        "id": "Q7",
+        "type": "uniform",
+        "target": "LOE",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -0.75,
+        "includesSelfWeight": false,
+        "source": "Permanente de cubierta sobre proyección horizontal, sin peso propio"
+      },
+      {
+        "id": "Q8",
+        "type": "uniform",
+        "target": "LOE",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -2.0999999999999996,
+        "includesSelfWeight": false,
+        "source": "Sobrecarga de cubierta sobre proyección horizontal"
+      },
+      {
+        "id": "Q9",
+        "type": "uniform",
+        "target": "LER",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -0.375,
+        "includesSelfWeight": false,
+        "source": "Permanente de cubierta sobre proyección horizontal, sin peso propio"
+      },
+      {
+        "id": "Q10",
+        "type": "uniform",
+        "target": "LER",
+        "pattern": "R",
+        "direction": "Z",
+        "value": -1.0499999999999998,
+        "includesSelfWeight": false,
+        "source": "Sobrecarga de cubierta sobre proyección horizontal"
+      }
+    ],
+    "cases": [
+      {
+        "id": "D",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "D",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "R",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "R",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "WX",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "WN",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "WN",
+            "factor": 1
+          }
+        ],
+        "source": "Viento transversal invertido"
+      },
+      {
+        "id": "WY",
+        "source": "Dirección longitudinal de ensayo",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "WY",
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": "WS",
+        "source": "Dirección longitudinal de ensayo",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "WS",
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": [
+      {
+        "id": "V_U1",
+        "purpose": "strength",
+        "name": "1.4 D",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.4
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U2",
+        "purpose": "strength",
+        "name": "1.2 D + 0.5 Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U3",
+        "purpose": "strength",
+        "name": "1.2 D + 1.6 Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_S_GRAV",
+        "purpose": "service",
+        "name": "D + Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio propuesta para el piloto; confirmar el criterio del proyecto"
+      },
+      {
+        "id": "V_U3_XP",
+        "purpose": "strength",
+        "name": "1.2 D + 1.6 Lr + 0.5 WX",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          },
+          {
+            "case": "WX",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U4_XP",
+        "purpose": "strength",
+        "name": "1.2 D + WX + 0.5 Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "WX",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U6_XP",
+        "purpose": "strength",
+        "name": "0.9 D + WX",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 0.9
+          },
+          {
+            "case": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_S_XP",
+        "purpose": "service",
+        "name": "D + WX",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "WX",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio propuesta para el piloto; confirmar el criterio del proyecto"
+      },
+      {
+        "id": "V_U3_XM",
+        "purpose": "strength",
+        "name": "1.2 D + 1.6 Lr + 0.5 WN",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          },
+          {
+            "case": "WN",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U4_XM",
+        "purpose": "strength",
+        "name": "1.2 D + WN + 0.5 Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "WN",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U6_XM",
+        "purpose": "strength",
+        "name": "0.9 D + WN",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 0.9
+          },
+          {
+            "case": "WN",
+            "factor": 1
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_S_XM",
+        "purpose": "service",
+        "name": "D + WN",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "WN",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio propuesta para el piloto; confirmar el criterio del proyecto"
+      },
+      {
+        "id": "V_U3_YP",
+        "purpose": "strength",
+        "name": "1.2 D + 1.6 Lr + 0.5 WY",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          },
+          {
+            "case": "WY",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U4_YP",
+        "purpose": "strength",
+        "name": "1.2 D + WY + 0.5 Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "WY",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U6_YP",
+        "purpose": "strength",
+        "name": "0.9 D + WY",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 0.9
+          },
+          {
+            "case": "WY",
+            "factor": 1
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_S_YP",
+        "purpose": "service",
+        "name": "D + WY",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "WY",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio propuesta para el piloto; confirmar el criterio del proyecto"
+      },
+      {
+        "id": "V_U3_YM",
+        "purpose": "strength",
+        "name": "1.2 D + 1.6 Lr + 0.5 WS",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "R",
+            "factor": 1.6
+          },
+          {
+            "case": "WS",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U4_YM",
+        "purpose": "strength",
+        "name": "1.2 D + WS + 0.5 Lr",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "WS",
+            "factor": 1
+          },
+          {
+            "case": "R",
+            "factor": 0.5
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_U6_YM",
+        "purpose": "strength",
+        "name": "0.9 D + WS",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 0.9
+          },
+          {
+            "case": "WS",
+            "factor": 1
+          }
+        ],
+        "source": "NEC-SE-CG §3.4.3 · solo D, Lr y W; confirmar las demás acciones aplicables"
+      },
+      {
+        "id": "V_S_YM",
+        "purpose": "service",
+        "name": "D + WS",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "WS",
+            "factor": 1
+          }
+        ],
+        "source": "Combinación de servicio propuesta para el piloto; confirmar el criterio del proyecto"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 78.5,
+        "source": "NEC-SE-CG tabla 8"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Piloto ficticio de viento en cuatro sentidos. Presión exterior según NEC-SE-CG §3.2.4 y presión interior declarada por paño.",
+    "windPanels": [
+      {
+        "id": "WXO1",
+        "pattern": "WX",
+        "edgeA": "LBL",
+        "edgeB": "LML",
+        "nec": {
+          "name": "Fachada oeste",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXO2",
+        "pattern": "WX",
+        "edgeA": "LML",
+        "edgeB": "LEL",
+        "nec": {
+          "name": "Fachada oeste",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXE1",
+        "pattern": "WX",
+        "edgeA": "LBR",
+        "edgeB": "LMR",
+        "nec": {
+          "name": "Fachada este",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": 1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXE2",
+        "pattern": "WX",
+        "edgeA": "LMR",
+        "edgeB": "LER",
+        "nec": {
+          "name": "Fachada este",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": 1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXC1",
+        "pattern": "WX",
+        "edgeA": "LEL",
+        "edgeB": "LOL",
+        "nec": {
+          "name": "Faldón oeste",
+          "height": 6.5,
+          "ce": 1,
+          "cf": 0,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXC2",
+        "pattern": "WX",
+        "edgeA": "LOL",
+        "edgeB": "LC",
+        "nec": {
+          "name": "Faldón oeste",
+          "height": 6.5,
+          "ce": 1,
+          "cf": 0,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXC3",
+        "pattern": "WX",
+        "edgeA": "LC",
+        "edgeB": "LOE",
+        "nec": {
+          "name": "Faldón este",
+          "height": 6.5,
+          "ce": 1,
+          "cf": -0.6,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WXC4",
+        "pattern": "WX",
+        "edgeA": "LOE",
+        "edgeB": "LER",
+        "nec": {
+          "name": "Faldón este",
+          "height": 6.5,
+          "ce": 1,
+          "cf": -0.6,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNO1",
+        "pattern": "WN",
+        "edgeA": "LBL",
+        "edgeB": "LML",
+        "nec": {
+          "name": "Fachada oeste",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNO2",
+        "pattern": "WN",
+        "edgeA": "LML",
+        "edgeB": "LEL",
+        "nec": {
+          "name": "Fachada oeste",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNE1",
+        "pattern": "WN",
+        "edgeA": "LBR",
+        "edgeB": "LMR",
+        "nec": {
+          "name": "Fachada este",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": 1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNE2",
+        "pattern": "WN",
+        "edgeA": "LMR",
+        "edgeB": "LER",
+        "nec": {
+          "name": "Fachada este",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": 1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNC1",
+        "pattern": "WN",
+        "edgeA": "LEL",
+        "edgeB": "LOL",
+        "nec": {
+          "name": "Faldón oeste",
+          "height": 6.5,
+          "ce": 1,
+          "cf": -0.6,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNC2",
+        "pattern": "WN",
+        "edgeA": "LOL",
+        "edgeB": "LC",
+        "nec": {
+          "name": "Faldón oeste",
+          "height": 6.5,
+          "ce": 1,
+          "cf": -0.6,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNC3",
+        "pattern": "WN",
+        "edgeA": "LC",
+        "edgeB": "LOE",
+        "nec": {
+          "name": "Faldón este",
+          "height": 6.5,
+          "ce": 1,
+          "cf": 0,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WNC4",
+        "pattern": "WN",
+        "edgeA": "LOE",
+        "edgeB": "LER",
+        "nec": {
+          "name": "Faldón este",
+          "height": 6.5,
+          "ce": 1,
+          "cf": 0,
+          "interiorPressure": 0.04,
+          "outward": -1
+        },
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste."
+      },
+      {
+        "id": "WYT00",
+        "pattern": "WY",
+        "edgeA": "P0BLML",
+        "edgeB": "P0BRMR",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero sur",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": -1
+        }
+      },
+      {
+        "id": "WYT01",
+        "pattern": "WY",
+        "edgeA": "P0MLEL",
+        "edgeB": "P0MRER",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero sur",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": -1
+        }
+      },
+      {
+        "id": "WYT10",
+        "pattern": "WY",
+        "edgeA": "P1BLML",
+        "edgeB": "P1BRMR",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero norte",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": 1
+        }
+      },
+      {
+        "id": "WYT11",
+        "pattern": "WY",
+        "edgeA": "P1MLEL",
+        "edgeB": "P1MRER",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero norte",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": 1
+        }
+      },
+      {
+        "id": "WST00",
+        "pattern": "WS",
+        "edgeA": "P0BLML",
+        "edgeB": "P0BRMR",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero sur",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": -1
+        }
+      },
+      {
+        "id": "WST01",
+        "pattern": "WS",
+        "edgeA": "P0MLEL",
+        "edgeB": "P0MRER",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero sur",
+          "height": 5,
+          "ce": 1,
+          "cf": -0.4,
+          "interiorPressure": 0,
+          "outward": -1
+        }
+      },
+      {
+        "id": "WST10",
+        "pattern": "WS",
+        "edgeA": "P1BLML",
+        "edgeB": "P1BRMR",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero norte",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": 1
+        }
+      },
+      {
+        "id": "WST11",
+        "pattern": "WS",
+        "edgeA": "P1MLEL",
+        "edgeB": "P1MRER",
+        "source": "NEC-SE-CG §3.2.4. Ce = 1 de ensayo. Cf vertical de barlovento 0,8 y de sotavento −0,4 de ensayo. Faldones 0 a barlovento y −0,6 a sotavento. P interior 0,04 kN/m² en cubierta y cero en paredes, supuestos del contraste.",
+        "nec": {
+          "name": "Testero norte",
+          "height": 5,
+          "ce": 1,
+          "cf": 0.8,
+          "interiorPressure": 0,
+          "outward": 1
+        }
+      }
+    ],
+    "windSite": {
+      "location": "Ubicación ficticia",
+      "source": "V = 30 m/s adoptada para el contraste numérico",
+      "speed": 30,
+      "density": 1.25,
+      "exposure": "B",
+      "enclosure": "Fachadas y testeros hasta alero. Presión interior supuesta explícitamente por zona."
+    }
+  }
+}

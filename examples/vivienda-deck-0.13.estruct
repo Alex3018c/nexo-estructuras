@@ -1,0 +1,2230 @@
+{
+  "format": "nexo-structural",
+  "version": "0.7",
+  "project": {
+    "name": "Vivienda ficticia 2 plantas · pórticos de acero y steel deck",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Planta 8x6 m. Planta baja sobre terreno no modelada; entrepiso z=3 m y cubierta transitable hipotética z=6 m. Sin escalera, huecos, muros, cimentación ni diseño de conexiones. Pesos/cargas y perfiles ilustrativos, sin comprobación NEC.",
+    "provenance": {
+      "author": "JD",
+      "reference": "Piloto ficticio Nexo 0.13",
+      "assumptions": "Pórticos continuos ideales, bases empotradas y dos diafragmas rígidos declarados. Sin sección compuesta de vigas.",
+      "status": "assumed"
+    }
+  },
+  "materials": [
+    {
+      "id": "STEEL",
+      "name": "Acero elástico ilustrativo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "Supuesto de ensayo, no certificado de producto"
+    },
+    {
+      "id": "CONC",
+      "name": "Hormigón de relleno ilustrativo",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "Supuesto de ensayo, sin fisuración ni armado"
+    }
+  ],
+  "sections": [
+    {
+      "id": "C300",
+      "name": "Columna I 300x300 ilustrativa",
+      "material": "STEEL",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.3,
+      "webThickness": 0.01,
+      "flangeThickness": 0.015
+    },
+    {
+      "id": "B300",
+      "name": "Viga I 300x150 ilustrativa",
+      "material": "STEEL",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.15,
+      "webThickness": 0.008,
+      "flangeThickness": 0.012
+    },
+    {
+      "id": "S240",
+      "name": "Viga secundaria I 240x120 ilustrativa",
+      "material": "STEEL",
+      "shape": "I",
+      "depth": 0.24,
+      "width": 0.12,
+      "webThickness": 0.006,
+      "flangeThickness": 0.01
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N0_0_0",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_0_1",
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_0_2",
+      "x": 8,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_2_0",
+      "x": 0,
+      "y": 3,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_2_1",
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_2_2",
+      "x": 8,
+      "y": 3,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_4_0",
+      "x": 0,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_4_1",
+      "x": 4,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_4_2",
+      "x": 8,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N1_0_0",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_0_1",
+      "x": 4,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_0_2",
+      "x": 8,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_1_0",
+      "x": 0,
+      "y": 1.5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_1_1",
+      "x": 4,
+      "y": 1.5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_1_2",
+      "x": 8,
+      "y": 1.5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_2_0",
+      "x": 0,
+      "y": 3,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_2_1",
+      "x": 4,
+      "y": 3,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_2_2",
+      "x": 8,
+      "y": 3,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_3_0",
+      "x": 0,
+      "y": 4.5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_3_1",
+      "x": 4,
+      "y": 4.5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_3_2",
+      "x": 8,
+      "y": 4.5,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_4_0",
+      "x": 0,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_4_1",
+      "x": 4,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_4_2",
+      "x": 8,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N2_0_0",
+      "x": 0,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_0_1",
+      "x": 4,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_0_2",
+      "x": 8,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_1_0",
+      "x": 0,
+      "y": 1.5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_1_1",
+      "x": 4,
+      "y": 1.5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_1_2",
+      "x": 8,
+      "y": 1.5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_2_0",
+      "x": 0,
+      "y": 3,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_2_1",
+      "x": 4,
+      "y": 3,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_2_2",
+      "x": 8,
+      "y": 3,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_3_0",
+      "x": 0,
+      "y": 4.5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_3_1",
+      "x": 4,
+      "y": 4.5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_3_2",
+      "x": 8,
+      "y": 4.5,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_4_0",
+      "x": 0,
+      "y": 6,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_4_1",
+      "x": 4,
+      "y": 6,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_4_2",
+      "x": 8,
+      "y": 6,
+      "z": 6,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "C_0_0_0",
+      "type": "column",
+      "start": "N0_0_0",
+      "end": "N1_0_0",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_0_1",
+      "type": "column",
+      "start": "N0_0_1",
+      "end": "N1_0_1",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_0_2",
+      "type": "column",
+      "start": "N0_0_2",
+      "end": "N1_0_2",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_2_0",
+      "type": "column",
+      "start": "N0_2_0",
+      "end": "N1_2_0",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_2_1",
+      "type": "column",
+      "start": "N0_2_1",
+      "end": "N1_2_1",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_2_2",
+      "type": "column",
+      "start": "N0_2_2",
+      "end": "N1_2_2",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_4_0",
+      "type": "column",
+      "start": "N0_4_0",
+      "end": "N1_4_0",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_4_1",
+      "type": "column",
+      "start": "N0_4_1",
+      "end": "N1_4_1",
+      "section": "C300"
+    },
+    {
+      "id": "C_0_4_2",
+      "type": "column",
+      "start": "N0_4_2",
+      "end": "N1_4_2",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_0_0",
+      "type": "column",
+      "start": "N1_0_0",
+      "end": "N2_0_0",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_0_1",
+      "type": "column",
+      "start": "N1_0_1",
+      "end": "N2_0_1",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_0_2",
+      "type": "column",
+      "start": "N1_0_2",
+      "end": "N2_0_2",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_2_0",
+      "type": "column",
+      "start": "N1_2_0",
+      "end": "N2_2_0",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_2_1",
+      "type": "column",
+      "start": "N1_2_1",
+      "end": "N2_2_1",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_2_2",
+      "type": "column",
+      "start": "N1_2_2",
+      "end": "N2_2_2",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_4_0",
+      "type": "column",
+      "start": "N1_4_0",
+      "end": "N2_4_0",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_4_1",
+      "type": "column",
+      "start": "N1_4_1",
+      "end": "N2_4_1",
+      "section": "C300"
+    },
+    {
+      "id": "C_1_4_2",
+      "type": "column",
+      "start": "N1_4_2",
+      "end": "N2_4_2",
+      "section": "C300"
+    },
+    {
+      "id": "BX_1_0_0",
+      "type": "beam",
+      "start": "N1_0_0",
+      "end": "N1_0_1",
+      "section": "B300"
+    },
+    {
+      "id": "BX_1_0_1",
+      "type": "beam",
+      "start": "N1_0_1",
+      "end": "N1_0_2",
+      "section": "B300"
+    },
+    {
+      "id": "BX_1_1_0",
+      "type": "beam",
+      "start": "N1_1_0",
+      "end": "N1_1_1",
+      "section": "S240"
+    },
+    {
+      "id": "BX_1_1_1",
+      "type": "beam",
+      "start": "N1_1_1",
+      "end": "N1_1_2",
+      "section": "S240"
+    },
+    {
+      "id": "BX_1_2_0",
+      "type": "beam",
+      "start": "N1_2_0",
+      "end": "N1_2_1",
+      "section": "B300"
+    },
+    {
+      "id": "BX_1_2_1",
+      "type": "beam",
+      "start": "N1_2_1",
+      "end": "N1_2_2",
+      "section": "B300"
+    },
+    {
+      "id": "BX_1_3_0",
+      "type": "beam",
+      "start": "N1_3_0",
+      "end": "N1_3_1",
+      "section": "S240"
+    },
+    {
+      "id": "BX_1_3_1",
+      "type": "beam",
+      "start": "N1_3_1",
+      "end": "N1_3_2",
+      "section": "S240"
+    },
+    {
+      "id": "BX_1_4_0",
+      "type": "beam",
+      "start": "N1_4_0",
+      "end": "N1_4_1",
+      "section": "B300"
+    },
+    {
+      "id": "BX_1_4_1",
+      "type": "beam",
+      "start": "N1_4_1",
+      "end": "N1_4_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_0_0",
+      "type": "beam",
+      "start": "N1_0_0",
+      "end": "N1_1_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_1_0",
+      "type": "beam",
+      "start": "N1_1_0",
+      "end": "N1_2_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_2_0",
+      "type": "beam",
+      "start": "N1_2_0",
+      "end": "N1_3_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_3_0",
+      "type": "beam",
+      "start": "N1_3_0",
+      "end": "N1_4_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_0_1",
+      "type": "beam",
+      "start": "N1_0_1",
+      "end": "N1_1_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_1_1",
+      "type": "beam",
+      "start": "N1_1_1",
+      "end": "N1_2_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_2_1",
+      "type": "beam",
+      "start": "N1_2_1",
+      "end": "N1_3_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_3_1",
+      "type": "beam",
+      "start": "N1_3_1",
+      "end": "N1_4_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_0_2",
+      "type": "beam",
+      "start": "N1_0_2",
+      "end": "N1_1_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_1_2",
+      "type": "beam",
+      "start": "N1_1_2",
+      "end": "N1_2_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_2_2",
+      "type": "beam",
+      "start": "N1_2_2",
+      "end": "N1_3_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_1_3_2",
+      "type": "beam",
+      "start": "N1_3_2",
+      "end": "N1_4_2",
+      "section": "B300"
+    },
+    {
+      "id": "BX_2_0_0",
+      "type": "beam",
+      "start": "N2_0_0",
+      "end": "N2_0_1",
+      "section": "B300"
+    },
+    {
+      "id": "BX_2_0_1",
+      "type": "beam",
+      "start": "N2_0_1",
+      "end": "N2_0_2",
+      "section": "B300"
+    },
+    {
+      "id": "BX_2_1_0",
+      "type": "beam",
+      "start": "N2_1_0",
+      "end": "N2_1_1",
+      "section": "S240"
+    },
+    {
+      "id": "BX_2_1_1",
+      "type": "beam",
+      "start": "N2_1_1",
+      "end": "N2_1_2",
+      "section": "S240"
+    },
+    {
+      "id": "BX_2_2_0",
+      "type": "beam",
+      "start": "N2_2_0",
+      "end": "N2_2_1",
+      "section": "B300"
+    },
+    {
+      "id": "BX_2_2_1",
+      "type": "beam",
+      "start": "N2_2_1",
+      "end": "N2_2_2",
+      "section": "B300"
+    },
+    {
+      "id": "BX_2_3_0",
+      "type": "beam",
+      "start": "N2_3_0",
+      "end": "N2_3_1",
+      "section": "S240"
+    },
+    {
+      "id": "BX_2_3_1",
+      "type": "beam",
+      "start": "N2_3_1",
+      "end": "N2_3_2",
+      "section": "S240"
+    },
+    {
+      "id": "BX_2_4_0",
+      "type": "beam",
+      "start": "N2_4_0",
+      "end": "N2_4_1",
+      "section": "B300"
+    },
+    {
+      "id": "BX_2_4_1",
+      "type": "beam",
+      "start": "N2_4_1",
+      "end": "N2_4_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_0_0",
+      "type": "beam",
+      "start": "N2_0_0",
+      "end": "N2_1_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_1_0",
+      "type": "beam",
+      "start": "N2_1_0",
+      "end": "N2_2_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_2_0",
+      "type": "beam",
+      "start": "N2_2_0",
+      "end": "N2_3_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_3_0",
+      "type": "beam",
+      "start": "N2_3_0",
+      "end": "N2_4_0",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_0_1",
+      "type": "beam",
+      "start": "N2_0_1",
+      "end": "N2_1_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_1_1",
+      "type": "beam",
+      "start": "N2_1_1",
+      "end": "N2_2_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_2_1",
+      "type": "beam",
+      "start": "N2_2_1",
+      "end": "N2_3_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_3_1",
+      "type": "beam",
+      "start": "N2_3_1",
+      "end": "N2_4_1",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_0_2",
+      "type": "beam",
+      "start": "N2_0_2",
+      "end": "N2_1_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_1_2",
+      "type": "beam",
+      "start": "N2_1_2",
+      "end": "N2_2_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_2_2",
+      "type": "beam",
+      "start": "N2_2_2",
+      "end": "N2_3_2",
+      "section": "B300"
+    },
+    {
+      "id": "BY_2_3_2",
+      "type": "beam",
+      "start": "N2_3_2",
+      "end": "N2_4_2",
+      "section": "B300"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": "Pórticos 3D continuos de acero, bases empotradas y diafragmas rígidos ideales; conectores y uniones sin diseño."
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "L1",
+      "name": "Entrepiso",
+      "z": 3
+    },
+    {
+      "id": "L2",
+      "name": "Cubierta",
+      "z": 6
+    }
+  ],
+  "grids": [
+    {
+      "id": "X0",
+      "name": "X0",
+      "axis": "x",
+      "position": 0
+    },
+    {
+      "id": "X1",
+      "name": "X1",
+      "axis": "x",
+      "position": 4
+    },
+    {
+      "id": "X2",
+      "name": "X2",
+      "axis": "x",
+      "position": 8
+    },
+    {
+      "id": "Y0",
+      "name": "Y0",
+      "axis": "y",
+      "position": 0
+    },
+    {
+      "id": "Y1",
+      "name": "Y1",
+      "axis": "y",
+      "position": 1.5
+    },
+    {
+      "id": "Y2",
+      "name": "Y2",
+      "axis": "y",
+      "position": 3
+    },
+    {
+      "id": "Y3",
+      "name": "Y3",
+      "axis": "y",
+      "position": 4.5
+    },
+    {
+      "id": "Y4",
+      "name": "Y4",
+      "axis": "y",
+      "position": 6
+    }
+  ],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-20T15:00:00.000Z",
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Peso propio",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Hipótesis del piloto; no generación normativa"
+      },
+      {
+        "id": "SDL",
+        "name": "Acabados y particiones equivalentes",
+        "category": "dead",
+        "selfWeightMultiplier": 0,
+        "source": "Hipótesis del piloto; no generación normativa"
+      },
+      {
+        "id": "L",
+        "name": "Uso ilustrativo",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "Hipótesis del piloto; no generación normativa"
+      },
+      {
+        "id": "HX",
+        "name": "Ensayo horizontal X",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Hipótesis del piloto; no generación normativa"
+      },
+      {
+        "id": "HY",
+        "name": "Ensayo horizontal Y",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Hipótesis del piloto; no generación normativa"
+      }
+    ],
+    "loads": [
+      {
+        "id": "HX_1_0_0",
+        "type": "nodal",
+        "target": "N1_0_0",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_0_0",
+        "type": "nodal",
+        "target": "N1_0_0",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_0_1",
+        "type": "nodal",
+        "target": "N1_0_1",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_0_1",
+        "type": "nodal",
+        "target": "N1_0_1",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_0_2",
+        "type": "nodal",
+        "target": "N1_0_2",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_0_2",
+        "type": "nodal",
+        "target": "N1_0_2",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_2_0",
+        "type": "nodal",
+        "target": "N1_2_0",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_2_0",
+        "type": "nodal",
+        "target": "N1_2_0",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_2_1",
+        "type": "nodal",
+        "target": "N1_2_1",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_2_1",
+        "type": "nodal",
+        "target": "N1_2_1",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_2_2",
+        "type": "nodal",
+        "target": "N1_2_2",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_2_2",
+        "type": "nodal",
+        "target": "N1_2_2",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_4_0",
+        "type": "nodal",
+        "target": "N1_4_0",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_4_0",
+        "type": "nodal",
+        "target": "N1_4_0",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_4_1",
+        "type": "nodal",
+        "target": "N1_4_1",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_4_1",
+        "type": "nodal",
+        "target": "N1_4_1",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_1_4_2",
+        "type": "nodal",
+        "target": "N1_4_2",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_1_4_2",
+        "type": "nodal",
+        "target": "N1_4_2",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_0_0",
+        "type": "nodal",
+        "target": "N2_0_0",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_0_0",
+        "type": "nodal",
+        "target": "N2_0_0",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_0_1",
+        "type": "nodal",
+        "target": "N2_0_1",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_0_1",
+        "type": "nodal",
+        "target": "N2_0_1",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_0_2",
+        "type": "nodal",
+        "target": "N2_0_2",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_0_2",
+        "type": "nodal",
+        "target": "N2_0_2",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_2_0",
+        "type": "nodal",
+        "target": "N2_2_0",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_2_0",
+        "type": "nodal",
+        "target": "N2_2_0",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_2_1",
+        "type": "nodal",
+        "target": "N2_2_1",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_2_1",
+        "type": "nodal",
+        "target": "N2_2_1",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_2_2",
+        "type": "nodal",
+        "target": "N2_2_2",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_2_2",
+        "type": "nodal",
+        "target": "N2_2_2",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_4_0",
+        "type": "nodal",
+        "target": "N2_4_0",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_4_0",
+        "type": "nodal",
+        "target": "N2_4_0",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_4_1",
+        "type": "nodal",
+        "target": "N2_4_1",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_4_1",
+        "type": "nodal",
+        "target": "N2_4_1",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HX_2_4_2",
+        "type": "nodal",
+        "target": "N2_4_2",
+        "pattern": "HX",
+        "direction": "X",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      },
+      {
+        "id": "HY_2_4_2",
+        "type": "nodal",
+        "target": "N2_4_2",
+        "pattern": "HY",
+        "direction": "Y",
+        "value": 2,
+        "includesSelfWeight": false,
+        "source": "Ensayo estático ilustrativo: 9 kN primer nivel y 18 kN cubierta; no sismo ni viento NEC"
+      }
+    ],
+    "cases": [
+      {
+        "id": "G",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "SDL",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "SDL",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "L",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "X",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "HX",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "Y",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "HY",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "GRAV",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "SDL",
+            "factor": 1
+          },
+          {
+            "pattern": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "GRAV_X",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "SDL",
+            "factor": 1
+          },
+          {
+            "pattern": "L",
+            "factor": 1
+          },
+          {
+            "pattern": "HX",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "GRAV_Y",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "SDL",
+            "factor": 1
+          },
+          {
+            "pattern": "L",
+            "factor": 1
+          },
+          {
+            "pattern": "HY",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "S",
+        "name": "S",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1
+          },
+          {
+            "case": "SDL",
+            "factor": 1
+          },
+          {
+            "case": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Superposición de control experimental; sin factores NEC"
+      },
+      {
+        "id": "SX",
+        "name": "SX",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1
+          },
+          {
+            "case": "SDL",
+            "factor": 1
+          },
+          {
+            "case": "L",
+            "factor": 1
+          },
+          {
+            "case": "X",
+            "factor": 1
+          }
+        ],
+        "source": "Superposición de control experimental; sin factores NEC"
+      },
+      {
+        "id": "SY",
+        "name": "SY",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1
+          },
+          {
+            "case": "SDL",
+            "factor": 1
+          },
+          {
+            "case": "L",
+            "factor": 1
+          },
+          {
+            "case": "Y",
+            "factor": 1
+          }
+        ],
+        "source": "Superposición de control experimental; sin factores NEC"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "STEEL",
+        "gamma": 77,
+        "source": "77 kN/m3, supuesto"
+      },
+      {
+        "id": "CONC",
+        "gamma": 24,
+        "source": "24 kN/m3, supuesto"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Piloto de software: parámetros ilustrativos, sin valores NEC prescritos. Plena continuidad de vigas y columnas; no secciones mixtas.",
+    "driftChecks": [
+      {
+        "id": "DX_0_0_0",
+        "bottom": "N0_0_0",
+        "top": "N1_0_0",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_0_0",
+        "bottom": "N0_0_0",
+        "top": "N1_0_0",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_0_1",
+        "bottom": "N0_0_1",
+        "top": "N1_0_1",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_0_1",
+        "bottom": "N0_0_1",
+        "top": "N1_0_1",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_0_2",
+        "bottom": "N0_0_2",
+        "top": "N1_0_2",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_0_2",
+        "bottom": "N0_0_2",
+        "top": "N1_0_2",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_2_0",
+        "bottom": "N0_2_0",
+        "top": "N1_2_0",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_2_0",
+        "bottom": "N0_2_0",
+        "top": "N1_2_0",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_2_1",
+        "bottom": "N0_2_1",
+        "top": "N1_2_1",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_2_1",
+        "bottom": "N0_2_1",
+        "top": "N1_2_1",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_2_2",
+        "bottom": "N0_2_2",
+        "top": "N1_2_2",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_2_2",
+        "bottom": "N0_2_2",
+        "top": "N1_2_2",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_4_0",
+        "bottom": "N0_4_0",
+        "top": "N1_4_0",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_4_0",
+        "bottom": "N0_4_0",
+        "top": "N1_4_0",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_4_1",
+        "bottom": "N0_4_1",
+        "top": "N1_4_1",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_4_1",
+        "bottom": "N0_4_1",
+        "top": "N1_4_1",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_0_4_2",
+        "bottom": "N0_4_2",
+        "top": "N1_4_2",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_0_4_2",
+        "bottom": "N0_4_2",
+        "top": "N1_4_2",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_0_0",
+        "bottom": "N1_0_0",
+        "top": "N2_0_0",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_0_0",
+        "bottom": "N1_0_0",
+        "top": "N2_0_0",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_0_1",
+        "bottom": "N1_0_1",
+        "top": "N2_0_1",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_0_1",
+        "bottom": "N1_0_1",
+        "top": "N2_0_1",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_0_2",
+        "bottom": "N1_0_2",
+        "top": "N2_0_2",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_0_2",
+        "bottom": "N1_0_2",
+        "top": "N2_0_2",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_2_0",
+        "bottom": "N1_2_0",
+        "top": "N2_2_0",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_2_0",
+        "bottom": "N1_2_0",
+        "top": "N2_2_0",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_2_1",
+        "bottom": "N1_2_1",
+        "top": "N2_2_1",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_2_1",
+        "bottom": "N1_2_1",
+        "top": "N2_2_1",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_2_2",
+        "bottom": "N1_2_2",
+        "top": "N2_2_2",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_2_2",
+        "bottom": "N1_2_2",
+        "top": "N2_2_2",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_4_0",
+        "bottom": "N1_4_0",
+        "top": "N2_4_0",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_4_0",
+        "bottom": "N1_4_0",
+        "top": "N2_4_0",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_4_1",
+        "bottom": "N1_4_1",
+        "top": "N2_4_1",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_4_1",
+        "bottom": "N1_4_1",
+        "top": "N2_4_1",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DX_1_4_2",
+        "bottom": "N1_4_2",
+        "top": "N2_4_2",
+        "direction": "X",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      },
+      {
+        "id": "DY_1_4_2",
+        "bottom": "N1_4_2",
+        "top": "N2_4_2",
+        "direction": "Y",
+        "limit": null,
+        "source": "Δ/h informativa; criterio normativo pendiente"
+      }
+    ]
+  },
+  "floorSystem": {
+    "version": "0.1",
+    "source": "Piloto con cubierta y entrepiso deck: membrana, dirección unidireccional Y, diafragma rígido ideal. Sin armados ni vigas compuestas.",
+    "sections": [
+      {
+        "id": "DECK110",
+        "name": "Steel deck 50 + 60 mm de hormigón sobre cresta · ilustrativo",
+        "type": "filled_deck",
+        "material": "CONC",
+        "deckMaterial": "STEEL",
+        "parameters": {
+          "topping": 0.06,
+          "ribDepth": 0.05,
+          "ribWidthTop": 0.12,
+          "ribWidthBottom": 0.08,
+          "ribSpacing": 0.2,
+          "shearThickness": 0.0008,
+          "deckWeight": 0.1,
+          "studDiameter": 0.019,
+          "studHeight": 0.1,
+          "studFu": 450
+        },
+        "source": "Geometría inventada para ensayo, no ficha de fabricante. Conectores son campos de referencia para la propiedad; no dimensionados ni usados para sección compuesta de vigas."
+      }
+    ],
+    "panels": [
+      {
+        "id": "F_1_0_0",
+        "nodes": [
+          "N1_0_0",
+          "N1_0_1",
+          "N1_1_1",
+          "N1_1_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_0_1",
+        "nodes": [
+          "N1_0_1",
+          "N1_0_2",
+          "N1_1_2",
+          "N1_1_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_1_0",
+        "nodes": [
+          "N1_1_0",
+          "N1_1_1",
+          "N1_2_1",
+          "N1_2_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_1_1",
+        "nodes": [
+          "N1_1_1",
+          "N1_1_2",
+          "N1_2_2",
+          "N1_2_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_2_0",
+        "nodes": [
+          "N1_2_0",
+          "N1_2_1",
+          "N1_3_1",
+          "N1_3_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_2_1",
+        "nodes": [
+          "N1_2_1",
+          "N1_2_2",
+          "N1_3_2",
+          "N1_3_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_3_0",
+        "nodes": [
+          "N1_3_0",
+          "N1_3_1",
+          "N1_4_1",
+          "N1_4_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_1_3_1",
+        "nodes": [
+          "N1_3_1",
+          "N1_3_2",
+          "N1_4_2",
+          "N1_4_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -2,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_0_0",
+        "nodes": [
+          "N2_0_0",
+          "N2_0_1",
+          "N2_1_1",
+          "N2_1_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_0_1",
+        "nodes": [
+          "N2_0_1",
+          "N2_0_2",
+          "N2_1_2",
+          "N2_1_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_1_0",
+        "nodes": [
+          "N2_1_0",
+          "N2_1_1",
+          "N2_2_1",
+          "N2_2_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_1_1",
+        "nodes": [
+          "N2_1_1",
+          "N2_1_2",
+          "N2_2_2",
+          "N2_2_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_2_0",
+        "nodes": [
+          "N2_2_0",
+          "N2_2_1",
+          "N2_3_1",
+          "N2_3_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_2_1",
+        "nodes": [
+          "N2_2_1",
+          "N2_2_2",
+          "N2_3_2",
+          "N2_3_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_3_0",
+        "nodes": [
+          "N2_3_0",
+          "N2_3_1",
+          "N2_4_1",
+          "N2_4_0"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      },
+      {
+        "id": "F_2_3_1",
+        "nodes": [
+          "N2_3_1",
+          "N2_3_2",
+          "N2_4_2",
+          "N2_4_1"
+        ],
+        "section": "DECK110",
+        "spanAxis": "Y",
+        "diaphragm": "D2",
+        "loads": [
+          {
+            "pattern": "SDL",
+            "value": -1.5,
+            "source": "1.5 kN/m2 ilustrativos para acabados/particiones; sin muros explícitos"
+          },
+          {
+            "pattern": "L",
+            "value": -1,
+            "source": "2 kN/m2 entrepiso y 1 kN/m2 cubierta: hipótesis de ensayo, no selección normativa"
+          }
+        ],
+        "source": "Paño rectangular 4 x 1.5 m, nervios Y entre vigas X; carga transferida unidireccionalmente por ETABS"
+      }
+    ],
+    "diaphragms": [
+      {
+        "id": "D1",
+        "z": 3,
+        "rigid": true,
+        "source": "Diafragma rígido supuesto para estudiar el piloto, sin comprobación normativa de clasificación"
+      },
+      {
+        "id": "D2",
+        "z": 6,
+        "rigid": true,
+        "source": "Diafragma rígido supuesto para estudiar el piloto, sin comprobación normativa de clasificación"
+      }
+    ]
+  }
+}

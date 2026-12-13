@@ -1,0 +1,3488 @@
+{
+  "format": "nexo-structural",
+  "version": "0.6",
+  "project": {
+    "name": "Rigideces explícitas: voladizos de acero y hormigón",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Ensayo ficticio: reducciones arbitrarias, no coeficientes NEC ni fisuración justificada.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero elástico ficticio",
+      "type": "steel",
+      "E": 200000,
+      "fy": 355,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA",
+      "name": "Hormigón bruto ficticio",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "SAC",
+      "name": "Acero ficticio 300x200 mm",
+      "material": "AC",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.2
+    },
+    {
+      "id": "SHA",
+      "name": "Hormigón bruto 400x300 mm",
+      "material": "HA",
+      "shape": "RECT",
+      "depth": 0.4,
+      "width": 0.3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "S0_0",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "S0_1",
+      "x": 0,
+      "y": 0,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "S0_2",
+      "x": 0,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "S0_3",
+      "x": 0,
+      "y": 0,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "S0_4",
+      "x": 0,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "S0_5",
+      "x": 0,
+      "y": 0,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "S0_6",
+      "x": 0,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "S0_7",
+      "x": 0,
+      "y": 0,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "S0_8",
+      "x": 0,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "S0_9",
+      "x": 0,
+      "y": 0,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "S0_10",
+      "x": 0,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "S0_11",
+      "x": 0,
+      "y": 0,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "S0_12",
+      "x": 0,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "S0_13",
+      "x": 0,
+      "y": 0,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "S0_14",
+      "x": 0,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "S0_15",
+      "x": 0,
+      "y": 0,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "S0_16",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "S1_0",
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "S1_1",
+      "x": 4,
+      "y": 0,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "S1_2",
+      "x": 4,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "S1_3",
+      "x": 4,
+      "y": 0,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "S1_4",
+      "x": 4,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "S1_5",
+      "x": 4,
+      "y": 0,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "S1_6",
+      "x": 4,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "S1_7",
+      "x": 4,
+      "y": 0,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "S1_8",
+      "x": 4,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "S1_9",
+      "x": 4,
+      "y": 0,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "S1_10",
+      "x": 4,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "S1_11",
+      "x": 4,
+      "y": 0,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "S1_12",
+      "x": 4,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "S1_13",
+      "x": 4,
+      "y": 0,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "S1_14",
+      "x": 4,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "S1_15",
+      "x": 4,
+      "y": 0,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "S1_16",
+      "x": 4,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H0_0",
+      "x": 8,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "H0_1",
+      "x": 8,
+      "y": 0,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "H0_2",
+      "x": 8,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "H0_3",
+      "x": 8,
+      "y": 0,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "H0_4",
+      "x": 8,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "H0_5",
+      "x": 8,
+      "y": 0,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "H0_6",
+      "x": 8,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "H0_7",
+      "x": 8,
+      "y": 0,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "H0_8",
+      "x": 8,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "H0_9",
+      "x": 8,
+      "y": 0,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "H0_10",
+      "x": 8,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "H0_11",
+      "x": 8,
+      "y": 0,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "H0_12",
+      "x": 8,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "H0_13",
+      "x": 8,
+      "y": 0,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "H0_14",
+      "x": 8,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "H0_15",
+      "x": 8,
+      "y": 0,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "H0_16",
+      "x": 8,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H1_0",
+      "x": 12,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "H1_1",
+      "x": 12,
+      "y": 0,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "H1_2",
+      "x": 12,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "H1_3",
+      "x": 12,
+      "y": 0,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "H1_4",
+      "x": 12,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "H1_5",
+      "x": 12,
+      "y": 0,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "H1_6",
+      "x": 12,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "H1_7",
+      "x": 12,
+      "y": 0,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "H1_8",
+      "x": 12,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "H1_9",
+      "x": 12,
+      "y": 0,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "H1_10",
+      "x": 12,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "H1_11",
+      "x": 12,
+      "y": 0,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "H1_12",
+      "x": 12,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "H1_13",
+      "x": 12,
+      "y": 0,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "H1_14",
+      "x": 12,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "H1_15",
+      "x": 12,
+      "y": 0,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "H1_16",
+      "x": 12,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "S0_E0",
+      "type": "column",
+      "start": "S0_0",
+      "end": "S0_1",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E1",
+      "type": "column",
+      "start": "S0_1",
+      "end": "S0_2",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E2",
+      "type": "column",
+      "start": "S0_2",
+      "end": "S0_3",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E3",
+      "type": "column",
+      "start": "S0_3",
+      "end": "S0_4",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E4",
+      "type": "column",
+      "start": "S0_4",
+      "end": "S0_5",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E5",
+      "type": "column",
+      "start": "S0_5",
+      "end": "S0_6",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E6",
+      "type": "column",
+      "start": "S0_6",
+      "end": "S0_7",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E7",
+      "type": "column",
+      "start": "S0_7",
+      "end": "S0_8",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E8",
+      "type": "column",
+      "start": "S0_8",
+      "end": "S0_9",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E9",
+      "type": "column",
+      "start": "S0_9",
+      "end": "S0_10",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E10",
+      "type": "column",
+      "start": "S0_10",
+      "end": "S0_11",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E11",
+      "type": "column",
+      "start": "S0_11",
+      "end": "S0_12",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E12",
+      "type": "column",
+      "start": "S0_12",
+      "end": "S0_13",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E13",
+      "type": "column",
+      "start": "S0_13",
+      "end": "S0_14",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E14",
+      "type": "column",
+      "start": "S0_14",
+      "end": "S0_15",
+      "section": "SAC"
+    },
+    {
+      "id": "S0_E15",
+      "type": "column",
+      "start": "S0_15",
+      "end": "S0_16",
+      "section": "SAC"
+    },
+    {
+      "id": "S1_E0",
+      "type": "column",
+      "start": "S1_0",
+      "end": "S1_1",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E1",
+      "type": "column",
+      "start": "S1_1",
+      "end": "S1_2",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E2",
+      "type": "column",
+      "start": "S1_2",
+      "end": "S1_3",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E3",
+      "type": "column",
+      "start": "S1_3",
+      "end": "S1_4",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E4",
+      "type": "column",
+      "start": "S1_4",
+      "end": "S1_5",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E5",
+      "type": "column",
+      "start": "S1_5",
+      "end": "S1_6",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E6",
+      "type": "column",
+      "start": "S1_6",
+      "end": "S1_7",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E7",
+      "type": "column",
+      "start": "S1_7",
+      "end": "S1_8",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E8",
+      "type": "column",
+      "start": "S1_8",
+      "end": "S1_9",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E9",
+      "type": "column",
+      "start": "S1_9",
+      "end": "S1_10",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E10",
+      "type": "column",
+      "start": "S1_10",
+      "end": "S1_11",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E11",
+      "type": "column",
+      "start": "S1_11",
+      "end": "S1_12",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E12",
+      "type": "column",
+      "start": "S1_12",
+      "end": "S1_13",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E13",
+      "type": "column",
+      "start": "S1_13",
+      "end": "S1_14",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E14",
+      "type": "column",
+      "start": "S1_14",
+      "end": "S1_15",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "S1_E15",
+      "type": "column",
+      "start": "S1_15",
+      "end": "S1_16",
+      "section": "SAC",
+      "modifiers": {
+        "area": 0.8,
+        "shear2": 0.6,
+        "shear3": 0.7,
+        "torsion": 0.5,
+        "i2": 0.4,
+        "i3": 0.35,
+        "source": "Reducciones ficticias de ensayo, no NEC"
+      }
+    },
+    {
+      "id": "H0_E0",
+      "type": "column",
+      "start": "H0_0",
+      "end": "H0_1",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E1",
+      "type": "column",
+      "start": "H0_1",
+      "end": "H0_2",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E2",
+      "type": "column",
+      "start": "H0_2",
+      "end": "H0_3",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E3",
+      "type": "column",
+      "start": "H0_3",
+      "end": "H0_4",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E4",
+      "type": "column",
+      "start": "H0_4",
+      "end": "H0_5",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E5",
+      "type": "column",
+      "start": "H0_5",
+      "end": "H0_6",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E6",
+      "type": "column",
+      "start": "H0_6",
+      "end": "H0_7",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E7",
+      "type": "column",
+      "start": "H0_7",
+      "end": "H0_8",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E8",
+      "type": "column",
+      "start": "H0_8",
+      "end": "H0_9",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E9",
+      "type": "column",
+      "start": "H0_9",
+      "end": "H0_10",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E10",
+      "type": "column",
+      "start": "H0_10",
+      "end": "H0_11",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E11",
+      "type": "column",
+      "start": "H0_11",
+      "end": "H0_12",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E12",
+      "type": "column",
+      "start": "H0_12",
+      "end": "H0_13",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E13",
+      "type": "column",
+      "start": "H0_13",
+      "end": "H0_14",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E14",
+      "type": "column",
+      "start": "H0_14",
+      "end": "H0_15",
+      "section": "SHA"
+    },
+    {
+      "id": "H0_E15",
+      "type": "column",
+      "start": "H0_15",
+      "end": "H0_16",
+      "section": "SHA"
+    },
+    {
+      "id": "H1_E0",
+      "type": "column",
+      "start": "H1_0",
+      "end": "H1_1",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E1",
+      "type": "column",
+      "start": "H1_1",
+      "end": "H1_2",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E2",
+      "type": "column",
+      "start": "H1_2",
+      "end": "H1_3",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E3",
+      "type": "column",
+      "start": "H1_3",
+      "end": "H1_4",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E4",
+      "type": "column",
+      "start": "H1_4",
+      "end": "H1_5",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E5",
+      "type": "column",
+      "start": "H1_5",
+      "end": "H1_6",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E6",
+      "type": "column",
+      "start": "H1_6",
+      "end": "H1_7",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E7",
+      "type": "column",
+      "start": "H1_7",
+      "end": "H1_8",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E8",
+      "type": "column",
+      "start": "H1_8",
+      "end": "H1_9",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E9",
+      "type": "column",
+      "start": "H1_9",
+      "end": "H1_10",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E10",
+      "type": "column",
+      "start": "H1_10",
+      "end": "H1_11",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E11",
+      "type": "column",
+      "start": "H1_11",
+      "end": "H1_12",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E12",
+      "type": "column",
+      "start": "H1_12",
+      "end": "H1_13",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E13",
+      "type": "column",
+      "start": "H1_13",
+      "end": "H1_14",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E14",
+      "type": "column",
+      "start": "H1_14",
+      "end": "H1_15",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    },
+    {
+      "id": "H1_E15",
+      "type": "column",
+      "start": "H1_15",
+      "end": "H1_16",
+      "section": "SHA",
+      "modifiers": {
+        "area": 0.75,
+        "shear2": 0.8,
+        "shear3": 0.9,
+        "torsion": 0.6,
+        "i2": 0.5,
+        "i3": 0.45,
+        "source": "Reducciones ficticias, no fisuración prescrita"
+      }
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "p_delta_static"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": "Cuatro voladizos ficticios independientes"
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "BASE",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "TOP",
+      "name": "Cota superior",
+      "z": 3
+    }
+  ],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Peso propio",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Ensayo con pesos específicos explícitos"
+      },
+      {
+        "id": "H",
+        "name": "Lateral nodal y uniforme",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Cargas horizontales ficticias"
+      }
+    ],
+    "loads": [
+      {
+        "id": "S0_E0_X",
+        "type": "uniform",
+        "target": "S0_E0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E0_Y",
+        "type": "uniform",
+        "target": "S0_E0",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E0_Z",
+        "type": "uniform",
+        "target": "S0_E0",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E1_X",
+        "type": "uniform",
+        "target": "S0_E1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E1_Y",
+        "type": "uniform",
+        "target": "S0_E1",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E1_Z",
+        "type": "uniform",
+        "target": "S0_E1",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E2_X",
+        "type": "uniform",
+        "target": "S0_E2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E2_Y",
+        "type": "uniform",
+        "target": "S0_E2",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E2_Z",
+        "type": "uniform",
+        "target": "S0_E2",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E3_X",
+        "type": "uniform",
+        "target": "S0_E3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E3_Y",
+        "type": "uniform",
+        "target": "S0_E3",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E3_Z",
+        "type": "uniform",
+        "target": "S0_E3",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E4_X",
+        "type": "uniform",
+        "target": "S0_E4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E4_Y",
+        "type": "uniform",
+        "target": "S0_E4",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E4_Z",
+        "type": "uniform",
+        "target": "S0_E4",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E5_X",
+        "type": "uniform",
+        "target": "S0_E5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E5_Y",
+        "type": "uniform",
+        "target": "S0_E5",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E5_Z",
+        "type": "uniform",
+        "target": "S0_E5",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E6_X",
+        "type": "uniform",
+        "target": "S0_E6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E6_Y",
+        "type": "uniform",
+        "target": "S0_E6",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E6_Z",
+        "type": "uniform",
+        "target": "S0_E6",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E7_X",
+        "type": "uniform",
+        "target": "S0_E7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E7_Y",
+        "type": "uniform",
+        "target": "S0_E7",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E7_Z",
+        "type": "uniform",
+        "target": "S0_E7",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E8_X",
+        "type": "uniform",
+        "target": "S0_E8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E8_Y",
+        "type": "uniform",
+        "target": "S0_E8",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E8_Z",
+        "type": "uniform",
+        "target": "S0_E8",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E9_X",
+        "type": "uniform",
+        "target": "S0_E9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E9_Y",
+        "type": "uniform",
+        "target": "S0_E9",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E9_Z",
+        "type": "uniform",
+        "target": "S0_E9",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E10_X",
+        "type": "uniform",
+        "target": "S0_E10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E10_Y",
+        "type": "uniform",
+        "target": "S0_E10",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E10_Z",
+        "type": "uniform",
+        "target": "S0_E10",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E11_X",
+        "type": "uniform",
+        "target": "S0_E11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E11_Y",
+        "type": "uniform",
+        "target": "S0_E11",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E11_Z",
+        "type": "uniform",
+        "target": "S0_E11",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E12_X",
+        "type": "uniform",
+        "target": "S0_E12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E12_Y",
+        "type": "uniform",
+        "target": "S0_E12",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E12_Z",
+        "type": "uniform",
+        "target": "S0_E12",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E13_X",
+        "type": "uniform",
+        "target": "S0_E13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E13_Y",
+        "type": "uniform",
+        "target": "S0_E13",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E13_Z",
+        "type": "uniform",
+        "target": "S0_E13",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E14_X",
+        "type": "uniform",
+        "target": "S0_E14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E14_Y",
+        "type": "uniform",
+        "target": "S0_E14",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E14_Z",
+        "type": "uniform",
+        "target": "S0_E14",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E15_X",
+        "type": "uniform",
+        "target": "S0_E15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E15_Y",
+        "type": "uniform",
+        "target": "S0_E15",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_E15_Z",
+        "type": "uniform",
+        "target": "S0_E15",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_X",
+        "type": "nodal",
+        "target": "S0_16",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_Y",
+        "type": "nodal",
+        "target": "S0_16",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S0_Z",
+        "type": "nodal",
+        "target": "S0_16",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E0_X",
+        "type": "uniform",
+        "target": "S1_E0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E0_Y",
+        "type": "uniform",
+        "target": "S1_E0",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E0_Z",
+        "type": "uniform",
+        "target": "S1_E0",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E1_X",
+        "type": "uniform",
+        "target": "S1_E1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E1_Y",
+        "type": "uniform",
+        "target": "S1_E1",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E1_Z",
+        "type": "uniform",
+        "target": "S1_E1",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E2_X",
+        "type": "uniform",
+        "target": "S1_E2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E2_Y",
+        "type": "uniform",
+        "target": "S1_E2",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E2_Z",
+        "type": "uniform",
+        "target": "S1_E2",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E3_X",
+        "type": "uniform",
+        "target": "S1_E3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E3_Y",
+        "type": "uniform",
+        "target": "S1_E3",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E3_Z",
+        "type": "uniform",
+        "target": "S1_E3",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E4_X",
+        "type": "uniform",
+        "target": "S1_E4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E4_Y",
+        "type": "uniform",
+        "target": "S1_E4",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E4_Z",
+        "type": "uniform",
+        "target": "S1_E4",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E5_X",
+        "type": "uniform",
+        "target": "S1_E5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E5_Y",
+        "type": "uniform",
+        "target": "S1_E5",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E5_Z",
+        "type": "uniform",
+        "target": "S1_E5",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E6_X",
+        "type": "uniform",
+        "target": "S1_E6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E6_Y",
+        "type": "uniform",
+        "target": "S1_E6",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E6_Z",
+        "type": "uniform",
+        "target": "S1_E6",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E7_X",
+        "type": "uniform",
+        "target": "S1_E7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E7_Y",
+        "type": "uniform",
+        "target": "S1_E7",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E7_Z",
+        "type": "uniform",
+        "target": "S1_E7",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E8_X",
+        "type": "uniform",
+        "target": "S1_E8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E8_Y",
+        "type": "uniform",
+        "target": "S1_E8",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E8_Z",
+        "type": "uniform",
+        "target": "S1_E8",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E9_X",
+        "type": "uniform",
+        "target": "S1_E9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E9_Y",
+        "type": "uniform",
+        "target": "S1_E9",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E9_Z",
+        "type": "uniform",
+        "target": "S1_E9",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E10_X",
+        "type": "uniform",
+        "target": "S1_E10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E10_Y",
+        "type": "uniform",
+        "target": "S1_E10",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E10_Z",
+        "type": "uniform",
+        "target": "S1_E10",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E11_X",
+        "type": "uniform",
+        "target": "S1_E11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E11_Y",
+        "type": "uniform",
+        "target": "S1_E11",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E11_Z",
+        "type": "uniform",
+        "target": "S1_E11",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E12_X",
+        "type": "uniform",
+        "target": "S1_E12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E12_Y",
+        "type": "uniform",
+        "target": "S1_E12",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E12_Z",
+        "type": "uniform",
+        "target": "S1_E12",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E13_X",
+        "type": "uniform",
+        "target": "S1_E13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E13_Y",
+        "type": "uniform",
+        "target": "S1_E13",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E13_Z",
+        "type": "uniform",
+        "target": "S1_E13",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E14_X",
+        "type": "uniform",
+        "target": "S1_E14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E14_Y",
+        "type": "uniform",
+        "target": "S1_E14",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E14_Z",
+        "type": "uniform",
+        "target": "S1_E14",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E15_X",
+        "type": "uniform",
+        "target": "S1_E15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E15_Y",
+        "type": "uniform",
+        "target": "S1_E15",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_E15_Z",
+        "type": "uniform",
+        "target": "S1_E15",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_X",
+        "type": "nodal",
+        "target": "S1_16",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_Y",
+        "type": "nodal",
+        "target": "S1_16",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "S1_Z",
+        "type": "nodal",
+        "target": "S1_16",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E0_X",
+        "type": "uniform",
+        "target": "H0_E0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E0_Y",
+        "type": "uniform",
+        "target": "H0_E0",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E0_Z",
+        "type": "uniform",
+        "target": "H0_E0",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E1_X",
+        "type": "uniform",
+        "target": "H0_E1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E1_Y",
+        "type": "uniform",
+        "target": "H0_E1",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E1_Z",
+        "type": "uniform",
+        "target": "H0_E1",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E2_X",
+        "type": "uniform",
+        "target": "H0_E2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E2_Y",
+        "type": "uniform",
+        "target": "H0_E2",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E2_Z",
+        "type": "uniform",
+        "target": "H0_E2",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E3_X",
+        "type": "uniform",
+        "target": "H0_E3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E3_Y",
+        "type": "uniform",
+        "target": "H0_E3",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E3_Z",
+        "type": "uniform",
+        "target": "H0_E3",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E4_X",
+        "type": "uniform",
+        "target": "H0_E4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E4_Y",
+        "type": "uniform",
+        "target": "H0_E4",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E4_Z",
+        "type": "uniform",
+        "target": "H0_E4",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E5_X",
+        "type": "uniform",
+        "target": "H0_E5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E5_Y",
+        "type": "uniform",
+        "target": "H0_E5",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E5_Z",
+        "type": "uniform",
+        "target": "H0_E5",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E6_X",
+        "type": "uniform",
+        "target": "H0_E6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E6_Y",
+        "type": "uniform",
+        "target": "H0_E6",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E6_Z",
+        "type": "uniform",
+        "target": "H0_E6",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E7_X",
+        "type": "uniform",
+        "target": "H0_E7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E7_Y",
+        "type": "uniform",
+        "target": "H0_E7",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E7_Z",
+        "type": "uniform",
+        "target": "H0_E7",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E8_X",
+        "type": "uniform",
+        "target": "H0_E8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E8_Y",
+        "type": "uniform",
+        "target": "H0_E8",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E8_Z",
+        "type": "uniform",
+        "target": "H0_E8",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E9_X",
+        "type": "uniform",
+        "target": "H0_E9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E9_Y",
+        "type": "uniform",
+        "target": "H0_E9",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E9_Z",
+        "type": "uniform",
+        "target": "H0_E9",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E10_X",
+        "type": "uniform",
+        "target": "H0_E10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E10_Y",
+        "type": "uniform",
+        "target": "H0_E10",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E10_Z",
+        "type": "uniform",
+        "target": "H0_E10",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E11_X",
+        "type": "uniform",
+        "target": "H0_E11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E11_Y",
+        "type": "uniform",
+        "target": "H0_E11",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E11_Z",
+        "type": "uniform",
+        "target": "H0_E11",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E12_X",
+        "type": "uniform",
+        "target": "H0_E12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E12_Y",
+        "type": "uniform",
+        "target": "H0_E12",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E12_Z",
+        "type": "uniform",
+        "target": "H0_E12",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E13_X",
+        "type": "uniform",
+        "target": "H0_E13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E13_Y",
+        "type": "uniform",
+        "target": "H0_E13",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E13_Z",
+        "type": "uniform",
+        "target": "H0_E13",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E14_X",
+        "type": "uniform",
+        "target": "H0_E14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E14_Y",
+        "type": "uniform",
+        "target": "H0_E14",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E14_Z",
+        "type": "uniform",
+        "target": "H0_E14",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E15_X",
+        "type": "uniform",
+        "target": "H0_E15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E15_Y",
+        "type": "uniform",
+        "target": "H0_E15",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_E15_Z",
+        "type": "uniform",
+        "target": "H0_E15",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_X",
+        "type": "nodal",
+        "target": "H0_16",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_Y",
+        "type": "nodal",
+        "target": "H0_16",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H0_Z",
+        "type": "nodal",
+        "target": "H0_16",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E0_X",
+        "type": "uniform",
+        "target": "H1_E0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E0_Y",
+        "type": "uniform",
+        "target": "H1_E0",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E0_Z",
+        "type": "uniform",
+        "target": "H1_E0",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E1_X",
+        "type": "uniform",
+        "target": "H1_E1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E1_Y",
+        "type": "uniform",
+        "target": "H1_E1",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E1_Z",
+        "type": "uniform",
+        "target": "H1_E1",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E2_X",
+        "type": "uniform",
+        "target": "H1_E2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E2_Y",
+        "type": "uniform",
+        "target": "H1_E2",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E2_Z",
+        "type": "uniform",
+        "target": "H1_E2",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E3_X",
+        "type": "uniform",
+        "target": "H1_E3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E3_Y",
+        "type": "uniform",
+        "target": "H1_E3",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E3_Z",
+        "type": "uniform",
+        "target": "H1_E3",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E4_X",
+        "type": "uniform",
+        "target": "H1_E4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E4_Y",
+        "type": "uniform",
+        "target": "H1_E4",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E4_Z",
+        "type": "uniform",
+        "target": "H1_E4",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E5_X",
+        "type": "uniform",
+        "target": "H1_E5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E5_Y",
+        "type": "uniform",
+        "target": "H1_E5",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E5_Z",
+        "type": "uniform",
+        "target": "H1_E5",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E6_X",
+        "type": "uniform",
+        "target": "H1_E6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E6_Y",
+        "type": "uniform",
+        "target": "H1_E6",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E6_Z",
+        "type": "uniform",
+        "target": "H1_E6",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E7_X",
+        "type": "uniform",
+        "target": "H1_E7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E7_Y",
+        "type": "uniform",
+        "target": "H1_E7",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E7_Z",
+        "type": "uniform",
+        "target": "H1_E7",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E8_X",
+        "type": "uniform",
+        "target": "H1_E8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E8_Y",
+        "type": "uniform",
+        "target": "H1_E8",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E8_Z",
+        "type": "uniform",
+        "target": "H1_E8",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E9_X",
+        "type": "uniform",
+        "target": "H1_E9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E9_Y",
+        "type": "uniform",
+        "target": "H1_E9",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E9_Z",
+        "type": "uniform",
+        "target": "H1_E9",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E10_X",
+        "type": "uniform",
+        "target": "H1_E10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E10_Y",
+        "type": "uniform",
+        "target": "H1_E10",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E10_Z",
+        "type": "uniform",
+        "target": "H1_E10",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E11_X",
+        "type": "uniform",
+        "target": "H1_E11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E11_Y",
+        "type": "uniform",
+        "target": "H1_E11",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E11_Z",
+        "type": "uniform",
+        "target": "H1_E11",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E12_X",
+        "type": "uniform",
+        "target": "H1_E12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E12_Y",
+        "type": "uniform",
+        "target": "H1_E12",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E12_Z",
+        "type": "uniform",
+        "target": "H1_E12",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E13_X",
+        "type": "uniform",
+        "target": "H1_E13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E13_Y",
+        "type": "uniform",
+        "target": "H1_E13",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E13_Z",
+        "type": "uniform",
+        "target": "H1_E13",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E14_X",
+        "type": "uniform",
+        "target": "H1_E14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E14_Y",
+        "type": "uniform",
+        "target": "H1_E14",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E14_Z",
+        "type": "uniform",
+        "target": "H1_E14",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E15_X",
+        "type": "uniform",
+        "target": "H1_E15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E15_Y",
+        "type": "uniform",
+        "target": "H1_E15",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 0.7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_E15_Z",
+        "type": "uniform",
+        "target": "H1_E15",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -3,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_X",
+        "type": "nodal",
+        "target": "H1_16",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_Y",
+        "type": "nodal",
+        "target": "H1_16",
+        "pattern": "H",
+        "direction": "Y",
+        "value": 7,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      },
+      {
+        "id": "H1_Z",
+        "type": "nodal",
+        "target": "H1_16",
+        "pattern": "H",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Acción ficticia"
+      }
+    ],
+    "cases": [
+      {
+        "id": "LIN_G",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "source": "Peso propio sin reducción"
+      },
+      {
+        "id": "LIN_F",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": 1
+          }
+        ],
+        "source": "Referencia lineal"
+      },
+      {
+        "id": "PD_F",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": 1
+          }
+        ],
+        "referenceCase": "LIN_F",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-8
+        },
+        "source": "Ensayo elástico de rigidez"
+      }
+    ],
+    "combinations": [],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 77,
+        "source": "Ensayo kN/m³"
+      },
+      {
+        "id": "HA",
+        "gamma": 24,
+        "source": "Ensayo kN/m³"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Ensayo de pórticos de ejes con dos mallas de acero y una de hormigón bruto. Referencia independiente de rigidez geométrica integrada; no dimensionamiento NEC.",
+    "driftChecks": [
+      {
+        "id": "S0_X",
+        "bottom": "S0_0",
+        "top": "S0_16",
+        "direction": "X",
+        "limit": null,
+        "source": "Sin criterio normativo"
+      },
+      {
+        "id": "S1_X",
+        "bottom": "S1_0",
+        "top": "S1_16",
+        "direction": "X",
+        "limit": null,
+        "source": "Sin criterio normativo"
+      },
+      {
+        "id": "H0_X",
+        "bottom": "H0_0",
+        "top": "H0_16",
+        "direction": "X",
+        "limit": null,
+        "source": "Sin criterio normativo"
+      },
+      {
+        "id": "H1_X",
+        "bottom": "H1_0",
+        "top": "H1_16",
+        "direction": "X",
+        "limit": null,
+        "source": "Sin criterio normativo"
+      }
+    ]
+  }
+}

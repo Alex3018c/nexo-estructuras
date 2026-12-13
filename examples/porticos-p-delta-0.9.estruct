@@ -1,0 +1,3319 @@
+{
+  "format": "nexo-structural",
+  "version": "0.5",
+  "project": {
+    "name": "Pórticos P-Delta con peso propio y cargas uniformes",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Tres pórticos independientes entre sí, conectados internamente de 4 × 3 m. Dos mallas de acero y una de hormigón bruto. Ensayo ficticio elástico; sin diseño NEC.",
+    "provenance": {
+      "author": "",
+      "reference": "Importado de formato 0.1",
+      "assumptions": "Origen de los datos pendiente de revisar",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero elástico ficticio",
+      "type": "steel",
+      "E": 200000,
+      "fy": 355,
+      "source": "illustrative"
+    },
+    {
+      "id": "HA",
+      "name": "Hormigón bruto ficticio",
+      "type": "concrete",
+      "E": 24000,
+      "fc": 28,
+      "source": "illustrative"
+    }
+  ],
+  "sections": [
+    {
+      "id": "SAC",
+      "name": "Cuadrado macizo acero ficticio 150 mm",
+      "material": "AC",
+      "shape": "RECT",
+      "depth": 0.15,
+      "width": 0.15
+    },
+    {
+      "id": "SHA",
+      "name": "Hormigón bruto 300 mm",
+      "material": "HA",
+      "shape": "RECT",
+      "depth": 0.3,
+      "width": 0.3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A8_I0",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "A8_I1",
+      "x": 0,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "A8_I2",
+      "x": 0,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "A8_I3",
+      "x": 0,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "A8_I4",
+      "x": 0,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "A8_I5",
+      "x": 0,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "A8_I6",
+      "x": 0,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "A8_I7",
+      "x": 0,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "A8_I8",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_J0",
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "A8_J1",
+      "x": 4,
+      "y": 0,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "A8_J2",
+      "x": 4,
+      "y": 0,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "A8_J3",
+      "x": 4,
+      "y": 0,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "A8_J4",
+      "x": 4,
+      "y": 0,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "A8_J5",
+      "x": 4,
+      "y": 0,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "A8_J6",
+      "x": 4,
+      "y": 0,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "A8_J7",
+      "x": 4,
+      "y": 0,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "A8_J8",
+      "x": 4,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B1",
+      "x": 0.5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B2",
+      "x": 1,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B3",
+      "x": 1.5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B4",
+      "x": 2,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B5",
+      "x": 2.5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B6",
+      "x": 3,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A8_B7",
+      "x": 3.5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_I0",
+      "x": 0,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "A16_I1",
+      "x": 0,
+      "y": 6,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "A16_I2",
+      "x": 0,
+      "y": 6,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "A16_I3",
+      "x": 0,
+      "y": 6,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "A16_I4",
+      "x": 0,
+      "y": 6,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "A16_I5",
+      "x": 0,
+      "y": 6,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "A16_I6",
+      "x": 0,
+      "y": 6,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "A16_I7",
+      "x": 0,
+      "y": 6,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "A16_I8",
+      "x": 0,
+      "y": 6,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "A16_I9",
+      "x": 0,
+      "y": 6,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "A16_I10",
+      "x": 0,
+      "y": 6,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "A16_I11",
+      "x": 0,
+      "y": 6,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "A16_I12",
+      "x": 0,
+      "y": 6,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "A16_I13",
+      "x": 0,
+      "y": 6,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "A16_I14",
+      "x": 0,
+      "y": 6,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "A16_I15",
+      "x": 0,
+      "y": 6,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "A16_I16",
+      "x": 0,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_J0",
+      "x": 4,
+      "y": 6,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "A16_J1",
+      "x": 4,
+      "y": 6,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "A16_J2",
+      "x": 4,
+      "y": 6,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "A16_J3",
+      "x": 4,
+      "y": 6,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "A16_J4",
+      "x": 4,
+      "y": 6,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "A16_J5",
+      "x": 4,
+      "y": 6,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "A16_J6",
+      "x": 4,
+      "y": 6,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "A16_J7",
+      "x": 4,
+      "y": 6,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "A16_J8",
+      "x": 4,
+      "y": 6,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "A16_J9",
+      "x": 4,
+      "y": 6,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "A16_J10",
+      "x": 4,
+      "y": 6,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "A16_J11",
+      "x": 4,
+      "y": 6,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "A16_J12",
+      "x": 4,
+      "y": 6,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "A16_J13",
+      "x": 4,
+      "y": 6,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "A16_J14",
+      "x": 4,
+      "y": 6,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "A16_J15",
+      "x": 4,
+      "y": 6,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "A16_J16",
+      "x": 4,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B1",
+      "x": 0.25,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B2",
+      "x": 0.5,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B3",
+      "x": 0.75,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B4",
+      "x": 1,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B5",
+      "x": 1.25,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B6",
+      "x": 1.5,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B7",
+      "x": 1.75,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B8",
+      "x": 2,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B9",
+      "x": 2.25,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B10",
+      "x": 2.5,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B11",
+      "x": 2.75,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B12",
+      "x": 3,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B13",
+      "x": 3.25,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B14",
+      "x": 3.5,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "A16_B15",
+      "x": 3.75,
+      "y": 6,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_I0",
+      "x": 0,
+      "y": 12,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "H16_I1",
+      "x": 0,
+      "y": 12,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "H16_I2",
+      "x": 0,
+      "y": 12,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "H16_I3",
+      "x": 0,
+      "y": 12,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "H16_I4",
+      "x": 0,
+      "y": 12,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "H16_I5",
+      "x": 0,
+      "y": 12,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "H16_I6",
+      "x": 0,
+      "y": 12,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "H16_I7",
+      "x": 0,
+      "y": 12,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "H16_I8",
+      "x": 0,
+      "y": 12,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "H16_I9",
+      "x": 0,
+      "y": 12,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "H16_I10",
+      "x": 0,
+      "y": 12,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "H16_I11",
+      "x": 0,
+      "y": 12,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "H16_I12",
+      "x": 0,
+      "y": 12,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "H16_I13",
+      "x": 0,
+      "y": 12,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "H16_I14",
+      "x": 0,
+      "y": 12,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "H16_I15",
+      "x": 0,
+      "y": 12,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "H16_I16",
+      "x": 0,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_J0",
+      "x": 4,
+      "y": 12,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "H16_J1",
+      "x": 4,
+      "y": 12,
+      "z": 0.1875,
+      "support": "free"
+    },
+    {
+      "id": "H16_J2",
+      "x": 4,
+      "y": 12,
+      "z": 0.375,
+      "support": "free"
+    },
+    {
+      "id": "H16_J3",
+      "x": 4,
+      "y": 12,
+      "z": 0.5625,
+      "support": "free"
+    },
+    {
+      "id": "H16_J4",
+      "x": 4,
+      "y": 12,
+      "z": 0.75,
+      "support": "free"
+    },
+    {
+      "id": "H16_J5",
+      "x": 4,
+      "y": 12,
+      "z": 0.9375,
+      "support": "free"
+    },
+    {
+      "id": "H16_J6",
+      "x": 4,
+      "y": 12,
+      "z": 1.125,
+      "support": "free"
+    },
+    {
+      "id": "H16_J7",
+      "x": 4,
+      "y": 12,
+      "z": 1.3125,
+      "support": "free"
+    },
+    {
+      "id": "H16_J8",
+      "x": 4,
+      "y": 12,
+      "z": 1.5,
+      "support": "free"
+    },
+    {
+      "id": "H16_J9",
+      "x": 4,
+      "y": 12,
+      "z": 1.6875,
+      "support": "free"
+    },
+    {
+      "id": "H16_J10",
+      "x": 4,
+      "y": 12,
+      "z": 1.875,
+      "support": "free"
+    },
+    {
+      "id": "H16_J11",
+      "x": 4,
+      "y": 12,
+      "z": 2.0625,
+      "support": "free"
+    },
+    {
+      "id": "H16_J12",
+      "x": 4,
+      "y": 12,
+      "z": 2.25,
+      "support": "free"
+    },
+    {
+      "id": "H16_J13",
+      "x": 4,
+      "y": 12,
+      "z": 2.4375,
+      "support": "free"
+    },
+    {
+      "id": "H16_J14",
+      "x": 4,
+      "y": 12,
+      "z": 2.625,
+      "support": "free"
+    },
+    {
+      "id": "H16_J15",
+      "x": 4,
+      "y": 12,
+      "z": 2.8125,
+      "support": "free"
+    },
+    {
+      "id": "H16_J16",
+      "x": 4,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B1",
+      "x": 0.25,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B2",
+      "x": 0.5,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B3",
+      "x": 0.75,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B4",
+      "x": 1,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B5",
+      "x": 1.25,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B6",
+      "x": 1.5,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B7",
+      "x": 1.75,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B8",
+      "x": 2,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B9",
+      "x": 2.25,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B10",
+      "x": 2.5,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B11",
+      "x": 2.75,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B12",
+      "x": 3,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B13",
+      "x": 3.25,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B14",
+      "x": 3.5,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "H16_B15",
+      "x": 3.75,
+      "y": 12,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "A8_IE0",
+      "type": "column",
+      "start": "A8_I0",
+      "end": "A8_I1",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE1",
+      "type": "column",
+      "start": "A8_I1",
+      "end": "A8_I2",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE2",
+      "type": "column",
+      "start": "A8_I2",
+      "end": "A8_I3",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE3",
+      "type": "column",
+      "start": "A8_I3",
+      "end": "A8_I4",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE4",
+      "type": "column",
+      "start": "A8_I4",
+      "end": "A8_I5",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE5",
+      "type": "column",
+      "start": "A8_I5",
+      "end": "A8_I6",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE6",
+      "type": "column",
+      "start": "A8_I6",
+      "end": "A8_I7",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_IE7",
+      "type": "column",
+      "start": "A8_I7",
+      "end": "A8_I8",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE0",
+      "type": "column",
+      "start": "A8_J0",
+      "end": "A8_J1",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE1",
+      "type": "column",
+      "start": "A8_J1",
+      "end": "A8_J2",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE2",
+      "type": "column",
+      "start": "A8_J2",
+      "end": "A8_J3",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE3",
+      "type": "column",
+      "start": "A8_J3",
+      "end": "A8_J4",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE4",
+      "type": "column",
+      "start": "A8_J4",
+      "end": "A8_J5",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE5",
+      "type": "column",
+      "start": "A8_J5",
+      "end": "A8_J6",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE6",
+      "type": "column",
+      "start": "A8_J6",
+      "end": "A8_J7",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_JE7",
+      "type": "column",
+      "start": "A8_J7",
+      "end": "A8_J8",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE0",
+      "type": "beam",
+      "start": "A8_I8",
+      "end": "A8_B1",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE1",
+      "type": "beam",
+      "start": "A8_B1",
+      "end": "A8_B2",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE2",
+      "type": "beam",
+      "start": "A8_B2",
+      "end": "A8_B3",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE3",
+      "type": "beam",
+      "start": "A8_B3",
+      "end": "A8_B4",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE4",
+      "type": "beam",
+      "start": "A8_B4",
+      "end": "A8_B5",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE5",
+      "type": "beam",
+      "start": "A8_B5",
+      "end": "A8_B6",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE6",
+      "type": "beam",
+      "start": "A8_B6",
+      "end": "A8_B7",
+      "section": "SAC"
+    },
+    {
+      "id": "A8_BE7",
+      "type": "beam",
+      "start": "A8_B7",
+      "end": "A8_J8",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE0",
+      "type": "column",
+      "start": "A16_I0",
+      "end": "A16_I1",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE1",
+      "type": "column",
+      "start": "A16_I1",
+      "end": "A16_I2",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE2",
+      "type": "column",
+      "start": "A16_I2",
+      "end": "A16_I3",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE3",
+      "type": "column",
+      "start": "A16_I3",
+      "end": "A16_I4",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE4",
+      "type": "column",
+      "start": "A16_I4",
+      "end": "A16_I5",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE5",
+      "type": "column",
+      "start": "A16_I5",
+      "end": "A16_I6",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE6",
+      "type": "column",
+      "start": "A16_I6",
+      "end": "A16_I7",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE7",
+      "type": "column",
+      "start": "A16_I7",
+      "end": "A16_I8",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE8",
+      "type": "column",
+      "start": "A16_I8",
+      "end": "A16_I9",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE9",
+      "type": "column",
+      "start": "A16_I9",
+      "end": "A16_I10",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE10",
+      "type": "column",
+      "start": "A16_I10",
+      "end": "A16_I11",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE11",
+      "type": "column",
+      "start": "A16_I11",
+      "end": "A16_I12",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE12",
+      "type": "column",
+      "start": "A16_I12",
+      "end": "A16_I13",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE13",
+      "type": "column",
+      "start": "A16_I13",
+      "end": "A16_I14",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE14",
+      "type": "column",
+      "start": "A16_I14",
+      "end": "A16_I15",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_IE15",
+      "type": "column",
+      "start": "A16_I15",
+      "end": "A16_I16",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE0",
+      "type": "column",
+      "start": "A16_J0",
+      "end": "A16_J1",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE1",
+      "type": "column",
+      "start": "A16_J1",
+      "end": "A16_J2",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE2",
+      "type": "column",
+      "start": "A16_J2",
+      "end": "A16_J3",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE3",
+      "type": "column",
+      "start": "A16_J3",
+      "end": "A16_J4",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE4",
+      "type": "column",
+      "start": "A16_J4",
+      "end": "A16_J5",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE5",
+      "type": "column",
+      "start": "A16_J5",
+      "end": "A16_J6",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE6",
+      "type": "column",
+      "start": "A16_J6",
+      "end": "A16_J7",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE7",
+      "type": "column",
+      "start": "A16_J7",
+      "end": "A16_J8",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE8",
+      "type": "column",
+      "start": "A16_J8",
+      "end": "A16_J9",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE9",
+      "type": "column",
+      "start": "A16_J9",
+      "end": "A16_J10",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE10",
+      "type": "column",
+      "start": "A16_J10",
+      "end": "A16_J11",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE11",
+      "type": "column",
+      "start": "A16_J11",
+      "end": "A16_J12",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE12",
+      "type": "column",
+      "start": "A16_J12",
+      "end": "A16_J13",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE13",
+      "type": "column",
+      "start": "A16_J13",
+      "end": "A16_J14",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE14",
+      "type": "column",
+      "start": "A16_J14",
+      "end": "A16_J15",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_JE15",
+      "type": "column",
+      "start": "A16_J15",
+      "end": "A16_J16",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE0",
+      "type": "beam",
+      "start": "A16_I16",
+      "end": "A16_B1",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE1",
+      "type": "beam",
+      "start": "A16_B1",
+      "end": "A16_B2",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE2",
+      "type": "beam",
+      "start": "A16_B2",
+      "end": "A16_B3",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE3",
+      "type": "beam",
+      "start": "A16_B3",
+      "end": "A16_B4",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE4",
+      "type": "beam",
+      "start": "A16_B4",
+      "end": "A16_B5",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE5",
+      "type": "beam",
+      "start": "A16_B5",
+      "end": "A16_B6",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE6",
+      "type": "beam",
+      "start": "A16_B6",
+      "end": "A16_B7",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE7",
+      "type": "beam",
+      "start": "A16_B7",
+      "end": "A16_B8",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE8",
+      "type": "beam",
+      "start": "A16_B8",
+      "end": "A16_B9",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE9",
+      "type": "beam",
+      "start": "A16_B9",
+      "end": "A16_B10",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE10",
+      "type": "beam",
+      "start": "A16_B10",
+      "end": "A16_B11",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE11",
+      "type": "beam",
+      "start": "A16_B11",
+      "end": "A16_B12",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE12",
+      "type": "beam",
+      "start": "A16_B12",
+      "end": "A16_B13",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE13",
+      "type": "beam",
+      "start": "A16_B13",
+      "end": "A16_B14",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE14",
+      "type": "beam",
+      "start": "A16_B14",
+      "end": "A16_B15",
+      "section": "SAC"
+    },
+    {
+      "id": "A16_BE15",
+      "type": "beam",
+      "start": "A16_B15",
+      "end": "A16_J16",
+      "section": "SAC"
+    },
+    {
+      "id": "H16_IE0",
+      "type": "column",
+      "start": "H16_I0",
+      "end": "H16_I1",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE1",
+      "type": "column",
+      "start": "H16_I1",
+      "end": "H16_I2",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE2",
+      "type": "column",
+      "start": "H16_I2",
+      "end": "H16_I3",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE3",
+      "type": "column",
+      "start": "H16_I3",
+      "end": "H16_I4",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE4",
+      "type": "column",
+      "start": "H16_I4",
+      "end": "H16_I5",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE5",
+      "type": "column",
+      "start": "H16_I5",
+      "end": "H16_I6",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE6",
+      "type": "column",
+      "start": "H16_I6",
+      "end": "H16_I7",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE7",
+      "type": "column",
+      "start": "H16_I7",
+      "end": "H16_I8",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE8",
+      "type": "column",
+      "start": "H16_I8",
+      "end": "H16_I9",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE9",
+      "type": "column",
+      "start": "H16_I9",
+      "end": "H16_I10",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE10",
+      "type": "column",
+      "start": "H16_I10",
+      "end": "H16_I11",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE11",
+      "type": "column",
+      "start": "H16_I11",
+      "end": "H16_I12",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE12",
+      "type": "column",
+      "start": "H16_I12",
+      "end": "H16_I13",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE13",
+      "type": "column",
+      "start": "H16_I13",
+      "end": "H16_I14",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE14",
+      "type": "column",
+      "start": "H16_I14",
+      "end": "H16_I15",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_IE15",
+      "type": "column",
+      "start": "H16_I15",
+      "end": "H16_I16",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE0",
+      "type": "column",
+      "start": "H16_J0",
+      "end": "H16_J1",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE1",
+      "type": "column",
+      "start": "H16_J1",
+      "end": "H16_J2",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE2",
+      "type": "column",
+      "start": "H16_J2",
+      "end": "H16_J3",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE3",
+      "type": "column",
+      "start": "H16_J3",
+      "end": "H16_J4",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE4",
+      "type": "column",
+      "start": "H16_J4",
+      "end": "H16_J5",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE5",
+      "type": "column",
+      "start": "H16_J5",
+      "end": "H16_J6",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE6",
+      "type": "column",
+      "start": "H16_J6",
+      "end": "H16_J7",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE7",
+      "type": "column",
+      "start": "H16_J7",
+      "end": "H16_J8",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE8",
+      "type": "column",
+      "start": "H16_J8",
+      "end": "H16_J9",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE9",
+      "type": "column",
+      "start": "H16_J9",
+      "end": "H16_J10",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE10",
+      "type": "column",
+      "start": "H16_J10",
+      "end": "H16_J11",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE11",
+      "type": "column",
+      "start": "H16_J11",
+      "end": "H16_J12",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE12",
+      "type": "column",
+      "start": "H16_J12",
+      "end": "H16_J13",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE13",
+      "type": "column",
+      "start": "H16_J13",
+      "end": "H16_J14",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE14",
+      "type": "column",
+      "start": "H16_J14",
+      "end": "H16_J15",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_JE15",
+      "type": "column",
+      "start": "H16_J15",
+      "end": "H16_J16",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE0",
+      "type": "beam",
+      "start": "H16_I16",
+      "end": "H16_B1",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE1",
+      "type": "beam",
+      "start": "H16_B1",
+      "end": "H16_B2",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE2",
+      "type": "beam",
+      "start": "H16_B2",
+      "end": "H16_B3",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE3",
+      "type": "beam",
+      "start": "H16_B3",
+      "end": "H16_B4",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE4",
+      "type": "beam",
+      "start": "H16_B4",
+      "end": "H16_B5",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE5",
+      "type": "beam",
+      "start": "H16_B5",
+      "end": "H16_B6",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE6",
+      "type": "beam",
+      "start": "H16_B6",
+      "end": "H16_B7",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE7",
+      "type": "beam",
+      "start": "H16_B7",
+      "end": "H16_B8",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE8",
+      "type": "beam",
+      "start": "H16_B8",
+      "end": "H16_B9",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE9",
+      "type": "beam",
+      "start": "H16_B9",
+      "end": "H16_B10",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE10",
+      "type": "beam",
+      "start": "H16_B10",
+      "end": "H16_B11",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE11",
+      "type": "beam",
+      "start": "H16_B11",
+      "end": "H16_B12",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE12",
+      "type": "beam",
+      "start": "H16_B12",
+      "end": "H16_B13",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE13",
+      "type": "beam",
+      "start": "H16_B13",
+      "end": "H16_B14",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE14",
+      "type": "beam",
+      "start": "H16_B14",
+      "end": "H16_B15",
+      "section": "SHA"
+    },
+    {
+      "id": "H16_BE15",
+      "type": "beam",
+      "start": "H16_B15",
+      "end": "H16_J16",
+      "section": "SHA"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "BASE",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "TOP",
+      "name": "Cota superior",
+      "z": 3
+    }
+  ],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-19T19:30:29.432Z",
+    "updatedAt": "2026-11-19T19:30:29.433Z",
+    "migratedFrom": "0.1",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Peso propio",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Ensayo con pesos específicos explícitos"
+      },
+      {
+        "id": "Q",
+        "name": "Uniforme en vigas",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Carga ficticia 40 kN/m"
+      },
+      {
+        "id": "P",
+        "name": "Axial nodal",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Carga ficticia 250 kN por columna"
+      },
+      {
+        "id": "H",
+        "name": "Lateral nodal y uniforme",
+        "category": "other",
+        "selfWeightMultiplier": 0,
+        "source": "Cargas horizontales ficticias"
+      }
+    ],
+    "loads": [
+      {
+        "id": "A8_IE0_HX",
+        "type": "uniform",
+        "target": "A8_IE0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE1_HX",
+        "type": "uniform",
+        "target": "A8_IE1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE2_HX",
+        "type": "uniform",
+        "target": "A8_IE2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE3_HX",
+        "type": "uniform",
+        "target": "A8_IE3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE4_HX",
+        "type": "uniform",
+        "target": "A8_IE4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE5_HX",
+        "type": "uniform",
+        "target": "A8_IE5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE6_HX",
+        "type": "uniform",
+        "target": "A8_IE6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_IE7_HX",
+        "type": "uniform",
+        "target": "A8_IE7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE0_HX",
+        "type": "uniform",
+        "target": "A8_JE0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE1_HX",
+        "type": "uniform",
+        "target": "A8_JE1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE2_HX",
+        "type": "uniform",
+        "target": "A8_JE2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE3_HX",
+        "type": "uniform",
+        "target": "A8_JE3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE4_HX",
+        "type": "uniform",
+        "target": "A8_JE4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE5_HX",
+        "type": "uniform",
+        "target": "A8_JE5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE6_HX",
+        "type": "uniform",
+        "target": "A8_JE6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_JE7_HX",
+        "type": "uniform",
+        "target": "A8_JE7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A8_BE0_Q",
+        "type": "uniform",
+        "target": "A8_BE0",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE1_Q",
+        "type": "uniform",
+        "target": "A8_BE1",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE2_Q",
+        "type": "uniform",
+        "target": "A8_BE2",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE3_Q",
+        "type": "uniform",
+        "target": "A8_BE3",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE4_Q",
+        "type": "uniform",
+        "target": "A8_BE4",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE5_Q",
+        "type": "uniform",
+        "target": "A8_BE5",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE6_Q",
+        "type": "uniform",
+        "target": "A8_BE6",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_BE7_Q",
+        "type": "uniform",
+        "target": "A8_BE7",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A8_I_P",
+        "type": "nodal",
+        "target": "A8_I8",
+        "pattern": "P",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 250 kN axiales adicionales"
+      },
+      {
+        "id": "A8_J_P",
+        "type": "nodal",
+        "target": "A8_J8",
+        "pattern": "P",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 250 kN axiales adicionales"
+      },
+      {
+        "id": "A8_HX",
+        "type": "nodal",
+        "target": "A8_I8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Ensayo: fuerza horizontal 10 kN"
+      },
+      {
+        "id": "A16_IE0_HX",
+        "type": "uniform",
+        "target": "A16_IE0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE1_HX",
+        "type": "uniform",
+        "target": "A16_IE1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE2_HX",
+        "type": "uniform",
+        "target": "A16_IE2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE3_HX",
+        "type": "uniform",
+        "target": "A16_IE3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE4_HX",
+        "type": "uniform",
+        "target": "A16_IE4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE5_HX",
+        "type": "uniform",
+        "target": "A16_IE5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE6_HX",
+        "type": "uniform",
+        "target": "A16_IE6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE7_HX",
+        "type": "uniform",
+        "target": "A16_IE7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE8_HX",
+        "type": "uniform",
+        "target": "A16_IE8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE9_HX",
+        "type": "uniform",
+        "target": "A16_IE9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE10_HX",
+        "type": "uniform",
+        "target": "A16_IE10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE11_HX",
+        "type": "uniform",
+        "target": "A16_IE11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE12_HX",
+        "type": "uniform",
+        "target": "A16_IE12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE13_HX",
+        "type": "uniform",
+        "target": "A16_IE13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE14_HX",
+        "type": "uniform",
+        "target": "A16_IE14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_IE15_HX",
+        "type": "uniform",
+        "target": "A16_IE15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE0_HX",
+        "type": "uniform",
+        "target": "A16_JE0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE1_HX",
+        "type": "uniform",
+        "target": "A16_JE1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE2_HX",
+        "type": "uniform",
+        "target": "A16_JE2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE3_HX",
+        "type": "uniform",
+        "target": "A16_JE3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE4_HX",
+        "type": "uniform",
+        "target": "A16_JE4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE5_HX",
+        "type": "uniform",
+        "target": "A16_JE5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE6_HX",
+        "type": "uniform",
+        "target": "A16_JE6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE7_HX",
+        "type": "uniform",
+        "target": "A16_JE7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE8_HX",
+        "type": "uniform",
+        "target": "A16_JE8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE9_HX",
+        "type": "uniform",
+        "target": "A16_JE9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE10_HX",
+        "type": "uniform",
+        "target": "A16_JE10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE11_HX",
+        "type": "uniform",
+        "target": "A16_JE11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE12_HX",
+        "type": "uniform",
+        "target": "A16_JE12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE13_HX",
+        "type": "uniform",
+        "target": "A16_JE13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE14_HX",
+        "type": "uniform",
+        "target": "A16_JE14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_JE15_HX",
+        "type": "uniform",
+        "target": "A16_JE15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "A16_BE0_Q",
+        "type": "uniform",
+        "target": "A16_BE0",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE1_Q",
+        "type": "uniform",
+        "target": "A16_BE1",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE2_Q",
+        "type": "uniform",
+        "target": "A16_BE2",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE3_Q",
+        "type": "uniform",
+        "target": "A16_BE3",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE4_Q",
+        "type": "uniform",
+        "target": "A16_BE4",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE5_Q",
+        "type": "uniform",
+        "target": "A16_BE5",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE6_Q",
+        "type": "uniform",
+        "target": "A16_BE6",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE7_Q",
+        "type": "uniform",
+        "target": "A16_BE7",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE8_Q",
+        "type": "uniform",
+        "target": "A16_BE8",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE9_Q",
+        "type": "uniform",
+        "target": "A16_BE9",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE10_Q",
+        "type": "uniform",
+        "target": "A16_BE10",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE11_Q",
+        "type": "uniform",
+        "target": "A16_BE11",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE12_Q",
+        "type": "uniform",
+        "target": "A16_BE12",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE13_Q",
+        "type": "uniform",
+        "target": "A16_BE13",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE14_Q",
+        "type": "uniform",
+        "target": "A16_BE14",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_BE15_Q",
+        "type": "uniform",
+        "target": "A16_BE15",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "A16_I_P",
+        "type": "nodal",
+        "target": "A16_I16",
+        "pattern": "P",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 250 kN axiales adicionales"
+      },
+      {
+        "id": "A16_J_P",
+        "type": "nodal",
+        "target": "A16_J16",
+        "pattern": "P",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 250 kN axiales adicionales"
+      },
+      {
+        "id": "A16_HX",
+        "type": "nodal",
+        "target": "A16_I16",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Ensayo: fuerza horizontal 10 kN"
+      },
+      {
+        "id": "H16_IE0_HX",
+        "type": "uniform",
+        "target": "H16_IE0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE1_HX",
+        "type": "uniform",
+        "target": "H16_IE1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE2_HX",
+        "type": "uniform",
+        "target": "H16_IE2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE3_HX",
+        "type": "uniform",
+        "target": "H16_IE3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE4_HX",
+        "type": "uniform",
+        "target": "H16_IE4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE5_HX",
+        "type": "uniform",
+        "target": "H16_IE5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE6_HX",
+        "type": "uniform",
+        "target": "H16_IE6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE7_HX",
+        "type": "uniform",
+        "target": "H16_IE7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE8_HX",
+        "type": "uniform",
+        "target": "H16_IE8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE9_HX",
+        "type": "uniform",
+        "target": "H16_IE9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE10_HX",
+        "type": "uniform",
+        "target": "H16_IE10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE11_HX",
+        "type": "uniform",
+        "target": "H16_IE11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE12_HX",
+        "type": "uniform",
+        "target": "H16_IE12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE13_HX",
+        "type": "uniform",
+        "target": "H16_IE13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE14_HX",
+        "type": "uniform",
+        "target": "H16_IE14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_IE15_HX",
+        "type": "uniform",
+        "target": "H16_IE15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE0_HX",
+        "type": "uniform",
+        "target": "H16_JE0",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE1_HX",
+        "type": "uniform",
+        "target": "H16_JE1",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE2_HX",
+        "type": "uniform",
+        "target": "H16_JE2",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE3_HX",
+        "type": "uniform",
+        "target": "H16_JE3",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE4_HX",
+        "type": "uniform",
+        "target": "H16_JE4",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE5_HX",
+        "type": "uniform",
+        "target": "H16_JE5",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE6_HX",
+        "type": "uniform",
+        "target": "H16_JE6",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE7_HX",
+        "type": "uniform",
+        "target": "H16_JE7",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE8_HX",
+        "type": "uniform",
+        "target": "H16_JE8",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE9_HX",
+        "type": "uniform",
+        "target": "H16_JE9",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE10_HX",
+        "type": "uniform",
+        "target": "H16_JE10",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE11_HX",
+        "type": "uniform",
+        "target": "H16_JE11",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE12_HX",
+        "type": "uniform",
+        "target": "H16_JE12",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE13_HX",
+        "type": "uniform",
+        "target": "H16_JE13",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE14_HX",
+        "type": "uniform",
+        "target": "H16_JE14",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_JE15_HX",
+        "type": "uniform",
+        "target": "H16_JE15",
+        "pattern": "H",
+        "direction": "X",
+        "value": 1,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 1 kN/m en columnas, dirección global X"
+      },
+      {
+        "id": "H16_BE0_Q",
+        "type": "uniform",
+        "target": "H16_BE0",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE1_Q",
+        "type": "uniform",
+        "target": "H16_BE1",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE2_Q",
+        "type": "uniform",
+        "target": "H16_BE2",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE3_Q",
+        "type": "uniform",
+        "target": "H16_BE3",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE4_Q",
+        "type": "uniform",
+        "target": "H16_BE4",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE5_Q",
+        "type": "uniform",
+        "target": "H16_BE5",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE6_Q",
+        "type": "uniform",
+        "target": "H16_BE6",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE7_Q",
+        "type": "uniform",
+        "target": "H16_BE7",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE8_Q",
+        "type": "uniform",
+        "target": "H16_BE8",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE9_Q",
+        "type": "uniform",
+        "target": "H16_BE9",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE10_Q",
+        "type": "uniform",
+        "target": "H16_BE10",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE11_Q",
+        "type": "uniform",
+        "target": "H16_BE11",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE12_Q",
+        "type": "uniform",
+        "target": "H16_BE12",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE13_Q",
+        "type": "uniform",
+        "target": "H16_BE13",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE14_Q",
+        "type": "uniform",
+        "target": "H16_BE14",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_BE15_Q",
+        "type": "uniform",
+        "target": "H16_BE15",
+        "pattern": "Q",
+        "direction": "Z",
+        "value": -40,
+        "includesSelfWeight": false,
+        "source": "Ensayo: carga uniforme global 40 kN/m hacia abajo"
+      },
+      {
+        "id": "H16_I_P",
+        "type": "nodal",
+        "target": "H16_I16",
+        "pattern": "P",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 250 kN axiales adicionales"
+      },
+      {
+        "id": "H16_J_P",
+        "type": "nodal",
+        "target": "H16_J16",
+        "pattern": "P",
+        "direction": "Z",
+        "value": -250,
+        "includesSelfWeight": false,
+        "source": "Ensayo: 250 kN axiales adicionales"
+      },
+      {
+        "id": "H16_HX",
+        "type": "nodal",
+        "target": "H16_I16",
+        "pattern": "H",
+        "direction": "X",
+        "value": 10,
+        "includesSelfWeight": false,
+        "source": "Ensayo: fuerza horizontal 10 kN"
+      }
+    ],
+    "cases": [
+      {
+        "id": "LIN_G",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "source": "Referencia lineal de iguales cargas"
+      },
+      {
+        "id": "PD_G",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "referenceCase": "LIN_G",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-8
+        },
+        "source": "Caso completo P-Delta desde cero; cargas ficticias, no combinación NEC"
+      },
+      {
+        "id": "LIN_POS",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "Q",
+            "factor": 1
+          },
+          {
+            "pattern": "P",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": 1
+          }
+        ],
+        "source": "Referencia lineal de iguales cargas"
+      },
+      {
+        "id": "PD_POS",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "Q",
+            "factor": 1
+          },
+          {
+            "pattern": "P",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": 1
+          }
+        ],
+        "referenceCase": "LIN_POS",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-8
+        },
+        "source": "Caso completo P-Delta desde cero; cargas ficticias, no combinación NEC"
+      },
+      {
+        "id": "LIN_NEG",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "Q",
+            "factor": 1
+          },
+          {
+            "pattern": "P",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": -1
+          }
+        ],
+        "source": "Referencia lineal de iguales cargas"
+      },
+      {
+        "id": "PD_NEG",
+        "type": "p_delta_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          },
+          {
+            "pattern": "Q",
+            "factor": 1
+          },
+          {
+            "pattern": "P",
+            "factor": 1
+          },
+          {
+            "pattern": "H",
+            "factor": -1
+          }
+        ],
+        "referenceCase": "LIN_NEG",
+        "solution": {
+          "maxSteps": 200,
+          "maxIterations": 40,
+          "tolerance": 1e-8
+        },
+        "source": "Caso completo P-Delta desde cero; cargas ficticias, no combinación NEC"
+      }
+    ],
+    "combinations": [],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 77,
+        "source": "Ensayo kN/m³"
+      },
+      {
+        "id": "HA",
+        "gamma": 24,
+        "source": "Ensayo kN/m³"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Ensayo de pórticos de ejes con dos mallas de acero y una de hormigón bruto. Referencia independiente de rigidez geométrica integrada; no dimensionamiento NEC.",
+    "driftChecks": [
+      {
+        "id": "DERIVA_A8",
+        "bottom": "A8_I0",
+        "top": "A8_I8",
+        "direction": "X",
+        "limit": 0.002,
+        "source": "Umbral ficticio 0.002 para comprobar alertas; no NEC"
+      },
+      {
+        "id": "DERIVA_A16",
+        "bottom": "A16_I0",
+        "top": "A16_I16",
+        "direction": "X",
+        "limit": 0.002,
+        "source": "Umbral ficticio 0.002 para comprobar alertas; no NEC"
+      },
+      {
+        "id": "DERIVA_H16",
+        "bottom": "H16_I0",
+        "top": "H16_I16",
+        "direction": "X",
+        "limit": 0.002,
+        "source": "Umbral ficticio 0.002 para comprobar alertas; no NEC"
+      }
+    ]
+  }
+}

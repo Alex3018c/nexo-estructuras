@@ -1,0 +1,203 @@
+.sidebar {
+  background: #151f31;
+}
+
+#workspaceStages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 13px;
+}
+
+#workspaceStages button {
+  min-height: 36px;
+  padding: 6px;
+  color: #d0dcee;
+  background: #202d43;
+  border-color: #344258;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+#workspaceStages button:hover {
+  background: #2c4261;
+}
+
+#workspaceStages button[aria-pressed="true"] {
+  background: #e6effe;
+  color: #193b69;
+  border-color: #b4c9e6;
+}
+
+.stage-description {
+  margin: 0 5px 8px;
+  color: #a9b9cf;
+  line-height: 1.45;
+  font-size: 12px;
+}
+
+[data-stage-panel][hidden],
+#steelReviewTools[hidden],
+#steelReviewDetail[hidden],
+#toggleSteelReview[hidden],
+#materialLegend[hidden],
+#dynamicDialog [hidden] {
+  display: none !important;
+}
+
+#stageReview button[aria-pressed="true"] {
+  background: #304561;
+  color: white;
+}
+
+body:not([data-workspace-stage="model"]) .bar-tools {
+  display: none;
+}
+
+body:not([data-workspace-stage="review"]) .viewer-controls {
+  display: none;
+}
+
+.steel-review-tools {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #d8e2ef;
+  border-radius: 9px;
+}
+
+.steel-review-header,
+.steel-review-states {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.steel-review-header {
+  justify-content: space-between;
+}
+
+.steel-review-header label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #455875;
+}
+
+.steel-review-header select {
+  padding: 5px 7px;
+  width: auto;
+}
+
+.steel-review-states button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.steel-review-states button[aria-pressed="true"] {
+  border-color: #52739e;
+  box-shadow: inset 0 0 0 1px #52739e;
+  background: #edf4ff;
+}
+
+[data-steel-state="fail"] { --review-color: #bc3445; }
+[data-steel-state="review"] { --review-color: #a9610d; }
+[data-steel-state="pass"] { --review-color: #16805c; }
+[data-steel-state="missing"] { --review-color: #718198; }
+
+.steel-review-states button:not([data-steel-state="all"])::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--review-color);
+}
+
+.steel-review-detail {
+  margin-bottom: 14px;
+  padding: 11px;
+  border: 1px solid #d8e2ef;
+  border-radius: 8px;
+  background: #f6f9fe;
+}
+
+.steel-review-detail strong {
+  display: block;
+  margin: 5px 0;
+}
+
+.steel-review-detail p {
+  margin: 4px 0;
+  color: #435672;
+  overflow-wrap: anywhere;
+}
+
+.steel-review-detail p:empty {
+  display: none;
+}
+
+#steelReviewOutcome {
+  font-weight: 650;
+  color: var(--review-color);
+}
+
+#dynamicDialog.design-mode #dynamicResults > details {
+  margin-top: 9px;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+#dynamicDialog.design-mode #dynamicResults > button {
+  margin: 3px 6px 3px 0;
+}
+
+.viewer-toolbar > .viewer-pan {
+  margin-left: auto;
+}
+
+.viewer-toolbar > .viewer-pan + button {
+  margin-left: 0;
+}
+
+.viewer-pan[aria-pressed="true"] {
+  background: #e8f0ff;
+  border-color: #7297cc;
+  color: #214f92;
+}
+
+.viewer canvas.pan-mode,
+.viewer canvas[data-drag="pan"] {
+  cursor: move;
+}
+
+.viewer canvas[data-drag="box"] {
+  cursor: crosshair;
+}
+
+.steel-member-dialog {
+  width: min(820px, calc(100vw - 28px));
+}
+
+#steelMemberEnvelope,
+#steelMemberChecks {
+  overflow-x: auto;
+}
+
+.steel-member-dialog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.steel-member-dialog :is(th, td) {
+  padding: 7px 9px;
+  border-bottom: 1px solid #dce5ef;
+  text-align: left;
+}

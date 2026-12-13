@@ -1,0 +1,19 @@
+node_modules/
+releases/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+# Archivos reales de clientes y resultados: guardar fuera del código.
+projects-local/
+results-local/
+acad.err
+ETABS-local.txt
+# Configuración y salidas privadas
+*.edb
+*.e2k
+*.ideaCon
+idea-local.json
