@@ -36,6 +36,22 @@
   font-size: 12px;
 }
 
+.workspace-tool-group {
+  margin: 10px 8px 3px;
+  color: #a9b9cf;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.workspace-tool-group:first-child {
+  margin-top: 0;
+}
+
+.sidebar-tools .example-library {
+  font-size: 11px;
+}
+
 [data-stage-panel][hidden],
 #steelReviewTools[hidden],
 #steelReviewDetail[hidden],
@@ -200,4 +216,171 @@ body:not([data-workspace-stage="review"]) .viewer-controls {
   padding: 7px 9px;
   border-bottom: 1px solid #dce5ef;
   text-align: left;
+}
+
+#ideaBaseDialog {
+  width: min(980px, 95vw);
+}
+
+#ideaBaseDialog p {
+  margin: 7px 0;
+}
+
+#ideaBaseDialog summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.idea-base-scope {
+  margin: 10px 0 14px;
+}
+
+.idea-base-workflow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.idea-base-card,
+.idea-base-results > li {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #d8e2ef;
+  border-radius: 8px;
+}
+
+.idea-base-card h3,
+.idea-base-results h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.idea-base-card fieldset {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.idea-base-card legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.idea-base-card .field {
+  margin: 7px 0;
+  color: #465c77;
+  font-size: 12px;
+}
+
+.idea-base-card .field :is(input, select) {
+  min-width: 0;
+  font-size: 13px;
+}
+
+.idea-base-dimensions,
+.idea-base-capacities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+
+.idea-base-capacities {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.idea-base-note {
+  color: #506885;
+}
+
+.idea-base-note:empty,
+.idea-base-suggestion:has(p:empty),
+#ideaBaseBatchStatus:empty {
+  display: none;
+}
+
+.idea-base-suggestion,
+.idea-base-details {
+  margin: 10px 0;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #f1f5fb;
+}
+
+.idea-base-suggestion p:first-child {
+  margin-top: 0;
+}
+
+.idea-base-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+#ideaBaseAssigned {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.idea-base-results {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idea-base-result-state {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: #19533c;
+  background: #e1f3e9;
+}
+
+[data-review="revision_incompleta"] .idea-base-result-state {
+  color: #70460e;
+  background: #fff0d8;
+}
+
+[data-review="requiere_ajuste"] .idea-base-result-state,
+.idea-base-ratio-fail {
+  color: #8c2033;
+  background: #fce8ec;
+}
+
+.idea-base-table {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.idea-base-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.idea-base-table caption {
+  padding: 4px 8px;
+  text-align: left;
+  color: #506885;
+}
+
+.idea-base-table :is(th, td) {
+  padding: 6px 8px;
+  border-bottom: 1px solid #d8e2ef;
+  text-align: left;
+}
+
+.idea-base-ratio-fail {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .idea-base-workflow {
+    grid-template-columns: 1fr;
+  }
 }

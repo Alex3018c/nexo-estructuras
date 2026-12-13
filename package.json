@@ -1,6 +1,6 @@
 {
   "name": "nexo-estructuras",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "private": true,
   "description": "Prototipo local de preparación de modelos estructurales",
   "scripts": {

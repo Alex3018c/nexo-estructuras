@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.26.1 — 2026-12-13
+
+- **Modelo** permite asignar placas BP1 por columna y editar el pedestal disponible con una recomendación visible. El panel enlaza al análisis estático de ETABS con el modo preseleccionado.
+- **Revisión** reúne la exportación a IDEA, el resumen por columna y los controles por combinación. Muestra el efecto palanca, el estado del anclaje al hormigón, el pedestal recomendado y las descargas disponibles.
+- **Proyecto** reúne los ejemplos. **Cálculo** y **Revisión** agrupan las acciones por función.
+
 ## Primera publicación abierta
 
 - Nexo exporta la placa base BP1 y U1 de la columna seleccionada mediante las bibliotecas locales de IDEA StatiCa 26.1. Usa los resultados estáticos verificados de la revisión actual, reconstruye el perfil I con sus dimensiones y registra el cotejo de cada archivo.

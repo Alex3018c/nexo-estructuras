@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexo · Espacio estructural</title><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="etabs.css"><link rel="stylesheet" href="element-ui.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="bar-edit.css"><link rel="stylesheet" href="workspace.css"></head>
 <body>
-<header class="app-header"><button id="toggleProject" class="icon-button mobile-toggle" aria-label="Abrir panel del modelo" aria-expanded="false">☰</button><a class="brand" href="#"><span class="brand-mark">N</span><b>NEXO<small>ESTRUCTURAS</small></b></a><div class="project"><span class="project-kicker">PROYECTO ACTIVO</span><span id="projectName"></span></div><span class="version-tag">0.26.0</span><div class="header-actions"><button id="undo" class="icon-button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="redo" class="icon-button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button><span class="toolbar-divider"></span><button id="editModel">Editar modelo</button><button id="save" class="primary">Guardar proyecto</button></div></header>
+<header class="app-header"><button id="toggleProject" class="icon-button mobile-toggle" aria-label="Abrir panel del modelo" aria-expanded="false">☰</button><a class="brand" href="#"><span class="brand-mark">N</span><b>NEXO<small>ESTRUCTURAS</small></b></a><div class="project"><span class="project-kicker">PROYECTO ACTIVO</span><span id="projectName"></span></div><span class="version-tag">0.26.1</span><div class="header-actions"><button id="undo" class="icon-button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="redo" class="icon-button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button><span class="toolbar-divider"></span><button id="editModel">Editar modelo</button><button id="save" class="primary">Guardar proyecto</button></div></header>
 <div class="app">
 <aside class="sidebar" aria-label="Panel del modelo">
   <div class="sidebar-heading"><span>ESPACIO DE TRABAJO</span><button id="closeProject" class="mobile-toggle icon-button" aria-label="Cerrar panel del modelo">✕</button></div>
@@ -17,33 +17,45 @@
     <button id="import"><span class="nav-icon">↥</span>Abrir archivo .estruct</button>
     <input type="file" id="file" accept=".json,.estruct,application/json" hidden>
     <button id="openEtabsImport"><span class="nav-icon">↙</span>Importar desde ETABS</button>
-    <details class="example-library"><summary>Ejemplos de prueba</summary><button id="houseDemo">Vivienda de dos pisos</button><button id="solidHouseDemo">Pórtico con losas macizas</button><button id="mixedHouseDemo">Pórtico con maciza y deck</button><button id="demo">Pórtico de acero</button><button id="placementDemo">Encuentro viga–correa</button></details>
-    <button id="galponDemo">Galpón de dos pórticos</button>
-    <button id="galponNecWindDemo">Galpón · viento NEC</button>
-    <button id="galponFullWindDemo">Galpón · hastiales y viento completo</button>
+    <details class="example-library">
+      <summary>Ejemplos de prueba</summary>
+      <button id="houseDemo">Vivienda de dos pisos</button>
+      <button id="solidHouseDemo">Pórtico con losas macizas</button>
+      <button id="mixedHouseDemo">Pórtico con maciza y deck</button>
+      <button id="demo">Pórtico de acero</button>
+      <button id="placementDemo">Encuentro viga–correa</button>
+      <button id="galponDemo">Galpón de dos pórticos</button>
+      <button id="galponNecWindDemo">Galpón · viento NEC</button>
+      <button id="galponFullWindDemo">Galpón · hastiales y viento completo</button>
+    </details>
   </div>
   <div class="sidebar-tools" id="stageModel" data-stage-panel="model" hidden>
-    <p class="stage-description">Edita la geometría, las secciones y los apoyos.</p>
+    <h2 class="workspace-tool-group">Geometría y secciones</h2>
     <button id="openNewNode"><span class="nav-icon">⊕</span>Nuevo nodo</button>
     <button id="openNewBar"><span class="nav-icon">╱</span>Nueva barra</button>
     <button id="openNodeConnections"><span class="nav-icon">⊥</span>Nodos, apoyos y conexiones</button>
     <button id="openSectionLibrary"><span class="nav-icon">Ⅰ</span>Secciones y materiales</button>
     <button id="openSlabs"><span class="nav-icon">▱</span>Losas y superficies</button>
+    <h2 class="workspace-tool-group">Detalles constructivos</h2>
+    <button id="ideaBaseAssignments" type="button">Asignar placas base</button>
   </div>
   <div class="sidebar-tools" id="stageAnalysis" data-stage-panel="analysis" hidden>
-    <p class="stage-description">Define las cargas y ejecuta los análisis en ETABS.</p>
-    <button id="openLoading"><span class="nav-icon">↓</span>Cargas y análisis</button>
+    <h2 class="workspace-tool-group">Preparación</h2>
+    <button id="openLoading"><span class="nav-icon">↓</span>Cargas y combinaciones</button>
     <button id="drawWindPanel" aria-pressed="false">Dibujar paño de viento</button>
     <label class="field" id="windViewFilter" hidden>Viento en el visor<select id="windViewPattern"></select></label>
-    <button id="openEtabs"><span class="nav-icon">↗</span>Enviar y analizar</button>
+    <h2 class="workspace-tool-group">ETABS</h2>
+    <button id="openEtabs"><span class="nav-icon">↗</span>Transferencia y análisis estático</button>
     <button id="openDynamic">Análisis dinámico</button>
   </div>
   <div class="sidebar-tools" id="stageReview" data-stage-panel="review" hidden>
-    <p class="stage-description">Consulta fuerzas, desplazamientos y comprobaciones de diseño.</p>
-    <button id="openStrengthReview">Comprobaciones de acero</button>
+    <h2 class="workspace-tool-group">Resultados del modelo</h2>
     <button id="openServiceReview">Reacciones y flechas</button>
     <button id="openSelectedReview">Resultados de la barra</button>
+    <h2 class="workspace-tool-group">Comprobaciones</h2>
+    <button id="openStrengthReview">Comprobaciones de acero</button>
     <button id="toggleSteelReview" aria-pressed="false" hidden>Mapa de cumplimiento</button>
+    <button id="ideaBaseReview" type="button">Placas base y exportación a IDEA</button>
   </div>
   <div class="tree-heading">ELEMENTOS <span id="elementCount"></span></div><label class="search"><input id="search" placeholder="Buscar por nombre o sección" aria-label="Buscar elemento"></label><select id="typeFilter" aria-label="Filtrar tipo"><option value="all">Todos los elementos</option><option value="column">Columnas</option><option value="beam">Vigas</option><option value="brace">Arriostramientos</option></select><div id="elements" class="elements"></div><div class="sidebar-foot"><span class="status-dot"></span>Trabajo local · datos en tu equipo</div></aside>
 <main><div class="main-heading"><div><div class="eyebrow">ESPACIO DE MODELADO</div><h1>Modelo estructural</h1></div><span class="pill"></span><button id="toggleInspector" aria-label="Mostrar propiedades" aria-expanded="false">Propiedades ☷</button></div><div class="stats"><div><span>ELEMENTOS</span><strong id="statElements"></strong></div><div><span>NIVELES</span><strong id="statLevels"></strong></div><div><span>MATERIALES</span><strong id="statMaterials"></strong></div><div class="calculation-stat"><span>RESULTADOS</span><strong class="amber" id="statResultsState">Sin resultados</strong><strong class="result-available" id="statSteelState" hidden></strong></div></div>
@@ -58,31 +70,61 @@
     <button data-steel-state="missing" aria-pressed="false"><span>Sin resultado</span></button>
   </div>
 </section>
-<section class="viewer"><div class="viewer-toolbar"><div class="segmented" id="views"><button data-view="3d" class="active">3D</button><button data-view="plan">Planta</button><button data-view="front">Elevación</button></div><select id="levelFilter" aria-label="Filtrar nivel"></select><button id="viewerPan" class="viewer-pan" aria-pressed="false" title="Arrastra para desplazar el encuadre">Desplazar</button><button id="fit" title="Restablecer vista">Encuadrar ⌖</button></div><canvas id="canvas" tabindex="0" role="img" aria-describedby="viewerSelection viewerResultStatus" aria-label="Vista interactiva del modelo estructural"></canvas><p id="windPickStatus" class="wind-pick-status" role="status" hidden></p><div id="barSelectionBox" hidden></div><div id="viewerFieldLegend" class="viewer-field-legend" hidden></div><div class="viewer-label">MODELO 3D <small id="viewUnits">m · kN · MPa</small></div><div class="legend" id="materialLegend"><span class="steel">●</span>Acero <span class="concrete">●</span>Hormigón <span class="selected">●</span>Selección</div><div class="viewer-help">Arrastra para orbitar · Botón central para desplazar · Rueda para acercar · Mayús + arrastre selecciona</div></section><section class="bottom"><div class="model-scope">Geometría y análisis elástico <span>Sin dimensionamiento normativo</span></div><div><button id="ideaBaseAssignments" type="button">Placas base</button> <button id="exportIdeaBase" type="button">Exportar placa a IDEA · U1</button> <button id="dxf">Exportar DXF <span id="dxfMode">3D</span> ↗</button></div></section></main>
+<section class="viewer"><div class="viewer-toolbar"><div class="segmented" id="views"><button data-view="3d" class="active">3D</button><button data-view="plan">Planta</button><button data-view="front">Elevación</button></div><select id="levelFilter" aria-label="Filtrar nivel"></select><button id="viewerPan" class="viewer-pan" aria-pressed="false" title="Arrastra para desplazar el encuadre">Desplazar</button><button id="fit" title="Restablecer vista">Encuadrar ⌖</button></div><canvas id="canvas" tabindex="0" role="img" aria-describedby="viewerSelection viewerResultStatus" aria-label="Vista interactiva del modelo estructural"></canvas><p id="windPickStatus" class="wind-pick-status" role="status" hidden></p><div id="barSelectionBox" hidden></div><div id="viewerFieldLegend" class="viewer-field-legend" hidden></div><div class="viewer-label">MODELO 3D <small id="viewUnits">m · kN · MPa</small></div><div class="legend" id="materialLegend"><span class="steel">●</span>Acero <span class="concrete">●</span>Hormigón <span class="selected">●</span>Selección</div><div class="viewer-help">Arrastra para orbitar · Botón central para desplazar · Rueda para acercar · Mayús + arrastre selecciona</div></section><section class="bottom"><div class="model-scope">Geometría y análisis elástico <span>Sin dimensionamiento normativo</span></div><div><button id="dxf">Exportar DXF <span id="dxfMode">3D</span> ↗</button></div></section></main>
 <dialog id="ideaBaseDialog" aria-labelledby="ideaBaseTitle">
- <div class="dialog-heading"><h2 id="ideaBaseTitle">Placas base BP1</h2><form method="dialog"><button aria-label="Cerrar placas base">✕</button></form></div>
- <p>Plantilla de acero A572 Gr.50 y hormigón de 4000 psi. Nexo predimensiona con U1 y comprueba la misma placa con las combinaciones de resistencia declaradas.</p>
- <form id="ideaBaseForm">
-  <label class="field">Columna<select id="ideaBaseMember" required></select></label>
-  <label class="field">Ancho disponible del pedestal (m)<input id="ideaPedestalWidth" type="number" required min="0.2" max="10" step="any"></label>
-  <label class="field">Fondo disponible del pedestal (m)<input id="ideaPedestalDepth" type="number" required min="0.2" max="10" step="any"></label>
-  <label class="field">Altura disponible del pedestal (m)<input id="ideaPedestalHeight" type="number" required min="0.25" max="10" step="any"></label>
-  <p id="ideaPedestalSuggestion" role="status"></p>
-  <button id="ideaPedestalUseSuggestion" type="button">Usar pedestal sugerido</button>
-  <details>
-   <summary>Resistencias de diseño del anclaje al hormigón</summary>
-   <p>Ingresa los valores gobernantes φNₙ y φVₙ del cálculo del anclaje especificado, con bordes, grupo y empotramiento del pedestal ya considerados.</p>
-   <label class="field">Tracción por anclaje (kN)<input id="ideaConcreteAnchorTension" type="number" min="0.000001" step="any"></label>
-   <label class="field">Cortante por anclaje (kN)<input id="ideaConcreteAnchorShear" type="number" min="0.000001" step="any"></label>
-   <label class="field">Tracción del grupo (kN)<input id="ideaConcreteGroupTension" type="number" min="0.000001" step="any"></label>
-   <label class="field">Cortante del grupo (kN)<input id="ideaConcreteGroupShear" type="number" min="0.000001" step="any"></label>
-   <label class="field">Referencia del cálculo o informe del anclaje<input id="ideaConcreteSource" type="text"></label>
-  </details>
-  <button type="submit">Asignar BP1</button> <button id="ideaBaseRemove" type="button">Quitar asignación</button>
- </form>
- <p id="ideaBaseAssigned" role="status"></p>
- <button id="exportIdeaBatch" type="button">Exportar lote BP1 · U1</button>
- <p id="ideaBaseBatchStatus" role="status"></p><ul id="ideaBaseBatchResults" hidden></ul>
+ <div class="dialog-heading"><h2 id="ideaBaseTitle">Placas base BP1</h2><button id="ideaBaseClose" type="button" aria-label="Cerrar placas base">✕</button></div>
+ <p>Nexo predimensiona con el vector U1 de cada columna y revisa la misma placa con las combinaciones de resistencia declaradas.</p>
+ <details class="idea-base-scope">
+  <summary>Alcance de BP1</summary>
+  <p>Plantilla de acero A572 Gr.50 y hormigón de 4000 psi. Requiere una columna vertical centrada de perfil I, sola en el apoyo empotrado de su extremo inferior I.</p>
+ </details>
+ <div class="idea-base-workflow">
+  <form id="ideaBaseForm" class="idea-base-card" aria-labelledby="ideaAssignmentTitle">
+   <h3 id="ideaAssignmentTitle">Asignación por columna</h3>
+   <label class="field">Columna<select id="ideaBaseMember" required aria-describedby="ideaBaseMemberInfo"></select></label>
+   <p id="ideaBaseMemberInfo" class="idea-base-note"></p>
+   <fieldset id="ideaBaseFields">
+    <legend>Pedestal disponible</legend>
+    <div class="idea-base-dimensions">
+     <label class="field">Ancho (m)<input id="ideaPedestalWidth" type="number" required min="0.2" max="10" step="any"></label>
+     <label class="field">Fondo (m)<input id="ideaPedestalDepth" type="number" required min="0.2" max="10" step="any"></label>
+     <label class="field">Altura (m)<input id="ideaPedestalHeight" type="number" required min="0.25" max="10" step="any"></label>
+    </div>
+    <div class="idea-base-suggestion">
+     <p id="ideaPedestalSuggestion" role="status"></p>
+     <button id="ideaPedestalUseSuggestion" type="button">Usar recomendación</button>
+    </div>
+   </fieldset>
+   <details id="ideaConcreteDetails" class="idea-base-details">
+    <summary id="ideaConcreteSummary">Anclaje al hormigón</summary>
+    <p>Ingresa las resistencias de diseño φNₙ y φVₙ, con bordes, grupo y empotramiento ya considerados.</p>
+    <div class="idea-base-capacities">
+     <label class="field">Tracción por anclaje (kN)<input id="ideaConcreteAnchorTension" type="number" min="0.000001" step="any"></label>
+     <label class="field">Cortante por anclaje (kN)<input id="ideaConcreteAnchorShear" type="number" min="0.000001" step="any"></label>
+     <label class="field">Tracción del grupo (kN)<input id="ideaConcreteGroupTension" type="number" min="0.000001" step="any"></label>
+     <label class="field">Cortante del grupo (kN)<input id="ideaConcreteGroupShear" type="number" min="0.000001" step="any"></label>
+    </div>
+    <label class="field">Referencia del cálculo de anclaje<input id="ideaConcreteSource" type="text"></label>
+   </details>
+   <div class="idea-base-actions">
+    <button class="primary" type="submit">Asignar BP1</button>
+    <button id="ideaBaseRemove" type="button">Quitar asignación</button>
+   </div>
+   <p id="ideaBaseFormStatus" class="idea-base-note" role="status"></p>
+  </form>
+  <section class="idea-base-card" aria-labelledby="ideaBatchTitle">
+   <h3 id="ideaBatchTitle">Revisión y exportación</h3>
+   <p id="ideaBaseAssigned" role="status"></p>
+   <p class="idea-base-note">Guarda las asignaciones y ejecuta un análisis estático con U1 en ETABS para esta revisión del proyecto.</p>
+   <button id="ideaBaseOpenEtabs" type="button">Abrir análisis estático</button>
+   <div class="idea-base-actions">
+    <button id="exportIdeaBatch" class="primary" type="button">Generar lote BP1 · U1</button>
+    <button id="exportIdeaBase" type="button">Exportar esta columna</button>
+   </div>
+   <p id="ideaBaseBatchStatus" role="status"></p>
+  </section>
+ </div>
+ <ul id="ideaBaseBatchResults" class="idea-base-results" aria-label="Resultados por columna" hidden></ul>
 </dialog>
 <aside class="inspector" aria-label="Inspector del elemento"><div class="inspector-heading"><span>INSPECTOR</span><button id="closeInspector" class="icon-button" aria-label="Cerrar propiedades">✕</button></div><div class="tabs"><button class="active" data-panel="properties">Propiedades</button><button data-panel="alerts">Alertas del modelo <span id="alertCount"></span></button></div>
 <section id="steelReviewDetail" class="steel-review-detail" aria-label="Comprobación de la barra seleccionada" hidden>

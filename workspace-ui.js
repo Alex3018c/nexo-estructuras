@@ -28,4 +28,4 @@ stageNav.onclick=event=>{
 };
 setWorkspaceStage('project');
 $('#openSelectedReview').onclick=()=>openElementDetails('results');
-for(const id of ['import','openSlabs','openNewNode','openNewBar','openNodeConnections','openSectionLibrary','openLoading','openEtabs','openEtabsImport','openDynamic','openStrengthReview','openSelectedReview','toggleSteelReview','houseDemo','solidHouseDemo','mixedHouseDemo','placementDemo','demo'])$('#'+id).addEventListener('click',closeWorkspacePanels);
+for(const id of ['import','openSlabs','openNewNode','openNewBar','openNodeConnections','openSectionLibrary','openLoading','openEtabs','openEtabsImport','openDynamic','openStrengthReview','openServiceReview','openSelectedReview','toggleSteelReview','ideaBaseAssignments','ideaBaseReview','houseDemo','solidHouseDemo','mixedHouseDemo','placementDemo','demo','galponDemo','galponNecWindDemo','galponFullWindDemo'])$('#'+id).addEventListener('click',closeWorkspacePanels);
