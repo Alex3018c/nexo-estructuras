@@ -5,6 +5,7 @@ test('dinámica: destaca el exceso de deriva y exporta el informe completo del c
  function element(){
   return {
    children:[],open:false,
+   setAttribute(name,value){this[name]=value},
    addEventListener(){},
    append(...children){this.children.push(...children)},
    prepend(child){this.children.unshift(child)},
@@ -33,6 +34,11 @@ test('dinámica: destaca el exceso de deriva y exporta el informe completo del c
  const [button,,details]=controls.get('#dynamicResults').children;
  assert.match(button.textContent,/Descargar informe dinámico/);
  assert.equal(details.open,true);
+ const [heading,region]=details.children;
+ assert.equal(region.tabIndex,0);
+ assert.equal(region.role,'region');
+ assert.equal(region['aria-label'],heading.textContent);
+ assert.equal(region.children.length,1);
  assert.match(details.children[0].textContent,/Excede el límite.*1,9084 %/);
  button.onclick();
  const [name,contents,type]=downloaded[0];

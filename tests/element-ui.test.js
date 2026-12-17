@@ -1,5 +1,39 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),M=require('../model'),S=require('../session'),VR=require('../viewer-results');
+test('Estado del proyecto descarta consultas tardías y separa el visor, el lote y el borrador SAFE',async()=>{
+ const {context,control}=setup();
+ const rows=control('#healthRows');
+ rows.append=function(row){this.children.push(row)};
+ context.document.createElement=()=>({dataset:{},append(...items){this.children=items}});
+ Object.assign(context,{session:{generation:1},steelReview:null,dynamicProject:null});
+ const source=fs.readFileSync('workspace-ui.js','utf8');
+ vm.runInContext(source.slice(source.indexOf('let healthRequest='),source.indexOf('function selectSoilDraft')),context);
+ control('#healthDialog').open=true;
+ let finish;
+ context.requestEtabs=()=>new Promise(resolve=>{finish=resolve});
+ const old=context.refreshProjectHealth();
+ context.model=structuredClone(context.model);
+ context.model.metadata.revision++;
+ const available={available:true,sealed:true,detail:'Verificado',jobId:'123456789'};
+ context.requestEtabs=async()=>({sourceHash:'nuevo',static:available,idea:{available:false,detail:'Asigna placas'},safe:available});
+ await context.refreshProjectHealth();
+ finish({sourceHash:'anterior',static:available,idea:available,safe:available});
+ await old;
+ const row=key=>rows.children.find(item=>item.dataset.module===key).children;
+ assert.match(control('#healthSummary').textContent,/nuevo/);
+ assert.equal(row('viewer')[1].textContent,'Disponible');
+ assert.equal(row('idea')[1].textContent,'Pendiente');
+ assert.equal(row('safe')[1].textContent,'Datos listos');
+ control('#sizeFootings').checked=true;
+ vm.runInContext('soilGeneration=session.generation',context);
+ await context.refreshProjectHealth();
+ assert.match(row('safe')[2].textContent,/Borrador/);
+ context.requestEtabs=async()=>{throw Error('Servicio desconectado')};
+ await context.refreshProjectHealth();
+ assert.match(control('#healthSummary').textContent,/Servicio desconectado/);
+ assert.equal(row('safe')[1].textContent,'Pendiente');
+ assert.equal(control('#healthUpdate').disabled,false);
+});
 function setup(){
  const model=S.migrate(M.demo());model.nodes=[{id:'I',x:0,y:0,z:0,support:'fixed'},{id:'J',x:0,y:0,z:3,support:'free'}];model.elements=[{id:'B',type:'column',start:'I',end:'J',section:'COL-01'}];
  const output={case:'G',kind:'case',status:'finished',analysisType:'linear_static',displacements:[{node:'I',u:[0,0,0],rotation:[0,0,0]},{node:'J',u:[.002,0,-.001],rotation:[0,0,0]}],frameForces:[{frame:'B',element:'E',station:0,localAxesAngle:0,force:[0,5,0,0,0,-15]},{frame:'B',element:'E',station:3,localAxesAngle:0,force:[0,5,0,0,0,0]}]};
@@ -15,7 +49,7 @@ test('elemento UI: caso/combinación y componente cambian juntos; deformada mues
  const f=setup();await vm.runInContext('readElementResults()',f.context);vm.runInContext("changeElementCase('1')",f.context);assert.equal(f.control('#viewerCase').value,'1');assert.match(f.control('#elementMessage').textContent,/Combinación S/);f.control('#elementComponent').onchange({target:{value:'V2'}});assert.match(f.control('#elementExtrema').textContent,/5 kN/);f.control('#elementComponent').onchange({target:{value:'deformation'}});f.control('#elementScale').value='2000';f.control('#elementScale').oninput();assert.match(f.control('#elementPlot').innerHTML,/escala ×2000/);assert.equal(f.control('#viewerScale').value,'2000');await f.control('#elementShowDeformed').onclick();assert.equal(f.control('#viewerDeformed').attrs['aria-pressed'],'true');assert.equal(f.control('#elementScale').value,'2000');assert.match(f.control('#elementPlot').innerHTML,/escala ×2000/);f.control('#viewerScale').value='500';f.control('#viewerScale').oninput();assert.equal(f.control('#elementScale').value,'500');assert.match(f.control('#elementPlot').innerHTML,/escala ×500/);assert.match(f.control('#elementTable').innerHTML,/2<\/td>/);assert.match(f.control('#elementResultNote').textContent,/no mide la flecha máxima interior/);
 });
 test('elemento UI: modificar el modelo retira gráfico, tabla y deformada; consultar otro hash no los recupera',async()=>{
- const f=setup();await vm.runInContext('readElementResults()',f.context);await f.control('#viewerDeformed').onclick();f.context.model.project.name='Otra entrada';vm.runInContext('updateElementViewer()',f.context);assert.equal(f.control('#statResultsState').textContent,'Sin resultados');assert.equal(f.control('#elementPlot').innerHTML,'');assert.equal(f.control('#elementTable').innerHTML,'');assert.equal(f.control('#elementResultContent').hidden,true);assert.equal(vm.runInContext('getViewerDeformedNodes().length',f.context),0);await vm.runInContext('readElementResults()',f.context);assert.equal(f.control('#elementResultContent').hidden,true);assert.match(f.control('#elementMessage').textContent,/No hay resultados aprobados/);
+ const f=setup();await vm.runInContext('readElementResults()',f.context);await f.control('#viewerDeformed').onclick();f.context.model.project.name='Otra entrada';vm.runInContext('updateElementViewer()',f.context);assert.equal(f.control('#statResultsState').textContent,'Sin cargar');assert.equal(f.control('#elementPlot').innerHTML,'');assert.equal(f.control('#elementTable').innerHTML,'');assert.equal(f.control('#elementResultContent').hidden,true);assert.equal(vm.runInContext('getViewerDeformedNodes().length',f.context),0);await vm.runInContext('readElementResults()',f.context);assert.equal(f.control('#elementResultContent').hidden,true);assert.match(f.control('#elementMessage').textContent,/No hay resultados aprobados/);
 });
 test('elemento UI: captura del modelo antes de consultar impide aceptar respuestas que llegan después de una edición',async()=>{
  const f=setup();let release;f.context.requestEtabs=()=>new Promise(resolve=>release=resolve);const pending=vm.runInContext('readElementResults()',f.context);for(let i=0;i<100&&!release;i++)await new Promise(r=>setTimeout(r,1));assert(release);f.context.model.nodes[1].z=4;release(f.bundle);await pending;assert.equal(f.control('#elementResultContent').hidden,true);assert.match(f.control('#elementMessage').textContent,/modelo cambió/);assert.equal(f.control('#elementRefresh').disabled,false);

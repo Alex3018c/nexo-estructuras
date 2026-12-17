@@ -10,6 +10,19 @@ const {buildBaseExport, exportBase, exportBaseBatch, readBaseExport, outputName}
 const {suggest} = require('../idea-pedestal');
 const crypto = require('node:crypto');
 
+test('El ejemplo de cuatro BP1 mantiene las combinaciones y los apoyos del ensayo',()=>{
+  const file='examples/galpon-placas-base.estruct';
+  const raw=fs.readFileSync(file,'utf8').replaceAll('\r\n','\n');
+  const catalog=require('../scripts/paquete-portable.json');
+  assert(catalog.use.includes(file));
+  assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),catalog.exampleSha256[file]);
+  const m=JSON.parse(raw),plan=require('../connectors/etabs/static-plan').createStaticPlan(m);
+  assert.equal(plan.static.combinations.filter(c=>c.purpose==='strength').length,15);
+  assert.equal(plan.static.combinations.filter(c=>c.purpose==='service').length,5);
+  assert.deepEqual(m.basePlates.map(a=>plan.elements.find(e=>e.id===a.member).start),['P0BL','P0BR','P1BL','P1BR']);
+  assert(m.basePlates.every(a=>!a.concreteAnchorage));
+});
+
 function sample() {
   return {
     model: {materials: [{id: 'AC50', type: 'steel', E: 200000, fy: 345}]},
@@ -185,4 +198,187 @@ test('el pedestal recomendado cambia con el perfil y con la demanda de apoyo', (
   assert.equal(loaded.governing, 'presion_media');
   assert.ok(loaded.pedestalWidth > smaller.pedestalWidth && loaded.pedestalDepth > smaller.pedestalDepth);
   assert.equal(suggest({...b, shape: 'RECT'}), null);
+});
+
+test('Galpón · V_U1 identifica el efecto, el viento gobierna el espesor y el apoyo compartido queda pendiente',()=>{
+  const {model,plan,report}=sample();
+  model.basePlates=[{member:'C1',pedestalWidth:.65,pedestalDepth:.65,pedestalHeight:.6}];
+  plan.elements.push({id:'B1',type:'brace',start:'N1',end:'N3'});
+  plan.static={combinations:['V_U1','V_U4_XM'].map(id=>({id,purpose:'strength'}))};
+  const gravity=report.staticResults.combinations[0];
+  gravity.case='V_U1';
+  gravity.frameForces[0].force=[-29,-3,1,0,1,-5];
+  const wind=structuredClone(gravity);
+  wind.case='V_U4_XM';
+  wind.frameForces[0].force=[-35,12,-7,0,-21,36];
+  report.staticResults.combinations.push(wind);
+  const out=buildBaseExport(model,plan,report,'C1');
+  assert.equal(out.sourceCombination,'V_U1');
+  assert.equal(out.forces.N,-29000);
+  assert.equal(out.preliminary.review.combinations.length,2);
+  assert.deepEqual(out.preliminary.sharedSupport,['B1']);
+  assert(out.preliminary.thickness_mm>12);
+  assert.notEqual(out.preliminary.review.status,'dentro_del_modelo_de_revision');
+  plan.elements[1].type='column';
+  assert.throws(()=>buildBaseExport(model,plan,report,'C1'),/única/);
+  plan.elements.pop();
+  plan.static.combinations[0].purpose='service';
+  assert.throws(()=>buildBaseExport(model,plan,report,'C1'),/resistencia/);
+});
+
+test('COL · conserva capacidades y cargas, y distingue el límite del perfil original de la variante ficticia',()=>{
+  const {model,plan,report}=sample();
+  const concreteAnchorage={anchorTension:70,anchorShear:45,groupTension:120,groupShear:90,source:'Ensayo ficticio'};
+  model.basePlates=[{member:'C1',pedestalWidth:.65,pedestalDepth:.65,pedestalHeight:.6,concreteAnchorage}];
+  plan.static={combinations:['U1','U2'].map(id=>({id,purpose:'strength'}))};
+  const u1=report.staticResults.combinations[0];
+  u1.frameForces[0].force=[-35,12,-7,0,-21,36];
+  const u2=structuredClone(u1);
+  u2.case='U2';
+  u2.frameForces[0].force=[-100,-42,20,0,60,-126];
+  report.staticResults.combinations.push(u2);
+  const original=buildBaseExport(model,plan,report,'C1');
+  assert.equal(original.preliminary.review.status,'requiere_ajuste');
+  Object.assign(plan.sections[0],{width:.95,depth:.95,webThickness:.020,flangeThickness:.035});
+  Object.assign(model.basePlates[0],{pedestalWidth:1.65,pedestalDepth:1.65,pedestalHeight:1.25});
+  const variant=buildBaseExport(model,plan,report,'C1');
+  assert.deepEqual(variant.forces,original.forces);
+  const {review}=variant.preliminary;
+  assert.deepEqual(review.concreteDesignResistance_kN,concreteAnchorage);
+  assert.equal(review.governing.combination,'U2');
+  assert.equal(review.governing.check,'anchorConcrete');
+  assert(Math.abs(review.governing.ratio-.9865857)<1e-5);
+  assert.equal(variant.preliminary.projection_mm,200);
+});
+
+test('BP8R · COL conserva perfil, vectores y límites de grupo. La revisión es experimental', async () => {
+  const {model, plan, report} = sample();
+  const section = structuredClone(plan.sections[0]);
+  const concreteAnchorage = {anchorTension:70,anchorShear:45,groupTension:120,groupShear:90,source:'Ensayo ficticio'};
+  const assignment = {member:'C1',family:'BP4R',pedestalWidth:2.3,pedestalDepth:2.3,pedestalHeight:.6,concreteAnchorage};
+  model.basePlates = [assignment];
+  plan.static = {combinations:['U1','U2'].map(id=>({id,purpose:'strength'}))};
+  const [u1] = report.staticResults.combinations;
+  u1.frameForces[0].force = [-35,12,-7,0,-21,36];
+  const u2 = structuredClone(u1);
+  u2.case = 'U2';
+  u2.frameForces[0].force = [-100,-42,20,0,60,-126];
+  report.staticResults.combinations.push(u2);
+  const build = () => buildBaseExport(model,plan,report,'C1');
+  const four = build();
+  assert.equal(four.preliminary.anchors_mm.length,4);
+  assert.equal(four.preliminary.review.status,'requiere_ajuste');
+  assignment.family = 'BP8R';
+  const eight = build(), p = eight.preliminary, r = p.review;
+  assert.deepEqual(plan.sections[0],section);
+  assert.deepEqual(eight.forces,four.forces);
+  assert.deepEqual(r.combinations[1].forces_N_Nm,{N:-100000,Vy:-20000,Vz:-42000,Mx:0,My:126000,Mz:60000});
+  assert.deepEqual(r.concreteDesignResistance_kN,concreteAnchorage);
+  assert.equal(r.status,'revision_incompleta');
+  assert.equal(r.governing.combination,'U2');
+  assert.equal(r.governing.check,'anchorConcrete');
+  assert(Math.abs(r.governing.ratio-.87276557)<1e-6);
+  assert.equal(p.thickness_mm,60);
+  assert.equal(p.stiffeners_mm.length,8);
+  for(const c of r.combinations){
+    assert(c.residual<1e-7);
+    assert.equal(c.anchors.length,8);
+    assert(c.checks.weld>0 && c.checks.stiffener>0);
+    assert.equal(c.concrete.groupTension_kN,c.anchors.reduce((s,b)=>s+b.totalTension_kN,0));
+  }
+  const results = await exportBaseBatch({},[eight,four]);
+  assert.deepEqual(results.map(e=>e.manual.plate),['BP8R','BP4R']);
+  assert(results.every(e=>!e.id && e.manual.reason==='familia_sin_plantilla'));
+  plan.nodes[1].restraint = Array(6).fill(false);
+  const [support] = require('../connectors/safe/transfer').supportGeometry(model,plan,report);
+  assert.deepEqual(support.detail.anchors,p.anchors_mm);
+  const item = require('../foundation-view').build(support);
+  assert.equal(item.boxes.filter(b=>b.kind==='plate').length,9);
+  assert.equal(item.bars.length,8);
+  const {checkBolts} = require('../connectors/safe/starters');
+  const legs = [{...p.anchors_mm[7],id:'V1',start:0,end:580}];
+  const clash = checkBolts(p.anchors_mm,legs,600,25);
+  assert.equal(clash.closest.bolt,8);
+  assert.equal(clash.ok,false);
+  assert.equal(checkBolts([...p.anchors_mm.slice(0,7),p.anchors_mm[0]],legs,600,25).verified,false);
+  assignment.concreteAnchorage = {...concreteAnchorage,groupTension:10};
+  assert.equal(build().preliminary.review.status,'requiere_ajuste');
+  delete assignment.concreteAnchorage;
+  assert.equal(build().preliminary.review.combinations[1].checks.anchorConcrete,undefined);
+  assignment.pedestalWidth = .65;
+  assert.throws(build,/pedestal mínimo/);
+  assignment.family = 'BP12';
+  assert.throws(build,/desconocida/);
+});
+
+test('Contacto con ocho pernos · equilibrio axial, simetría y rechazo de posiciones repetidas',()=>{
+  const {solveBaseContact} = require('../connectors/etabs/base-contact');
+  const coordinates = [-1,1].flatMap(i=>[-1,1].flatMap(j=>[[i*.6,j*.4],[i*.4,j*.6]]));
+  const base = {side:1.5,anchorArea:.008,coordinates};
+  const uplift = solveBaseContact(base,[0,0,-80,0,0,0]);
+  assert(uplift.tensions.every(t=>Math.abs(t-10)<1e-7));
+  const a = solveBaseContact(base,[0,0,50,12,120,0]);
+  const b = solveBaseContact(base,[0,0,50,12,-120,0]);
+  a.tensions.forEach((v,i)=>assert(Math.abs(v-b.tensions[(i+4)%8])<1e-7));
+  coordinates[7]=coordinates[0];
+  assert.throws(()=>solveBaseContact(base,[0,0,0,0,0,0]),/inválido/);
+});
+
+test('Optimización conjunta · COL conserva R y los efectos, descarta la ficha anterior y verifica ocho pernos',()=>{
+ const {model,plan,report}=sample();
+ const {optimizeBases}=require('../connectors/safe/optimize-bases');
+ model.basePlates=[{member:'C1',family:'BP8R',pedestalWidth:2.3,pedestalDepth:2.3,pedestalHeight:.6,
+  concreteAnchorage:{anchorTension:70,anchorShear:45,groupTension:120,groupShear:90,source:'Ensayo ficticio'}}];
+ const before=structuredClone(model);
+ plan.nodes[1].restraint=Array(6).fill(false);
+ Object.assign(report,{sourceHash:plan.sourceHash,status:'passed',serviceValidation:{status:'passed'}});
+ plan.static={combinations:['U1','U2','S1','S2'].map(id=>({id,terms:[],purpose:id[0]==='U'?'strength':'service'}))};
+ const vectors=[[-12,7,35,-21,-36],[42,-20,100,60,126],[4.5,-1.5,42.5,4.5,13.5],[-13.8,7.6,18,-22.8,-41.4]];
+ report.staticResults.combinations=plan.static.combinations.map(({id},i)=>{
+  const [x,y,z,mx,my]=vectors[i];
+  return {case:id,kind:'combination',status:'finished',analysisType:'linear_static',
+   supportReactions:[{node:'N1',force:[x,y,z],moment:[mx,my,0]}],
+   frameForces:[{frame:'C1',station:0,elementStation:0,localAxesAngle:0,force:[-z,-x,-y,0,mx,-my]}]};
+ });
+ const soil={source:'Ensayo',allowable:150,modulus:20000,gamma:24,thickness:.45,settlementLimit:1.4,
+  design:{aggregate:19,divisor:1000,weightFactor:1}};
+ const {selected,layouts}=optimizeBases(model,plan,{report},soil);
+ assert.deepEqual(model,before);
+ assert.equal(selected.key,'M');
+ assert.equal(selected.cm,70);
+ assert(selected.clearances[0].mm>=4*19/3);
+ assert(selected.steel<layouts.find(l=>l.key==='L').steel);
+ const [a]=selected.basePlates;
+ assert.equal(a.pedestalWidth,1.65);
+ assert.equal(a.concreteAnchorage,undefined);
+ const p=buildBaseExport({...model,basePlates:[a]},plan,report,'C1').preliminary;
+ assert.equal(p.edge_mm,190);
+ assert.equal(p.review.status,'revision_incompleta');
+ assert.equal(p.review.combinations[1].checks.anchorConcrete,undefined);
+ assert.equal(p.review.combinations[1].concrete.projection.active,5);
+ assert.throws(()=>optimizeBases(model,plan,{report},{}),/armado/);
+});
+
+test('Nudo compartido · resultante adicional simultánea, sin sumar dos veces la columna',()=>{
+ const {model,plan,report}=sample();
+ model.basePlates=[{member:'C1',family:'BP4R',baseSeries:'C',pedestalWidth:.95,pedestalDepth:.95,pedestalHeight:.95}];
+ plan.elements.push({id:'B',type:'brace',start:'N1',end:'N3'});
+ plan.static={combinations:[{id:'U1',purpose:'strength'}]};
+ const build=()=>buildBaseExport(model,plan,report,'C1');
+ assert.throws(build,/Reacción/);
+ const reactions=report.staticResults.combinations[0].supportReactions=[{node:'N1',force:[-12,7,35],moment:[-21,-36,1]}];
+ const out=build(),r=out.preliminary.review;
+ assert.equal(out.forces.N,-10000);
+ assert.equal(r.combinations.length,1);
+ assert.deepEqual(r.jointCombinations[0].forces_N_Nm,{N:-35000,Vy:7000,Vz:12000,Mx:-1000,My:36000,Mz:-21000});
+ assert.equal(r.governing.source,'reaccion_nudo');
+ reactions.push(reactions[0]);
+ assert.throws(build,/ambigua/);
+});
+
+test('Proyección de tracción · recorta el borde, excluye pernos descargados y evita solape',()=>{
+ const {projectedArea}=require('../connectors/idea/reinforced');
+ const anchors=[{x:0,y:0},{x:100,y:0},{x:-200,y:0}];
+ const bolts=[10,5,0].map(totalTension_kN=>({totalTension_kN}));
+ assert.deepEqual(projectedArea(anchors,bolts,[.6,.4],100),{active:2,union_mm2:350*300,isolatedSum_mm2:180000});
 });

@@ -4,7 +4,7 @@ const {jobRoot,legacyRoot}=require('../connectors/etabs/job-storage');
 const {supportNodes}=require('../connectors/etabs/result-validation'),{cross}=require('../connectors/etabs/static-plan');
 let nextPort=19450;
 async function setup(t,existingRoot){
- const port=nextPort++;
+ let port,server;
  const root=existingRoot||await fs.mkdtemp(path.join(os.tmpdir(),'nexo-service-')),state={empty:true,start:'original',calls:[],hold:null};
  const execute=async(exe,args)=>{state.calls.push(args);if(args.includes('Installation'))return JSON.stringify({fileVersion:state.fileVersion||'23.3.2.4670',identity:state.identity||'instalacion-original'});if(args.includes('-Command'))return JSON.stringify(state.instances??[{id:123,path:'E:\\ETABS.exe',title:'Prueba',startedAt:state.start}]);if(args.includes('Probe'))return JSON.stringify({fileVersion:'23.3.2.4670',canTransferEmpty:state.empty});if(args.includes('Transfer')){
   state.active=(state.active||0)+1;state.maximum=Math.max(state.maximum||0,state.active);
@@ -27,7 +27,21 @@ async function setup(t,existingRoot){
    if(state.reportFactory)report=state.reportFactory(report,plan);await fs.writeFile(path.join(folder,'report.json'),JSON.stringify(report));if(state.afterBridge)await state.afterBridge(folder);if(state.failAfterBridge)throw Error('Fallo simulado después del puente');return '{}';
   }finally{state.active--}
  }if(args.includes('Import')){if(state.importHold)await state.importHold;state.importReads=(state.importReads||0)+1;const folder=args[args.indexOf('-OutputDirectory')+1],snapshot=require('./reference/etabs-import').snapshot();snapshot.source.startedAt=state.start;if(state.importFactory)state.importFactory(snapshot,state.importReads);await fs.mkdir(folder);await fs.writeFile(path.join(folder,'snapshot.json'),JSON.stringify(snapshot));return JSON.stringify({status:'read',snapshotFile:'snapshot.json',processId:123,unitsRestored:true})}throw new Error('Operación inesperada');};
- const server=createServer({port,root,execute});await new Promise(r=>server.listen(port,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ // Windows puede haber asignado este puerto a otra conexión local.
+ for(let attempt=0;;attempt++){
+  port=nextPort++;
+  server=createServer({port,root,execute});
+  try{
+   await new Promise((resolve,reject)=>{
+    server.once('error',reject);
+    server.listen(port,'127.0.0.1',()=>{server.off('error',reject);resolve()});
+   });
+   break;
+  }catch(error){
+   if(!['EADDRINUSE','EACCES'].includes(error.code)||attempt>=20)throw error;
+  }
+ }
+ const base='http://127.0.0.1:'+server.address().port;
  t.after(async()=>{await new Promise(r=>server.close(r));await fs.rm(root,{recursive:true,force:true})});
  let token='';async function req(route,body,headers={}){return new Promise((resolve,reject)=>{const r=require('node:http').request(base+route,{agent:false,method:body?'POST':'GET',headers:{Host:'127.0.0.1:'+port,Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{}),...headers}},res=>{let data='';res.on('data',p=>data+=p);res.on('end',()=>resolve({status:res.statusCode,data:res.headers['content-type']?.includes('json')?JSON.parse(data):data}))});r.on('error',reject);if(body)r.write(JSON.stringify(body));r.end()})}
  token=(await req('/api/session')).data.token;
@@ -338,6 +352,11 @@ test('IDEA BP1/U1 rechaza un vector de un informe estático anterior sin sello d
  const transfer = await f.req('/api/etabs/transfer', {ticket: prepared.data.ticket, confirm: true});
  const {id} = transfer.data;
  assert.equal((await f.wait(id)).status, 'passed');
+ const diagnostic=(await f.req('/api/project/status',{model})).data;
+ assert.equal(diagnostic.static.jobId,id);
+ assert.equal(diagnostic.static.sealed,true);
+ assert.equal(diagnostic.revision,model.metadata.revision);
+ assert.match(diagnostic.idea.detail,/Asigna/);
  const approved = await f.req('/api/idea/base-u1', {model, member: 'COL'});
  assert.equal(approved.status, 400);
  assert.match(approved.data.error, /Falta la configuración local de IDEA/);
@@ -357,4 +376,31 @@ test('IDEA BP1/U1 rechaza un vector de un informe estático anterior sin sello d
  const exportResult = await restored.req('/api/idea/base-u1', {model, member: 'COL'});
  assert.equal(exportResult.status, 400);
  assert.match(exportResult.data.error, /Calcula U1 en ETABS.*entradas actuales/);
+ assert.match(exportResult.data.error,/sello de integridad/);
+ const safe=await restored.req('/api/safe/preview',{model});
+ assert.equal(safe.status,400);
+ assert.match(safe.data.error,/sello de integridad.*SAFE/);
+ const prior=(await restored.req('/api/project/status',{model})).data;
+ assert.equal(prior.static.available,true);
+ assert.equal(prior.static.sealed,false);
+ assert.equal(prior.safe.available,false);
+ assert.equal(prior.safe.detail,safe.data.error);
+});
+test('SAFE explica losas incompatibles antes de exigir cálculo y distingue entradas sin resultado',async t=>{
+ const f=await setup(t);
+ const example=async name=>JSON.parse(await fs.readFile(path.join(__dirname,'../examples',name+'.estruct'),'utf8'));
+ const slabs=await example('losas-mixtas-0.20');
+ const status=(await f.req('/api/project/status',{model:slabs})).data;
+ assert.equal(status.static.available,false);
+ assert.match(status.static.detail,/entradas actuales/);
+ assert.match(status.safe.detail,/losas.*reacciones individuales/);
+ for(const route of ['preview','reactions']){
+  const r=await f.req('/api/safe/'+route,{model:slabs});
+  assert.equal(r.status,400);
+  assert.match(r.data.error,/losas.*reacciones individuales/);
+  assert.doesNotMatch(r.data.error,/Calcula la estática/);
+ }
+ const missing=await f.req('/api/safe/preview',{model:await example('galpon-viento-nec')});
+ assert.equal(missing.status,400);
+ assert.match(missing.data.error,/No se encontró.*entradas actuales.*Cálculo/);
 });
