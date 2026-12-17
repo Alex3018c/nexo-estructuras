@@ -49,7 +49,8 @@ function weldRatioFor(section, size, thickness, [fx, fy, axial, mx, my, mz]) {
   return stress / weldResistance;
 }
 
-function sizeBasePlate(section, forces, assignment) {
+function sizeBasePlate(section, forces, assignment, cases = []) {
+  let fallback;
   const depth = section.depth * 1000, width = section.width * 1000;
   const dimensions = [assignment.pedestalWidth, assignment.pedestalDepth, assignment.pedestalHeight];
   if (!dimensions.every(Number.isFinite) || dimensions[2] * 1000 < embedment + 60) {
@@ -57,28 +58,36 @@ function sizeBasePlate(section, forces, assignment) {
   }
   const {actions, pitch, shears} = loadState(section, forces);
   const shear = Math.max(...shears);
+  const demands = cases.map(c => loadState(section, c.forces));
   for (let projection = 100; projection <= 200; projection += 10) {
     const plateDepth = depth + 2 * projection, plateWidth = width + 2 * projection;
     if (Math.max(plateDepth, plateWidth) + 100 > Math.min(dimensions[0], dimensions[1]) * 1000) break;
     const {contact, bearingRatio, requiredThickness} = bearingAndStrip(Math.min(plateDepth, plateWidth), projection, pitch, actions);
     const anchorRatio = contact.anchorTension / tensionResistance + shear / shearResistance;
     if (bearingRatio > 1 || anchorRatio > 1) continue;
-    const thickness = plateSizes.find(size => size >= requiredThickness);
+    const required = Math.max(requiredThickness, ...demands.map(d =>
+      bearingAndStrip(Math.min(plateDepth, plateWidth), projection, pitch, d.actions).requiredThickness));
+    const thickness = plateSizes.find(size => size >= required) ?? plateSizes.find(size => size >= requiredThickness);
     if (!thickness) continue;
     const minimumWeld = thickness <= 19 ? 5 : 6;
     for (const size of [5, 6, 8].filter(value => value >= minimumWeld &&
       value <= (Math.min(section.webThickness, section.flangeThickness) * 1000 - 2))) {
       const weldRatio = weldRatioFor(section, size, thickness, actions);
       if (weldRatio > 1) continue;
-      return {depth_mm: plateDepth, width_mm: plateWidth, projection_mm: projection, thickness_mm: thickness,
-        weld_mm: size, anchorDiameter_mm: anchorDiameter, anchorEmbedment_mm: embedment,
+      const candidate = {depth_mm: plateDepth, width_mm: plateWidth, projection_mm: projection, thickness_mm: thickness,
+        weld_mm: size, anchorPitch_mm: pitch, anchorDiameter_mm: anchorDiameter, anchorEmbedment_mm: embedment,
         concreteFc_MPa: concreteFc, plateFy_MPa: plateFy, pedestal_m: dimensions,
         bearing_MPa: contact.maximumPressure, bearingRatio, anchorTension_kN: contact.anchorTension,
-        anchorShear_kN: shear, anchorSteelRatio: anchorRatio, requiredThickness_mm: requiredThickness,
+        anchorShear_kN: shear, anchorSteelRatio: anchorRatio, requiredThickness_mm: required,
         weldRatio, pending: ['Modelo local de contacto y deformación de placa, anclajes y soldaduras en IDEA.',
           'Cotejo documental de las resistencias del anclaje y requisitos sísmicos del proyecto.']};
+      if (!cases.length) return candidate;
+      const review = reviewBasePlate(section, candidate, cases, assignment);
+      if (review.governing.ratio <= 1) return candidate;
+      if (!fallback || review.governing.ratio < fallback.ratio) fallback = {candidate, ratio: review.governing.ratio};
     }
   }
+  if (fallback) return fallback.candidate;
   throw Error('BP1 no tiene un candidato de predimensionamiento dentro del pedestal y la familia de plantilla.');
 }
 
@@ -124,7 +133,7 @@ function reviewBasePlate(section, detail, cases, assignment) {
   });
   const governing = checked.flatMap(item => Object.entries(item.checks).map(([check, ratio]) =>
     ({combination: item.combination, check, ratio}))).reduce((worst, item) => item.ratio > worst.ratio ? item : worst);
-  const additionalStrength = cases.some(item => item.id !== 'U1');
+  const additionalStrength = new Set(cases.map(item => item.id)).size > 1;
   const peak = checked.reduce((max, item) => item.bearingCompression_kN > max.bearingCompression_kN ? item : max);
   const pedestal = suggest(section, {...detail, compression_kN: peak.bearingCompression_kN});
   return {status: governing.ratio > 1 ? 'requiere_ajuste' : !assignment.concreteAnchorage || !additionalStrength ?
@@ -136,4 +145,4 @@ function reviewBasePlate(section, detail, cases, assignment) {
     combinations: checked};
 }
 
-module.exports = {sizeBasePlate, reviewBasePlate};
+module.exports = {sizeBasePlate, reviewBasePlate, concreteReview};

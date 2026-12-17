@@ -54,6 +54,7 @@ $archive=(Read-Assembly 'IdeaRS.IdeaProject.dll').GetType('IdeaRs.IdeaProject.Id
 $reader=(Read-Assembly 'IdeaStatiCa.ConnectionChecks.dll').GetType('ConModeler.DataProviderService.ConProjectTools')
 function Write-BaseProject([string]$directory) {
  $request=Get-Content -LiteralPath (Join-Path $directory 'entrada.json') -Raw | ConvertFrom-Json
+ if($request.preliminary.family -and $request.preliminary.family -ne 'BP1'){throw 'Esta familia no corresponde a la plantilla BP1.'}
  $work=Join-Path $directory 'modelo'
  $verify=Join-Path $directory 'verificacion'
  $file=Join-Path $directory 'placa-base-U1.ideaCon'
@@ -124,7 +125,9 @@ function Write-BaseProject([string]$directory) {
  $joint.Header.Position.Y=$request.node.y
  $joint.Header.Position.Z=$request.node.z
  $beam.Name=$request.member
- $load.Description='U1 · '+$request.project
+ $description=$request.sourceCombination+' · '+$request.project
+ if($detail.sharedSupport){$description+=' · Solo columna, revisar el nudo compartido'}
+ $load.Description=$description
  foreach($key in 'N','Vy','Vz','Mx','My','Mz') { $force.$key=$request.forces.$key }
 
  $writer=$reader::WriteProjToFileAsync($project,$work,$file,$false,'Nexo',$null)
@@ -143,6 +146,7 @@ function Write-BaseProject([string]$directory) {
   throw 'La relectura no confirmó el nodo, la columna y U1.'
  }
 
+ if($savedLoad.Description -cne $description){throw 'Cambió la referencia de la combinación de origen.'}
  $after=[xml](Get-Content -LiteralPath $outputData -Raw)
  $afterPlate=$after.SelectSingleNode($operationPath)
  if($detail) {

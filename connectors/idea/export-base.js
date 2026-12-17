@@ -25,6 +25,18 @@ function readCombination(report, member, combination) {
   return {N: p, Vy: -v3, Vz: v2, Mx: t, My: -m3, Mz: m2};
 }
 
+// En un nudo compartido se comprueba también la resultante completa de cada
+// estado de ETABS. No se suma a la columna ni sustituye el vector exportado.
+function jointCases(report,base,cases) {
+  return cases.map(({id})=>{
+    const rows=report.staticResults.combinations.find(c=>c.case===id)?.supportReactions?.filter(r=>r.node===base);
+    if(rows?.length!==1||![rows[0].force,rows[0].moment].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)))
+      throw Error('Reacción de apoyo incompleta o ambigua en '+base+' / '+id);
+    const [x,y,z]=rows[0].force, [mx,my,mz]=rows[0].moment;
+    return {id,forces:{N:-z*1000,Vy:y*1000,Vz:-x*1000,Mx:-mz*1000,My:-my*1000,Mz:mx*1000}};
+  });
+}
+
 function buildBaseExport(model, plan, report, member) {
   const element = plan.elements.find(bar => bar.id === member);
   if (element?.type !== 'column' || element.insertion) {
@@ -32,10 +44,12 @@ function buildBaseExport(model, plan, report, member) {
   }
   const node = plan.nodes.find(point => point.id === element.start);
   const top = plan.nodes.find(point => point.id === element.end);
+  const assignment = model.basePlates?.find(item => item.member === member);
+  const adjacent = plan.elements.filter(bar => bar !== element && [bar.start, bar.end].includes(node.id));
   if (!node.restraint.every(Boolean) || node.springs?.some(Boolean) ||
       node.x !== top.x || node.y !== top.y || node.z >= top.z ||
-      plan.elements.some(bar => bar !== element && [bar.start, bar.end].includes(node.id))) {
-    throw Error('BP1 requiere una columna vertical ascendente y sola en el apoyo empotrado de su extremo I.');
+      adjacent.some(bar => !assignment || !['beam','brace'].includes(bar.type))) {
+    throw Error('BP1 requiere una columna vertical ascendente y única en su apoyo empotrado. Asigna la placa si concurren vigas o diagonales.');
   }
   const { id, shape, depth, width, flangeThickness, webThickness, material } =
     plan.sections.find(section => section.id === element.section);
@@ -46,25 +60,57 @@ function buildBaseExport(model, plan, report, member) {
       2 * flangeThickness >= depth || webThickness >= width) {
     throw Error('El detalle BP1 validado admite perfiles I de acero con Fy 345 MPa y E 200 000 MPa.');
   }
-  const forces = readCombination(report, member, 'U1');
+  const combinations = plan.static?.combinations || [];
+  const source = combinations.some(c => c.id === 'U1') ? 'U1' :
+    combinations.some(c => c.id === 'V_U1' && c.purpose === 'strength') ? 'V_U1' : 'U1';
+  const ids = combinations.filter(c => c.purpose === 'strength').map(c => c.id);
+  if (new Set(ids).size !== ids.length) throw Error('Combinación de resistencia repetida en el plan.');
+  const cases = assignment ? (ids.length ? ids : [source]).map(id => ({id, forces: readCombination(report, member, id)})) : [];
+  // Los proyectos antiguos permiten transferir U1 individual sin predimensionar ni asignar BP1.
+  const legacy = !assignment && source === 'U1' && combinations.some(c => c.id === 'U1' && c.purpose === 'other');
+  if (combinations.length && (combinations.filter(c => c.id === source).length !== 1 || (!legacy && !ids.includes(source))))
+    throw Error('Falta una combinación de resistencia única U1 o V_U1.');
+  const forces = cases.find(c => c.id === source)?.forces ?? readCombination(report, member, source);
   const input = {
-    project: plan.project, member, node: {id: node.id, x: node.x, y: node.y, z: node.z},
+    project: plan.project, member, sourceCombination: source, node: {id: node.id, x: node.x, y: node.y, z: node.z},
     section: {id, depth, width, flangeThickness, webThickness},
     forces,
     etabsVersion: report.etabsFileVersion || report.etabsVersion || report.apiVersion, sourceHash: plan.sourceHash
   };
-  const assignment = model.basePlates?.find(item => item.member === member);
   if (assignment) {
-    const combinations = (plan.static?.combinations || []).filter(item => item.purpose === 'strength');
-    const ids = [...new Set(['U1', ...combinations.map(item => item.id)])];
-    const cases = ids.map(id => ({id, forces: id === 'U1' ? forces : readCombination(report, member, id)}));
-    input.preliminary = sizeBasePlate(input.section, forces, assignment);
-    input.preliminary.review = reviewBasePlate(input.section, input.preliminary, cases, assignment);
+    if (assignment.family !== undefined && assignment.family !== 'BP1') {
+      input.preliminary = require('./reinforced').reinforced(input.section, assignment, cases,
+        assignment.baseSeries && adjacent.length ? jointCases(report,node.id,cases) : []);
+    } else {
+      input.preliminary = sizeBasePlate(input.section, forces, assignment, cases);
+      input.preliminary.review = reviewBasePlate(input.section, input.preliminary, cases, assignment);
+    }
+    input.preliminary.sourceCombination = source;
+    if (adjacent.length) {
+      input.preliminary.sharedSupport = adjacent.map(b => b.id);
+      if (input.preliminary.review.jointCombinations?.length) input.preliminary.pending.push(
+        'Resultante del nudo contrastada por separado. Faltan las resistencias requeridas del sistema sismorresistente y sus conexiones.');
+      else input.preliminary.pending.push('Solo extremo I de columna. Revisar transferencia de vigas y diagonales en el nudo compartido.');
+      if (input.preliminary.review.status !== 'requiere_ajuste') input.preliminary.review.status = 'revision_incompleta';
+    }
   }
   return input;
 }
 
+function manualData({project, member, node, section, forces, etabsVersion, sourceHash, reportHash, preliminary, sourceCombination}) {
+  return {manual: {project, member, plate: preliminary?.family ?? 'BP1', effect: 'U1', sourceCombination,
+    ...(preliminary?.family ? {reason:'familia_sin_plantilla'} : {}), node_m: node, section_m: section,
+    forces_kN_kNm: Object.fromEntries(Object.entries(forces).map(([key, value]) => [key, value / 1000])),
+    etabsVersion, sourceHash, reportHash, ...(preliminary ? {preliminary} : {})}};
+}
+
 async function exportBaseList({root, execute, powershell}, inputs, batch) {
+  const native = inputs.filter(input => !input.preliminary?.family);
+  if (native.length !== inputs.length) {
+    const results = native.length ? await exportBaseList({root, execute, powershell}, native, batch) : [];
+    let i = 0;
+    return inputs.map(input => input.preliminary?.family ? manualData(input) : results[i++]);
+  }
   let config;
   try {
     config = JSON.parse((await fs.readFile(path.join(root, 'results-local', 'idea-local.json'), 'utf8')).replace(/^\uFEFF/, ''));
@@ -95,10 +141,7 @@ async function exportBaseList({root, execute, powershell}, inputs, batch) {
     ], {timeout: 90000 + 15000 * (inputs.length - 1)});
   } catch (error) {
     if (!error.message.includes('NEXO_IDEA_SEAT_UNAVAILABLE:')) throw error;
-    return inputs.map(({project, member, node, section, forces, etabsVersion, sourceHash, reportHash, preliminary}) =>
-      ({manual: {project, member, plate: 'BP1', effect: 'U1', node_m: node, section_m: section,
-      forces_kN_kNm: Object.fromEntries(Object.entries(forces).map(([key, value]) => [key, value / 1000])),
-      etabsVersion, sourceHash, reportHash, ...(preliminary ? {preliminary} : {})}}));
+    return inputs.map(manualData);
   }
   const decoded = JSON.parse(stdout);
   const reports = batch ? decoded : [decoded];
