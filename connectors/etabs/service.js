@@ -17,12 +17,13 @@ const {jobRoot,jobRoots}=require('./job-storage');
 const {MODEL,VALIDATION_VERSION,SEALED_VALIDATION,validateCalculation,verifiedModel,verifyBridgeResult,sealedPlan,sealStaticReport,verifyStaticSeal}=require('./result-validation');
 const {buildBaseExport,exportBase,exportBaseBatch,readBaseExport,outputName}=require('../idea/export-base');
 const applicationVersion=require('../../package.json').version;
+const {assertSafePlan,transferSafe,prepareSafe}=require('../safe/transfer');
 const run=(exe,args,{timeout=900000}={})=>new Promise((resolve,reject)=>execFile(exe,args,{windowsHide:true,timeout,maxBuffer:2097152},(e,out,err)=>e?reject(new Error((err||e.message).slice(-3000))):resolve(out.replace(/^\uFEFF/,''))));
 
 /** El mismo puerto de exclusión se comparte entre los servidores locales de Nexo. */
 function createService({root,port,execute=run,powershell=process.env.NEXO_POWERSHELL||'pwsh.exe',etabsPath=process.env.NEXO_ETABS_PATH||'C:\\Program Files\\Computers and Structures\\ETABS 23\\ETABS.exe'}){
  const token=crypto.randomBytes(32).toString('hex'),tickets=new Map(),jobs=new Map();let busy=false;
- let exportingBase=false;
+ let exportingBase=false,exportingSafe=false;
  const origins=new Set([`http://127.0.0.1:${port}`,`http://localhost:${port}`]);
  const send=(res,n,v)=>{res.writeHead(n,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(v))};
  const command=async args=>{
@@ -156,6 +157,65 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
    return await verifiedModel(job.folder,job.report);
   }catch(e){await failJob(job,e);return null}
  }
+ async function staticJobs(hash){
+  await latest();
+  return [...jobs.values()].filter(j=>j.sourceHash===hash&&j.plan.static)
+   .sort((a,b)=>b.createdAt-a.createdAt);
+ }
+ async function verifiedJob(matches,requireSeal){
+  for(const job of matches){
+   if(job.status==='passed'&&(!requireSeal||sealedPlan(job.plan))&&await refreshIntegrity(job))return job;
+  }
+ }
+ async function exportJob(plan,destination){
+  const matches=await staticJobs(plan.sourceHash);
+  return await verifiedJob(matches,true)||missingJob(matches,destination);
+ }
+ function missingJob(matches,destination){
+  const action=destination!=='IDEA'
+   ?'En Cálculo, ejecuta el análisis estático de estas entradas en ETABS desde Nexo.'
+   :'Calcula U1 en ETABS desde Nexo para las entradas actuales del proyecto.';
+  if(matches.some(j=>j.status==='running'))throw Error('El análisis estático sigue en curso. Espera a que termine y vuelve a abrir '+destination+'.');
+  if(matches.some(j=>j.status==='passed'&&!sealedPlan(j.plan)))
+   throw Error('La estática guardada carece del sello de integridad exigido para exportar a '+destination+'. '+action);
+  if(matches.length)throw Error('No hay un resultado aprobado para '+destination+'. Revisa el informe de ETABS y la integridad de los archivos del cálculo. '+action);
+  throw Error('No se encontró una estática que coincida con las entradas actuales para '+destination+'. '+action);
+ }
+ async function projectStatus(model){
+  const plan=createStaticPlan(model);
+  const matches=await staticJobs(plan.sourceHash);
+  const viewer=await verifiedJob(matches,false);
+  const source=viewer&&sealedPlan(viewer.plan)?viewer:await verifiedJob(matches,true);
+  const check=(job,validate)=>{
+   try{
+    const detail=validate();
+    return {available:true,jobId:job.id,detail};
+   }catch(error){return {available:false,detail:error.message}}
+  };
+  const members=model.basePlates||[];
+  return {
+   revision:plan.sourceRevision,sourceHash:plan.sourceHash,
+   running:matches.some(j=>j.status==='running'),
+   static:viewer?{available:true,jobId:viewer.id,sealed:sealedPlan(viewer.plan),
+    detail:sealedPlan(viewer.plan)?'Informe verificado con sello de integridad.':'Informe anterior sin sello. Solo consulta en el visor.'}
+    :check(viewer,()=>missingJob(matches,'ETABS')),
+   idea:check(source,()=>{
+    if(!members.length)throw Error('Asigna una placa base a cada columna que quieras exportar.');
+    if(!source)missingJob(matches,'IDEA');
+    for(const {member} of members){
+     try{buildBaseExport(model,plan,source.report,member)}
+     catch(error){throw Error(member+' · '+error.message)}
+    }
+    return members.length+' placas asignadas con datos de U1 para el lote.';
+   }),
+   safe:check(source,()=>{
+    assertSafePlan(plan);
+    if(!source)missingJob(matches,'SAFE');
+    const input=prepareSafe(model,plan,source);
+    return input.supports.length+' apoyos · '+input.combinations.length+' combinaciones de servicio y resistencia.';
+   })
+  };
+ }
  async function latest(){
   const roots=await jobRoots(root);
   for(const dir of roots){
@@ -195,6 +255,28 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
   if(req.method==='GET'&&url.pathname==='/api/session'){send(res,200,{token});return true}
   if(req.headers.authorization!=='Bearer '+token){send(res,403,{error:'Sesión local inválida. Recarga Nexo.'});return true}
   try{
+   if(req.method==='POST'&&url.pathname==='/api/project/status'){
+    const {model}=await body(req);
+    send(res,200,await projectStatus(model));return true;
+   }
+   if(req.method==='POST'&&['/api/safe/reactions','/api/safe/preview','/api/safe/optimize-bases'].includes(url.pathname)){
+    const {model,soil}=await body(req);
+    if(exportingSafe)throw Error('Hay una transferencia a SAFE en curso.');
+    exportingSafe=true;
+    try{
+     const plan=createStaticPlan(model);
+     assertSafePlan(plan);
+     const job=await exportJob(plan,'SAFE');
+     if(url.pathname==='/api/safe/optimize-bases'){
+      send(res,200,require('../safe/optimize-bases').optimizeBases(model,plan,job,soil));
+      return true;
+     }
+     const input=prepareSafe(model,plan,job,soil,url.pathname==='/api/safe/preview');
+     if(url.pathname==='/api/safe/preview')send(res,200,{supports:input.supports,combinations:input.combinations.length,optimization:input.optimization,layout:input.layout});
+     else send(res,200,await transferSafe({root,execute,powershell},model,input));
+     return true;
+    }finally{exportingSafe=false}
+   }
    if(req.method==='POST'&&['/api/idea/base-u1','/api/idea/base-u1/batch'].includes(url.pathname)){
     const batch=url.pathname.endsWith('/batch');
     const {model,member}=await body(req);
@@ -205,20 +287,15 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
      const plan=createStaticPlan(model);
      const members=batch?model.basePlates?.map(item=>item.member):[member];
      if(!members?.length)throw Error('Asigna una placa base a cada columna que quieras exportar.');
-     await latest();
-     const candidates=[...jobs.values()].filter(job=>job.sourceHash===plan.sourceHash&&job.plan.static&&sealedPlan(job.plan)&&job.status==='passed').sort((a,b)=>b.createdAt-a.createdAt);
-     for(const job of candidates){
-      if(!await refreshIntegrity(job))continue;
-      const reportHash=crypto.createHash('sha256').update(await fs.readFile(path.join(job.folder,'report.json'))).digest('hex');
-      const inputs=members.map(id=>{
-       try{return {...buildBaseExport(model,plan,job.report,id),reportHash}}
-       catch(error){throw Error(batch?`${id}: ${error.message}`:error.message)}
-      });
-      const tools={root,execute,powershell};
-      const result=batch?{exports:await exportBaseBatch(tools,inputs)}:await exportBase(tools,inputs[0]);
-      send(res,200,result);return true;
-     }
-     throw Error('Calcula U1 en ETABS desde Nexo para las entradas actuales del proyecto.');
+     const job=await exportJob(plan,'IDEA');
+     const reportHash=crypto.createHash('sha256').update(await fs.readFile(path.join(job.folder,'report.json'))).digest('hex');
+     const inputs=members.map(id=>{
+      try{return {...buildBaseExport(model,plan,job.report,id),reportHash}}
+      catch(error){throw Error(batch?`${id}: ${error.message}`:error.message)}
+     });
+     const tools={root,execute,powershell};
+     const result=batch?{exports:await exportBaseBatch(tools,inputs)}:await exportBase(tools,inputs[0]);
+     send(res,200,result);return true;
     }finally{exportingBase=false}
    }
    const ideaMatch=url.pathname.match(/^\/api\/idea\/base-u1\/([a-f0-9-]+)$/);
@@ -246,9 +323,8 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
    if(req.method==='GET'&&url.pathname==='/api/etabs/latest'){const j=await latest();send(res,200,{job:j?{id:j.id,status:j.status,revision:j.revision}:null});return true}
    if(req.method==='GET'&&url.pathname==='/api/etabs/results'){
     const hash=url.searchParams.get('sourceHash');if(!/^[a-f0-9]{64}$/.test(hash||''))throw Error('Falta la identidad del modelo para consultar resultados.');
-    await latest();
-    const candidates=[...jobs.values()].filter(j=>j.sourceHash===hash&&j.plan.static).sort((a,b)=>b.createdAt-a.createdAt);
-    for(const j of candidates){if(j.status!=='passed'||!await refreshIntegrity(j))continue;
+    const j=await verifiedJob(await staticJobs(hash),false);
+    if(j){
      const mechanics=j.report.sectionProperties?{version:'0.1',units:j.plan.units,materials:j.plan.materials,sections:j.report.sectionProperties,elements:j.plan.elements,modifiers:j.report.stiffnessModifiers?.elements||[],configuration:j.report.frameConfiguration||[]}:null;
      send(res,200,{id:j.id,status:j.status,sourceHash:j.sourceHash,revision:j.revision,analysis:j.report.staticResults,mechanics,reportIntegrity:sealedPlan(j.plan)?'sealed':'legacy'});return true}
     send(res,200,{status:'unavailable',sourceHash:hash,message:'No hay resultados estáticos aprobados para las entradas actuales. Calcula este modelo o carga el archivo exacto que se calculó.'});return true;

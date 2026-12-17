@@ -52,9 +52,12 @@ function solve(matrix,rhs){
  return rows.map(row=>row[3]);
 }
 
-function solveBaseContact({side,pitch,anchorArea},[,,axial,mx,my]){
+function solveBaseContact({side,pitch,anchorArea,coordinates},[,,axial,mx,my]){
  const half=side/2;
- const anchors=square.map(point=>point.map(value=>value*pitch/side));
+ if(coordinates!==undefined&&(!Array.isArray(coordinates)||![4,8].includes(coordinates.length)||
+  coordinates.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||Math.abs(v)>=half))||
+  new Set(coordinates.map(String)).size!==coordinates.length))throw Error("Patrón de anclajes inválido.");
+ const anchors=coordinates?coordinates.map(p=>p.map(v=>v/half)):square.map(point=>point.map(value=>value*pitch/side));
  const target=[axial,-my/half,mx/half],area=side**2;
  const elastic=target.map((value,i)=>value*(i?3:1)/area);
  let coefficients=[Math.max(1,Math.abs(elastic[0])),0,0];
