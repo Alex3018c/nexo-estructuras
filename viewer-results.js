@@ -11,6 +11,8 @@
  function inside(point,polygon){let hit=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
  function pick(point,segments,panels=[],tolerance=10){
   if(!finiteVector(point,2))return null;let best=null,nearest=tolerance;
+  // En la capa de cimentaciones, la huella del apoyo prima sobre las barras proyectadas.
+  for(let i=panels.length-1;i>=0;i--)if(panels[i].foundation&&inside(point,panels[i].points))return panels[i].id;
   // En un empate se escoge el último trazado, que es el visible sobre los demás.
   for(const s of segments){const d=distance(point,s.a,s.b);if(d<=nearest){nearest=d;best=s.id}}
   if(best)return best;for(let i=panels.length-1;i>=0;i--)if(inside(point,panels[i].points))return panels[i].id;return null;

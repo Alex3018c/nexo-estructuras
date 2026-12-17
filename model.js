@@ -71,6 +71,8 @@
     for(const e of m.elements){if(!types[e.type]||!nodes.has(e.start)||!nodes.has(e.end)||!sections.has(e.section))fail(`Referencias o tipo inválidos en ${e.id}.`);if(length(e,nodes)<1e-6)fail(`Elemento de longitud nula: ${e.id}.`)}
     if(m.basePlates!==undefined){
       const columns=new Set(m.elements.filter(e=>e.type==='column').map(e=>e.id));
+      if(Array.isArray(m.basePlates)&&m.basePlates.some(p=>p?.baseSeries!==undefined&&
+         !(p.family==='BP8R'||(p.family==='BP4R'&&p.baseSeries==='C'))))fail('Serie incompatible con la familia de placa.');
       if(m.version==='0.1'||!Array.isArray(m.basePlates)||!m.basePlates.length||
          new Set(m.basePlates.map(p=>p?.member)).size!==m.basePlates.length||
          m.basePlates.some(p=>!columns.has(p?.member)))fail('Las placas base requieren columnas existentes y una sola asignación por columna.');

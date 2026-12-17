@@ -52,9 +52,16 @@
       list[i]=clone(value);
     }else list.push(clone(value));
   }
+  const APP_VERSION='0.27.0';
+  function projectFilename(model,suffix='.estruct'){
+    const clean=model.project.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
+    let name=Array.from(clean).slice(0,84).join('').replace(/[ .]+$/,'')||'Proyecto';
+    if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9]) *(?:\.|$)/i.test(name))name='_'+name;
+    return name+'-r'+model.metadata.revision+suffix;
+  }
   const RECOVERY_KEY='nexo.recovery.v1';
   /** La recuperación contiene solo el modelo, nunca la cámara o el historial. Errores visibles al llamador. */
-  function persist(storage,model,dirty){M.assertModel(model);storage.setItem(RECOVERY_KEY,JSON.stringify({application:'0.22.0',savedAt:stamp(),dirty,model}))}
+  function persist(storage,model,dirty){M.assertModel(model);storage.setItem(RECOVERY_KEY,JSON.stringify({application:APP_VERSION,savedAt:stamp(),dirty,model}))}
   function recover(storage){const raw=storage.getItem(RECOVERY_KEY);if(raw===null)return null;const item=JSON.parse(raw);if(!item||typeof item.dirty!=='boolean'||typeof item.savedAt!=='string')throw new Error('La copia local no tiene un formato válido.');return {...item,model:migrate(item.model)}}
-  const api={Session,migrate,remove,upsert,persist,recover,RECOVERY_KEY,clone};if(typeof module!=='undefined')module.exports=api;else root.NexoSession=api;
+  const api={Session,migrate,remove,upsert,projectFilename,persist,recover,RECOVERY_KEY,clone};if(typeof module!=='undefined')module.exports=api;else root.NexoSession=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -41,6 +41,20 @@ window.NexoSchema = {
             "type": "string",
             "minLength": 1
           },
+          "family": {
+            "enum": [
+              "BP1",
+              "BP4R",
+              "BP8R"
+            ]
+          },
+          "baseSeries": {
+            "enum": [
+              "C",
+              "M",
+              "L"
+            ]
+          },
           "pedestalWidth": {
             "type": "number",
             "minimum": 0.2,

@@ -22,7 +22,29 @@
    governing: bearingSide > Math.min(widthGeometry, depthGeometry) ? 'presion_media' : 'geometria_de_anclajes'};
  }
 
- const api = {suggest, embedment_mm, anchorOffset_mm, concreteFc_MPa, bearingLimit_MPa};
+ function reinforcedGeometry(family, series) {
+  if (!['BP4R','BP8R'].includes(family)) return null;
+  const count = family === 'BP4R' ? 4 : 8, embedment = 300;
+  // Catálogo experimental en mm. Cada fila conserva el patrón entre exportación y armado.
+  if (series !== undefined) {
+   const row = {
+    BP4RC:[760,305,0,350,.95,.95],
+    BP8RC:[850,345,270,320,.95,.95],
+    BP8RM:[1450,635,490,685,1.65,1.25],
+    BP8RL:[1490,650,510,710,1.70,1.25]
+   }[family+series];
+   if (!row) throw Error('Serie incompatible con la familia de placa.');
+   const [side,outer,inner,ribHeight,size,height] = row;
+   return {side,count,embedment,outer,inner,ribHeight,
+    pedestal:{pedestalWidth:size,pedestalDepth:size,pedestalHeight:height}};
+  }
+  const side = family === 'BP4R' ? 900 : 1550;
+  const size = round(side - 180 + 3 * embedment);
+  return {side, count: family === 'BP4R' ? 4 : 8, embedment,
+   pedestal: {pedestalWidth: size, pedestalDepth: size, pedestalHeight: .6}};
+ }
+
+ const api = {suggest, reinforcedGeometry, embedment_mm, anchorOffset_mm, concreteFc_MPa, bearingLimit_MPa};
  if (typeof module !== 'undefined') module.exports = api;
  else root.NexoIdeaPedestal = api;
 })(typeof window !== 'undefined' ? window : globalThis);

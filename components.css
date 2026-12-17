@@ -1,0 +1,172 @@
+/* Componentes comunes. Las dimensiones de cada herramienta se definen en su módulo. */
+dialog {
+  --line: #d6e1ee;
+  --surface: #f4f8fd;
+  --label: #3b526e;
+  --subtle: #536985;
+  --action: #1b58c4;
+  --danger: #992f38;
+  --control: 35px;
+  --radius: 6px;
+  --inset: 22px;
+  color: var(--ink);
+  font: 13px/1.5 "Segoe UI", Arial, sans-serif;
+  padding: 0 var(--inset) var(--inset);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 60px #0b20364a;
+  scroll-padding-block: 86px 18px;
+}
+dialog::backdrop { background: #0e213b73; backdrop-filter: blur(2px) }
+dialog > .dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: white;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+dialog:is(#elementDialog,#slabDialog,#barEditDialog) > .dialog-heading {
+  position: static;
+  padding: 0 0 10px;
+  margin-bottom: 8px;
+}
+dialog .dialog-heading h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+dialog .eyebrow { font-size: 10px; color: var(--subtle); margin-bottom: 4px }
+dialog :is(h3,h4,legend) { color:#223f66; font-weight:600; line-height:1.35 }
+dialog h3 { font-size: 16px }
+dialog h4 { font-size: 14px; margin: 16px 0 6px }
+dialog :is(.muted,.editor-actions small,.bar-change-table td small) { color:var(--subtle); line-height:1.5 }
+dialog :is(p,legend,summary,small) { overflow-wrap:anywhere }
+dialog summary { cursor:pointer; color:#204e88; font-weight:600; padding:6px 0 }
+dialog details[open] > summary { margin-bottom:5px }
+dialog :is(.editor-layout nav,.element-tabs) button.active { color:#104d9f; background:#e8f1ff }
+dialog :is(.record-toolbar,.field-group-title,.idea-base-card) { border-color:var(--line) }
+dialog .field-group-title { color:var(--label); font-size:12px; letter-spacing:.3px }
+dialog :is(.field-grid,.soil-grid,.idea-base-dimensions,.idea-base-capacities) { align-items:end }
+dialog :is(.field,.record-toolbar label,.bar-edit-fields .field,.idea-base-card .field) {
+  min-width:0;
+  color:var(--label);
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+}
+dialog :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea) {
+  min-width:0;
+  max-width:100%;
+  min-height:var(--control);
+  border:1px solid #b8c9dd;
+  border-radius:var(--radius);
+  padding:6px 9px;
+  background:white;
+  color:#203958;
+  font:400 13px/1.35 "Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+dialog .field :is(select,input:not([type=checkbox],[type=radio],[type=range]),textarea) {
+  width:100%;
+  height:auto;
+  margin-top:5px;
+  font-size:13px;
+}
+dialog .field :is(select,input[type=number],input[type=text]) { padding:6px 9px }
+dialog :is(.bar-scope-note,#barChangeSummary,#barEditCount,.bar-edit-actions>span) { font-size:12px; color:var(--subtle) }
+dialog input[type=number] { text-align:right }
+dialog textarea { min-height:80px; resize:vertical }
+dialog :is(input,textarea)::placeholder { color:#637894; opacity:1; font-size:12px }
+dialog input:is([type=checkbox],[type=radio]) {
+  display:inline-block; width:16px; height:16px; flex:none;
+  vertical-align:middle; accent-color:var(--action); margin:0 5px 2px 0;
+}
+dialog :is(input,select,textarea):disabled { background:#edf2f7; color:#52667f; border-color:#d5dfeb }
+dialog :is(input,select,textarea):user-invalid,
+dialog [aria-invalid=true] { border-color:var(--danger); background:#fff7f7 }
+dialog :focus-visible { outline:3px solid #3573cc; outline-offset:2px }
+dialog :is(input,select,textarea):focus { border-color:#3573cc; box-shadow:0 0 0 2px #d7e9ff }
+dialog button { min-height:var(--control); border-radius:var(--radius); font:600 12px/1.35 "Segoe UI",Arial,sans-serif; white-space:normal }
+dialog button.primary { color:white; background:var(--action); border-color:var(--action) }
+dialog button.primary:enabled:hover { background:#15489e }
+dialog button:disabled { opacity:1; color:#60738c; background:#edf2f7; border-color:#d6e0ec; cursor:not-allowed }
+dialog :is(#deleteRecord,#ideaBaseRemove):enabled { color:var(--danger); border-color:#e4bec5 }
+dialog :is(#deleteRecord,#ideaBaseRemove):enabled:hover { background:#fff1f2 }
+dialog .dialog-heading button[aria-label^="Cerrar"] {
+  flex:none; width:34px; min-height:34px; padding:0;
+  background:var(--surface); color:var(--label); font-size:14px; border:1px solid var(--line);
+}
+dialog .dialog-heading button[aria-label^="Cerrar"]:hover { background:#e5eef9 }
+dialog :is(.form-actions,.idea-base-actions,.editor-actions,.etabs-actions) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0 0;
+}
+dialog .form-actions .primary { margin-left:auto }
+dialog :is(#loadingSummary,#etabsPreview) { color:var(--label); background:var(--surface); border-radius:var(--radius); padding:12px }
+dialog :is(#loadingSummary,#etabsPreview):empty { display:none }
+dialog :is(#safeStatus,#ideaBaseFormStatus,#ideaBaseBatchStatus,#dynamicStatus,#etabsStatus,#etabsImportStatus,#serviceReviewStatus,#openProjectStatus,#steelOptimizationStatus):not(:empty),
+dialog p[role=alert]:not(:empty) {
+  padding:10px 12px; background:#eef5ff; color:#224e87; border-left:3px solid #4281d1;
+  font:500 13px/1.45 "Segoe UI",Arial,sans-serif; border-radius:4px;
+}
+dialog p[role=alert]:not(:empty) { background:#fff1f1; border-color:#b53546; color:var(--danger) }
+dialog :is(p[role=alert],p[role=status]):empty { display:none }
+#safeDialog { max-width:980px }
+#safeDialog fieldset { min-width:0 }
+#safeSoil .soil-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 14px }
+#safeSoil .field { margin:4px 0 }
+#safeSoil legend { padding:0 6px }
+#safeSoil > label,#safeSoil fieldset > label:not(.field) { display:block; font-weight:600; color:var(--label) }
+#safeSavings { padding:12px; background:var(--surface); border-radius:var(--radius); font-variant-numeric:tabular-nums }
+
+/* Cada tabla conserva su propio desplazamiento y encabezados. */
+dialog :is(.table-scroll,.idea-base-table,.bar-change-table,#elementTable,#steelMemberChecks,#steelMemberEnvelope) {
+  min-width:0; max-width:100%; max-height:min(48dvh,420px);
+  overflow:auto; border:1px solid var(--line); border-radius:var(--radius);
+  scroll-padding-top:60px;
+}
+dialog .table-scroll { margin:12px 0 }
+dialog .table-scroll:has(>table[hidden]),dialog .bar-change-table:empty { display:none }
+dialog :is(.table-scroll,.bar-change-table,.idea-base-table,#elementTable,#steelMemberChecks,#steelMemberEnvelope) table {
+  width:100%; border-collapse:separate; border-spacing:0;
+  font:12px/1.45 "Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums;
+}
+dialog :is(.table-scroll,.bar-change-table,.idea-base-table,#elementTable,#steelMemberChecks,#steelMemberEnvelope) :is(th,td) {
+  padding:8px 10px; vertical-align:middle; border-bottom:1px solid #dfe7f1;
+}
+dialog table caption,#safeDialog table caption,dialog #elementTable caption {
+  padding:9px 10px; font:600 12px/1.4 "Segoe UI",Arial,sans-serif;
+  text-align:left; color:var(--label); background:white; white-space:normal;
+}
+dialog table thead th,#safeDialog table thead th,dialog #elementTable thead th,#dynamicResults table thead th {
+  position:sticky; top:0; z-index:1; background:#eaf1fa; color:#29486a;
+  font-weight:600; vertical-align:bottom;
+}
+dialog table tbody tr:nth-child(even) { background:#f6f9fd }
+dialog table tbody tr:is(:hover,:focus-within) { background:#eaf4ff }
+dialog table tbody tr:last-child td { border-bottom:0 }
+#serviceReviewTable tbody td:nth-child(n+3) { white-space:nowrap }
+dialog table :is(th,td) { text-align:right }
+dialog table :is(th,td):first-child,#serviceReviewTable :is(th,td):nth-child(2) { text-align:left }
+#safeDialog table :is(th,td):not(:first-child) { text-align:right }
+#safeDialog :is(#safeSupports,#safeValues) :is(th,td):nth-child(2) { text-align:left }
+#safeDialog table td { white-space:nowrap }
+#safeDialog :is(#safeOffsets,#safeMeshNotice) { overflow-wrap:anywhere }
+@media(max-width:800px){
+  dialog { --inset:14px; scroll-padding-top:105px }
+  dialog .dialog-heading h2 { font-size:18px }
+  dialog .editor-layout { grid-template-columns:minmax(0,1fr); gap:14px }
+  dialog .record-toolbar label { flex-basis:100% }
+  #safeSoil .soil-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:520px){
+  dialog { --inset:12px }
+  dialog > .dialog-heading { padding:10px 0 }
+  #safeSoil .soil-grid,.idea-base-capacities,.idea-base-dimensions { grid-template-columns:minmax(0,1fr) }
+  dialog .form-actions button { width:100% }
+  dialog .term-row { grid-template-columns:minmax(0,1fr) 75px 36px; gap:4px }
+}

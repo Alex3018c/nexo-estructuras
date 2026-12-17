@@ -1,0 +1,21 @@
+#foundationToggle {border:1px solid #bdcfe6;background:#fff;color:#194f92;font-weight:600;white-space:nowrap}
+#foundationToggle[aria-pressed=true],#foundationSolo[aria-pressed=true] {background:#174e92;color:white}
+#foundationTools {background:#fff;border:1px solid #cbdbea;border-radius:7px;padding:6px 9px;margin-bottom:7px}
+.foundation-actions {display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center}
+.foundation-actions :is(button,select,label) {font-size:11px;color:#26466a;white-space:nowrap}
+.foundation-actions :is(button,select) {padding:5px 8px;width:auto;max-width:200px}
+.foundation-actions label {display:flex;align-items:center;gap:4px}
+.foundation-actions input {margin:0;accent-color:#165ab3}
+#foundationSafe {margin-left:auto;color:#1557a7;font-weight:600}
+#foundationNote {display:block;font-size:11px;color:#425e7c;margin-top:5px;overflow-wrap:anywhere}
+.foundation-mode :is(.stats,.model-scope) {display:none}
+.foundation-mode .viewer {min-height:310px}
+#foundationLegend {position:absolute;bottom:30px;right:12px;font-weight:600;font-size:10px;background:#ffffffdf;padding:4px 7px;border-radius:5px;pointer-events:none}
+body:not(.foundation-mode) #foundationLegend,.foundation-mode #materialLegend {display:none}
+#foundationLegend span {margin-left:8px}
+@media(max-width:760px){
+ .bottom {flex-wrap:wrap}
+ #foundationLegend {bottom:33px;max-width:90%;font-size:9px}
+ .foundation-actions {gap:6px}
+ #foundationSafe {margin-left:0}
+}

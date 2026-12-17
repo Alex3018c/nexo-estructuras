@@ -1,4 +1,13 @@
 'use strict';
+function dynamicTableRegion(table,heading){
+ const region=document.createElement('div');
+ region.className='table-scroll';
+ region.tabIndex=0;
+ region.setAttribute('role','region');
+ region.setAttribute('aria-label',heading?.textContent||table.caption?.textContent||'Resultados de ETABS');
+ region.append(table);
+ return region;
+}
 const dynamicDialog=$('#dynamicDialog'),dynamicStatus=$('#dynamicStatus'),dynamicResults=$('#dynamicResults');
 const dynamicInput=$('#dynamicInput'),modalViewer=NexoModalViewer.createViewer($('#modalViewer'));
 let dynamicRunning=false,dynamicProject=null,modalConfirmed=false,steelDialogMode=false;
@@ -199,7 +208,7 @@ function showDynamicReport(report){
   const values=[mode.period,1/mode.period,...mode.ratios.slice(0,2).map(v=>100*v),...mode.cumulative.slice(0,2).map(v=>100*v)];
   values.forEach(v=>{row.insertCell().textContent=dynamicNumber(v,6)});
  }
- detail.append(summary,table);dynamicResults.replaceChildren(detail);
+ detail.append(summary,dynamicTableRegion(table,summary));dynamicResults.replaceChildren(detail);
  const exportReport=document.createElement('button');
  exportReport.textContent='Descargar informe dinámico (JSON)';
  exportReport.onclick=()=>{
@@ -239,7 +248,7 @@ function showDynamicReport(report){
     row.targetShift===null?'—':dynamicNumber(row.targetShift*100,4),dynamicNumber(row.elasticDrift*100,4),dynamicNumber(row.inelasticDrift*100,4)];
    for(const value of values)line.insertCell().textContent=value;
   }
-  panel.append(caption,hint,table);dynamicResults.append(panel);
+  panel.append(caption,hint,dynamicTableRegion(table,caption));dynamicResults.append(panel);
  }
  const directional=report.ax?.directional??report.directional;
  if(directional?.length){
@@ -255,7 +264,7 @@ function showDynamicReport(report){
    const line=body.insertRow();
    for(const value of [row.story,variant,row.axis,dynamicNumber(row.elasticDrift*100,4),dynamicNumber(row.inelasticDrift*100,4)])line.insertCell().textContent=value;
   }
-  panel.append(caption,table);dynamicResults.append(panel);
+  panel.append(caption,dynamicTableRegion(table,caption));dynamicResults.append(panel);
  }
  if(report.ax){
   const panel=document.createElement('details'),caption=document.createElement('summary'),table=document.createElement('table');
@@ -269,7 +278,7 @@ function showDynamicReport(report){
    const line=body.insertRow();
    for(const value of [row.story,row.diaphragm,row.suffix,dynamicNumber(row.ax),dynamicNumber(row.dx),dynamicNumber(row.dy)])line.insertCell().textContent=value;
   }
-  panel.append(caption,table);dynamicResults.append(panel);
+  panel.append(caption,dynamicTableRegion(table,caption));dynamicResults.append(panel);
  }
  if(report.driftLimit){
   const panel=document.createElement('details'),caption=document.createElement('summary'),table=document.createElement('table');
@@ -287,7 +296,7 @@ function showDynamicReport(report){
   }
   const note=document.createElement('p');
   note.textContent=report.crackingCounts?.beam?'Criterio conservador de mampostería participante en EDIFICIO FINAL.':'Comparación con la rigidez del modelo analizado. La NEC exige comprobar las inercias agrietadas de los elementos de hormigón armado y mampostería.';
-  panel.append(caption,table,note);dynamicResults.append(panel);
+  panel.append(caption,dynamicTableRegion(table,caption),note);dynamicResults.append(panel);
  }
  if(report.stability?.length){
   const panel=document.createElement('details'),caption=document.createElement('summary'),table=document.createElement('table');
@@ -304,7 +313,7 @@ function showDynamicReport(report){
   }
   const note=document.createElement('p');
   note.textContent='El factor de esta tabla corresponde al método aproximado de la NEC. El análisis espectral usa la rigidez P–Δ calculada directamente en ETABS.';
-  panel.append(caption,table,note);dynamicResults.append(panel);
+  panel.append(caption,dynamicTableRegion(table,caption),note);dynamicResults.append(panel);
  }
  for(const spectral of report.spectrum){
   const p=document.createElement('p'),i=spectral.axis,axis=i?'Y':'X';
@@ -378,7 +387,7 @@ async function runSemirigidComparison(editable,nec=false,steel=false,reopen=fals
    for(const label of headers){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th)}
    const body=list.createTBody();
    for(const row of rows){const line=body.insertRow();for(const value of row)line.insertCell().textContent=value}
-   panel.append(title,list);dynamicResults.append(panel);
+   panel.append(title,dynamicTableRegion(list,title));dynamicResults.append(panel);
   };
   if(steel){
    if(typeof loadSteelReview==='function'){
@@ -602,7 +611,7 @@ async function runSolidBaseReview(action,output,revision,refined=false){
   const save=document.createElement('button');save.textContent='Descargar cotejo 3D de P0BL (JSON)';
   save.onclick=()=>download('placa-P0BL-3D-'+(refined?'refinada-':'')+report.id+'.json',JSON.stringify(report,null,2)+'\n','application/json');
   output.replaceChildren(line(`P0BL · placa de ${report.plateThickness} mm · ${report.case} · ETABS ${report.etabsVersion}.`),
-   line(`Arandelas deformables de ${report.washerThickness} mm, agujero de Ø${report.washerBore} mm y holgura radial de ${fmt(last.clearance)} mm en la placa.`),table,
+   line(`Arandelas deformables de ${report.washerThickness} mm, agujero de Ø${report.washerBore} mm y holgura radial de ${fmt(last.clearance)} mm en la placa.`),dynamicTableRegion(table),
    line(`Dos mallas más finas · ${message('placa','plate')} · ${message('arandela','washer')} · ${message('presión','bore')}. Umbral del ensayo ${fmt(100*report.tolerance)} %.`),
    line(`Tracción máxima ${fmt(Math.max(...last.anchors))} kN. Modelo elástico con vástagos lateralmente fijos, sin fricción ni pretensado.`),save);
  }catch(error){output.textContent='No se completó el cotejo 3D. '+error.message;}
@@ -640,7 +649,7 @@ async function runFlexibleBaseReview(action,output,revision){
   }
   const button=document.createElement('button');button.textContent='Descargar cotejo de placa flexible (JSON)';
   button.onclick=()=>download('placa-flexible-P0BL-'+report.id+'.json',JSON.stringify(report,null,2)+'\n','application/json');
-  output.replaceChildren(...paragraphs,table,button);
+  output.replaceChildren(...paragraphs,dynamicTableRegion(table),button);
  }catch(error){output.textContent='No se completó el cotejo de la placa flexible. '+error.message;}
  finally{dynamicRunning=false;action.disabled=false;refreshDynamicControls();}
 }

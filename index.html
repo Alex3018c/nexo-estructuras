@@ -1,19 +1,23 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexo · Espacio estructural</title><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="etabs.css"><link rel="stylesheet" href="element-ui.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="bar-edit.css"><link rel="stylesheet" href="workspace.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexo · Espacio estructural</title><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="etabs.css"><link rel="stylesheet" href="element-ui.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="bar-edit.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="design-desk.css"><link rel="stylesheet" href="foundation-view.css"></head>
 <body>
-<header class="app-header"><button id="toggleProject" class="icon-button mobile-toggle" aria-label="Abrir panel del modelo" aria-expanded="false">☰</button><a class="brand" href="#"><span class="brand-mark">N</span><b>NEXO<small>ESTRUCTURAS</small></b></a><div class="project"><span class="project-kicker">PROYECTO ACTIVO</span><span id="projectName"></span></div><span class="version-tag">0.26.1</span><div class="header-actions"><button id="undo" class="icon-button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="redo" class="icon-button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button><span class="toolbar-divider"></span><button id="editModel">Editar modelo</button><button id="save" class="primary">Guardar proyecto</button></div></header>
-<div class="app">
-<aside class="sidebar" aria-label="Panel del modelo">
-  <div class="sidebar-heading"><span>ESPACIO DE TRABAJO</span><button id="closeProject" class="mobile-toggle icon-button" aria-label="Cerrar panel del modelo">✕</button></div>
+<header class="app-header"><button id="toggleProject" class="icon-button mobile-toggle" aria-label="Abrir herramientas y explorador" aria-controls="explorer" aria-expanded="false">☰</button><a class="brand" href="#"><span class="brand-mark">N</span><b>NEXO<small>ESTRUCTURAS</small></b></a><div class="project"><span class="project-kicker">PROYECTO ACTIVO</span><span id="projectName"></span></div><span class="version-tag">0.27.0</span><div class="header-actions"><button id="undo" class="icon-button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="redo" class="icon-button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button><span class="toolbar-divider"></span><button id="editModel">Editar modelo</button><button id="save" class="primary">Guardar proyecto</button></div></header>
+<div class="stage-bar">
   <nav id="workspaceStages" aria-label="Etapas de trabajo">
-    <button data-stage="project" aria-controls="stageProject" aria-pressed="true">Proyecto</button>
-    <button data-stage="model" aria-controls="stageModel" aria-pressed="false">Modelo</button>
-    <button data-stage="analysis" aria-controls="stageAnalysis" aria-pressed="false">Cálculo</button>
-    <button data-stage="review" aria-controls="stageReview" aria-pressed="false">Revisión</button>
+    <button data-stage="project" aria-controls="stageProject" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 3h9v11z M3 11h18"/></svg>Proyecto</button>
+    <button data-stage="model" aria-controls="stageModel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg>Modelo</button>
+    <button data-stage="analysis" aria-controls="stageAnalysis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z M8 7h8 M8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1"/></svg>Cálculo</button>
+    <button data-stage="review" aria-controls="stageReview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v17h14V4h-4 M9 3h6v4H9z M8 14l3 3 5-6"/></svg>Revisión<span>y diseño</span></button>
   </nav>
+  <button id="focusWorkspace" aria-pressed="false" aria-controls="explorer inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>Ampliar visor</span></button>
+</div>
+<div class="app">
+<aside id="explorer" class="sidebar" aria-label="Panel del modelo">
+  <div class="sidebar-heading"><span id="toolHeading">Proyecto</span><button id="closeProject" class="mobile-toggle icon-button" aria-label="Cerrar panel del modelo">✕</button></div>
+
   <div class="sidebar-tools" id="stageProject" data-stage-panel="project">
-    <p class="stage-description">Abre un proyecto, importa un modelo o explora un ejemplo.</p>
+    <h2 class="workspace-tool-group">Archivos</h2>
     <button id="import"><span class="nav-icon">↥</span>Abrir archivo .estruct</button>
     <input type="file" id="file" accept=".json,.estruct,application/json" hidden>
     <button id="openEtabsImport"><span class="nav-icon">↙</span>Importar desde ETABS</button>
@@ -26,6 +30,7 @@
       <button id="placementDemo">Encuentro viga–correa</button>
       <button id="galponDemo">Galpón de dos pórticos</button>
       <button id="galponNecWindDemo">Galpón · viento NEC</button>
+      <button id="galponBasesDemo">Galpón · cuatro placas BP1</button>
       <button id="galponFullWindDemo">Galpón · hastiales y viento completo</button>
     </details>
   </div>
@@ -51,15 +56,17 @@
   <div class="sidebar-tools" id="stageReview" data-stage-panel="review" hidden>
     <h2 class="workspace-tool-group">Resultados del modelo</h2>
     <button id="openServiceReview">Reacciones y flechas</button>
-    <button id="openSelectedReview">Resultados de la barra</button>
+    <button id="openSelectedReview">Resultados de la selección</button>
     <h2 class="workspace-tool-group">Comprobaciones</h2>
     <button id="openStrengthReview">Comprobaciones de acero</button>
     <button id="toggleSteelReview" aria-pressed="false" hidden>Mapa de cumplimiento</button>
-    <button id="ideaBaseReview" type="button">Placas base y exportación a IDEA</button>
+    <h2 class="workspace-tool-group">Conexiones y cimentaciones</h2>
+    <button id="ideaBaseReview" type="button">IDEA · Placas base</button>
+    <button id="safeReview" type="button">SAFE · Apoyos y zapatas</button>
   </div>
-  <div class="tree-heading">ELEMENTOS <span id="elementCount"></span></div><label class="search"><input id="search" placeholder="Buscar por nombre o sección" aria-label="Buscar elemento"></label><select id="typeFilter" aria-label="Filtrar tipo"><option value="all">Todos los elementos</option><option value="column">Columnas</option><option value="beam">Vigas</option><option value="brace">Arriostramientos</option></select><div id="elements" class="elements"></div><div class="sidebar-foot"><span class="status-dot"></span>Trabajo local · datos en tu equipo</div></aside>
-<main><div class="main-heading"><div><div class="eyebrow">ESPACIO DE MODELADO</div><h1>Modelo estructural</h1></div><span class="pill"></span><button id="toggleInspector" aria-label="Mostrar propiedades" aria-expanded="false">Propiedades ☷</button></div><div class="stats"><div><span>ELEMENTOS</span><strong id="statElements"></strong></div><div><span>NIVELES</span><strong id="statLevels"></strong></div><div><span>MATERIALES</span><strong id="statMaterials"></strong></div><div class="calculation-stat"><span>RESULTADOS</span><strong class="amber" id="statResultsState">Sin resultados</strong><strong class="result-available" id="statSteelState" hidden></strong></div></div>
-<div id="geometryPickStatus" class="geometry-pick-status" hidden><span id="geometryPickText"></span><label id="geometryWorkPlane">Plano<select id="geometryPlane"><option>XY</option><option>XZ</option><option>YZ</option></select></label><label id="geometryWorkCoordinate">Coordenada fija (m)<input id="geometryCoordinate" type="number" step="any" value="0"></label><label id="geometryWorkStep">Paso (m)<input id="geometryStep" type="number" min="0.001" step="any" value="0.1"></label><button id="geometryPickCancel">Cancelar captura</button></div><div class="bar-tools" role="group" aria-label="Selección y edición de geometría"><span class="bar-tool-label">GEOMETRÍA</span><button id="barSelectMode" aria-pressed="false">Selección múltiple</button><button id="barSelectList">Seleccionar lista</button><button id="barClear">Limpiar</button><output id="barSelectionCount"></output><button id="barEdit" class="primary">Sección y material</button></div><div class="viewer-controls" role="group" aria-label="Consulta del elemento seleccionado"><span id="viewerSelection">Selecciona un elemento</span><button id="viewerResults">Ver resultados</button><button id="viewerDeformed" aria-pressed="false">Deformada global</button><select id="viewerCase" aria-label="Caso o combinación del visor" disabled><option>Sin resultados</option></select></div><div id="viewerResultTools" class="global-result-tools" hidden><label>Mapa de resultados<select id="viewerField"><option value="geometry">Sin mapa de color</option><option value="UMAG">Desplazamiento |u|</option><option value="UX">Desplazamiento UX</option><option value="UY">Desplazamiento UY</option><option value="UZ">Desplazamiento UZ</option></select></label><label>Escala ×<input id="viewerScale" type="number" min="1" max="1000000" value="100"></label><button id="viewerAutoScale" title="Escala automática">Auto</button><label class="global-check"><input id="viewerCurvature" type="checkbox" checked> Curvatura</label><label class="global-check"><input id="viewerOriginal" type="checkbox" checked> Ver original</label><span id="viewerMaxDisplacement"></span></div><p id="viewerResultStatus" class="viewer-result-status" role="status">Selecciona un elemento para consultar sus propiedades.</p>
+  <div class="tree-heading">Explorador <span id="elementCount"></span></div><label class="search"><input id="search" placeholder="Buscar por nombre o sección" aria-label="Buscar elemento"></label><select id="typeFilter" aria-label="Filtrar tipo"><option value="all">Todos los elementos</option><option value="column">Columnas</option><option value="beam">Vigas</option><option value="brace">Arriostramientos</option></select><div id="elements" class="elements"></div></aside>
+<main><div class="main-heading"><div><div class="eyebrow" id="workspaceRevision"></div><h1 id="stageTitle">Vista general</h1></div><span class="pill"></span><button id="projectHealth" aria-haspopup="dialog">Estado del proyecto</button><button id="toggleInspector" aria-label="Mostrar propiedades" aria-expanded="false">Propiedades ☷</button></div><div class="stats"><div><span>ELEMENTOS</span><strong id="statElements"></strong></div><div><span id="statLevelLabel">NIVELES</span><strong id="statLevels"></strong></div><div><span>MATERIALES</span><strong id="statMaterials"></strong></div><div class="calculation-stat"><span>EN EL VISOR</span><strong class="amber" id="statResultsState">Sin consultar</strong><strong class="result-available" id="statSteelState" hidden></strong></div></div>
+<div id="geometryPickStatus" class="geometry-pick-status" hidden><span id="geometryPickText"></span><label id="geometryWorkPlane">Plano<select id="geometryPlane"><option>XY</option><option>XZ</option><option>YZ</option></select></label><label id="geometryWorkCoordinate">Coordenada fija (m)<input id="geometryCoordinate" type="number" step="any" value="0"></label><label id="geometryWorkStep">Paso (m)<input id="geometryStep" type="number" min="0.001" step="any" value="0.1"></label><button id="geometryPickCancel">Cancelar captura</button></div><div class="bar-tools" role="group" aria-label="Selección y edición de geometría"><span class="bar-tool-label">GEOMETRÍA</span><button id="barSelectMode" aria-pressed="false">Selección múltiple</button><button id="barSelectList">Seleccionar lista</button><button id="barClear">Limpiar</button><output id="barSelectionCount"></output><button id="barEdit" class="primary">Sección y material</button></div><div class="viewer-controls" role="group" aria-label="Consulta del elemento seleccionado"><span id="viewerSelection">Selecciona un elemento</span><button id="viewerResults">Ver resultados</button><button id="viewerDeformed" aria-pressed="false">Deformada global</button><select id="viewerCase" aria-label="Caso o combinación del visor" disabled><option>Sin cargar</option></select></div><div id="viewerResultTools" class="global-result-tools" hidden><label>Mapa de resultados<select id="viewerField"><option value="geometry">Sin mapa de color</option><option value="UMAG">Desplazamiento |u|</option><option value="UX">Desplazamiento UX</option><option value="UY">Desplazamiento UY</option><option value="UZ">Desplazamiento UZ</option></select></label><label>Escala ×<input id="viewerScale" type="number" min="1" max="1000000" value="100"></label><button id="viewerAutoScale" title="Escala automática">Auto</button><label class="global-check"><input id="viewerCurvature" type="checkbox" checked> Curvatura</label><label class="global-check"><input id="viewerOriginal" type="checkbox" checked> Ver original</label><span id="viewerMaxDisplacement"></span></div><p id="viewerResultStatus" class="viewer-result-status" role="status"></p>
 <section id="steelReviewTools" class="steel-review-tools" aria-label="Cumplimiento de barras" hidden>
   <div class="steel-review-header"><strong id="steelReviewScope"></strong><button id="toggleReviewWind" type="button" aria-pressed="false" hidden>Paños de viento</button><label>Piso <select id="steelReviewStory" aria-label="Piso de comprobación"></select></label></div>
   <div id="steelReviewStates" class="steel-review-states" role="group" aria-label="Filtrar cumplimiento">
@@ -70,18 +77,235 @@
     <button data-steel-state="missing" aria-pressed="false"><span>Sin resultado</span></button>
   </div>
 </section>
-<section class="viewer"><div class="viewer-toolbar"><div class="segmented" id="views"><button data-view="3d" class="active">3D</button><button data-view="plan">Planta</button><button data-view="front">Elevación</button></div><select id="levelFilter" aria-label="Filtrar nivel"></select><button id="viewerPan" class="viewer-pan" aria-pressed="false" title="Arrastra para desplazar el encuadre">Desplazar</button><button id="fit" title="Restablecer vista">Encuadrar ⌖</button></div><canvas id="canvas" tabindex="0" role="img" aria-describedby="viewerSelection viewerResultStatus" aria-label="Vista interactiva del modelo estructural"></canvas><p id="windPickStatus" class="wind-pick-status" role="status" hidden></p><div id="barSelectionBox" hidden></div><div id="viewerFieldLegend" class="viewer-field-legend" hidden></div><div class="viewer-label">MODELO 3D <small id="viewUnits">m · kN · MPa</small></div><div class="legend" id="materialLegend"><span class="steel">●</span>Acero <span class="concrete">●</span>Hormigón <span class="selected">●</span>Selección</div><div class="viewer-help">Arrastra para orbitar · Botón central para desplazar · Rueda para acercar · Mayús + arrastre selecciona</div></section><section class="bottom"><div class="model-scope">Geometría y análisis elástico <span>Sin dimensionamiento normativo</span></div><div><button id="dxf">Exportar DXF <span id="dxfMode">3D</span> ↗</button></div></section></main>
-<dialog id="ideaBaseDialog" aria-labelledby="ideaBaseTitle">
- <div class="dialog-heading"><h2 id="ideaBaseTitle">Placas base BP1</h2><button id="ideaBaseClose" type="button" aria-label="Cerrar placas base">✕</button></div>
+<div id="foundationTools" hidden>
+ <div class="foundation-actions">
+  <select id="foundationBase" aria-label="Apoyo de cimentación"></select>
+  <button id="foundationSolo" aria-pressed="false">Aislar apoyo</button>
+  <label><input id="foundationConcrete" type="checkbox" checked> Hormigón</label>
+  <label><input id="foundationPlate" type="checkbox" checked> Placas</label>
+  <label><input id="foundationSteel" type="checkbox" checked> Armado</label>
+  <select id="foundationLayer" aria-label="Filtrar armaduras">
+   <option value="all">Todo el armado</option><option value="top">Parrilla superior</option>
+   <option value="bottom">Parrilla inferior</option><option value="cage">Solo pedestal</option>
+  </select>
+  <button id="foundationSafe">Abrir SAFE →</button>
+ </div>
+ <output title="Dimensiones X × Y × Z. La cara superior del pedestal coincide con la cota del apoyo. La placa se dibuja encima." id="foundationNote" aria-live="polite"></output>
+</div>
+<section class="viewer"><div class="viewer-toolbar"><div class="segmented" id="views"><button data-view="3d" class="active">3D</button><button data-view="plan">Planta</button><button data-view="front">Elevación</button></div><select id="levelFilter" aria-label="Filtrar por cota"></select><button id="viewerPan" class="viewer-pan" aria-pressed="false" title="Arrastra para desplazar el encuadre">Desplazar</button><button id="fit" title="Restablecer vista">Encuadrar ⌖</button></div><canvas id="canvas" tabindex="0" role="img" aria-describedby="viewerSelection viewerResultStatus" aria-label="Vista interactiva del modelo estructural"></canvas><p id="windPickStatus" class="wind-pick-status" role="status" hidden></p><div id="barSelectionBox" hidden></div><div id="viewerFieldLegend" class="viewer-field-legend" hidden></div><div class="viewer-label"><span id="viewLabel">Modelo 3D</span> <small id="viewUnits">m · kN · MPa</small></div><div id="foundationLegend"><span style="color:#007e75">X</span><span style="color:#b65127">Y</span><span style="color:#6239a0">Verticales</span><span style="color:#074fa6">Estribos</span><span style="color:#976505">Pernos</span></div><div class="legend" id="materialLegend"><span class="steel">●</span>Acero <span class="concrete">●</span>Hormigón <span class="selected">●</span>Selección</div><div class="viewer-help">Arrastra para orbitar · Botón central para desplazar · Rueda para acercar · Mayús + arrastre selecciona</div></section><section class="bottom"><button id="foundationToggle" aria-pressed="false" aria-controls="foundationTools">Cimentaciones 3D</button><button id="findSelection" title="Localizar la selección en el explorador"></button><div class="model-scope">Geometría y análisis elástico <span>Sin dimensionamiento normativo</span></div><div><button id="dxf">Exportar DXF <span id="dxfMode">3D</span> ↗</button></div></section></main>
+<dialog id="healthDialog" aria-labelledby="healthTitle">
+ <div class="dialog-heading"><h2 id="healthTitle">Estado del proyecto</h2><button id="healthClose" aria-label="Cerrar">✕</button></div>
+ <p id="healthProject"></p>
+ <div class="health-toolbar"><span id="healthSummary" role="status"></span><button id="healthUpdate">Actualizar</button></div>
+ <div id="healthRows"></div>
+ <small>La disponibilidad indica que hay datos compatibles. Al exportar se vuelven a comprobar. No acredita licencias ni aprobación del diseño.</small>
+</dialog>
+<dialog class="design-desk" id="safeDialog" aria-labelledby="safeTitle">
+ <div class="desk-head">
+  <button type="button" id="safeClose">← Volver al modelo</button><button type="button" id="safeView3d" class="primary">Ver en 3D</button>
+  <h2 id="safeTitle">SAFE <span> / Cimentaciones</span></h2>
+  <span class="desk-project"></span>
+ </div>
+ <nav class="desk-nav" aria-label="Cimentaciones">
+  <strong>Cimentaciones</strong>
+  <button type="button" data-go="supports"><span>01</span>Apoyos</button>
+  <button type="button" data-go="soil"><span>02</span>Suelo y criterios</button>
+  <button type="button" data-go="proposal"><span>03</span>Zapatas y consumo</button>
+  <button type="button" data-go="service"><span>04</span>Presiones y asientos</button>
+  <button type="button" data-go="strength"><span>05</span>Resistencia</button>
+  <button type="button" data-go="detail"><span>06</span>Armado y pedestal</button>
+  <button type="button" data-go="actions"><span>07</span>Reacciones</button>
+ </nav>
+ <aside class="desk-context">
+  <label class="field">Apoyo activo<select class="desk-pick"></select></label>
+  <div class="desk-location"></div>
+  <div class="desk-map" aria-label="Planta de referencia"></div>
+  <small>Planta XY · +Y arriba · m</small>
+  <div class="desk-info"></div>
+  <button type="button" class="desk-switch">Ver columna en IDEA →</button>
+ </aside>
+ <div class="desk-body">
+  <div class="desk-empty" hidden><h3></h3><p></p><button type="button"></button></div><section data-page="supports"><h3 class="desk-title">Apoyos y placas base</h3>
+ <p id="safeSummary"></p>
+ <div class="table-scroll" role="region" tabindex="0" aria-label="Dimensiones para IDEA en mm · ancho (Y) × fondo (X) × altura o espesor"><table id="safeSupports">
+  <caption>Dimensiones para IDEA en mm · ancho (Y) × fondo (X) × altura o espesor</caption>
+  <thead><tr><th scope="col">Apoyo</th><th scope="col">Columnas</th><th scope="col">X, Y, Z (m)</th><th scope="col">Pedestal</th><th scope="col">Placa base</th></tr></thead>
+  <tbody></tbody>
+ </table></div>
+ <p>Los contornos de placa y pedestal son referencias sin rigidez. Cierra SAFE antes de exportar.</p>
+ <button type="button" data-next="soil">Configurar zapatas →</button></section>
+ <section data-page="soil"><h3 class="desk-title">Suelo y criterios de cálculo</h3><form id="safeSoil">
+  <p>Los parámetros se conservan en esta pestaña mientras trabajas. No se incluyen en el archivo .estruct.</p>
+  <label><input type="checkbox" id="sizeFootings"> Predimensionar zapatas aisladas y asignar balasto vertical</label>
+  <fieldset id="soilFields" hidden>
+   <legend>Parámetros geotécnicos · modelo de demostración</legend>
+   <label class="field">Fuente del estudio o supuesto<input id="soilSource" maxlength="200"></label>
+   <div class="soil-grid">
+    <label class="field">Presión admisible bruta (kPa)<input type="number" step="any" min="0" id="soil_allowable"></label>
+    <label class="field">Balasto vertical (kN/m³)<input type="number" step="any" min="0" id="soil_modulus"></label>
+    <label class="field">Peso del hormigón (kN/m³)<input type="number" step="any" min="0" id="soil_gamma"></label>
+    <label class="field">Espesor propuesto (m)<input type="number" step="any" min="0" id="soil_thickness"></label>
+    <label class="field">Asiento límite de servicio (mm)<input type="number" step="any" min="0" id="soil_settlementLimit" placeholder="Vacío para solo exportar"></label>
+    <label class="field">Ancho auxiliar Y (m)<input type="number" step="any" min="0" id="soil_width"></label>
+    <label class="field">Fondo auxiliar X (m)<input type="number" step="any" min="0" id="soil_depth"></label>
+    <label class="field">Altura auxiliar (m)<input type="number" step="any" min="0" id="soil_height"></label>
+   </div>
+   <p>Solo se usa el pedestal auxiliar si falta placa. Las zapatas son cuadradas, con contacto completo y presión lineal de servicio. El balasto se asigna en SAFE. Sin verificación de deslizamiento.</p>
+   <p>Introduce un límite de asiento para analizar en SAFE y ampliar los lados que incumplan en servicio. Hasta seis análisis verticales con balasto lineal y malla de hasta 20 cm. El asiento es un desplazamiento elástico. El ejemplo de 1,4 mm es ficticio.</p>
+   <p>Deja el límite vacío para generar el FDB sin análisis.</p>
+   <label><input type="checkbox" id="safeReinforce"> Dimensionar zapatas y pedestales · modelo B con franjas y dos mallas · piloto ACI 318-19</label>
+   <div id="safeStrengthFields" hidden>
+    <p>Se elige un espesor común entre 30 y 80 cm. El espesor propuesto se ignora. Indica el límite de asiento y el caso cuyo factor multiplica el peso propio de cimentación en cada combinación de resistencia.</p>
+    <label class="field">Caso permanente<input id="safeDead" placeholder="Ej. D"></label>
+    <label><input id="safeUnitWeight" type="checkbox"> Ensayo sin caso permanente · aplicar factor ficticio 1,0 a todas las combinaciones de resistencia</label>
+    <label class="field">Tamaño máximo nominal del árido (mm)<input type="number" step="any" min="0" id="soil_aggregate" value="19"></label>
+    <details><summary>Capacidad neta del estudio · NEC-SE-GC §7.2.1</summary>
+     <p>Opcional. Introduce ambos valores para limitar la presión bruta a q última neta / 3 + esfuerzo retirado. Se aplica el factor 3 a todas las combinaciones de servicio. Si no hay excavación, indica 0 en esfuerzo retirado.</p>
+     <label class="field">Capacidad última neta (kPa)<input id="soil_ultimate" type="number" min="0" step="any"></label>
+     <label class="field">Esfuerzo geoestático retirado (kPa)<input id="soil_removed" type="number" min="0" step="any"></label>
+    </details>
+    <label class="field">Asiento diferencial · NEC-SE-GC, tabla 7
+     <select id="soil_divisor"><option value="1000">L/1000 · acabados sensibles o filtro conservador</option><option value="500">L/500 · muros de carga de hormigón o mampostería</option><option value="300">L/300 · pórticos de hormigón sin acabados sensibles</option><option value="160">L/160 · estructura metálica sin acabados sensibles</option></select>
+    </label>
+    <p>Hormigón 4000Psi y parrillas Ø16 A615 Gr60 sin epoxi con 80 mm de recubrimiento. El árido de 19 mm es un supuesto de ensayo. Nexo conserva los pedestales asignados, puede ampliar los auxiliares y calcula el armado localmente.</p>
+   </div>
+   <p id="weightNotice">Sin dimensionamiento, el peso de la cimentación se añade solo en servicio.</p>
+   <div class="form-actions"><button id="soilExample" type="button">Usar datos ficticios de ensayo</button>
+   <button id="soilReset" type="button">Restablecer parámetros</button>
+   <button type="submit" class="primary">Calcular zapatas</button>
+   <button type="button" id="optimizeBases">Optimizar placas y pedestales</button></div>
+   <div id="baseProposal" hidden>
+    <p id="baseProposalText" aria-live="polite"></p>
+    <details><summary>Consumo y restricciones por alternativa</summary>
+     <p id="baseQuantities"></p><ul id="baseAlternatives"></ul>
+    </details>
+    <button type="button" id="applyBases">Aplicar propuesta y actualizar revisión</button>
+   </div>
+  </fieldset>
+ </form></section>
+ <section data-page="proposal"><h3 class="desk-title">Zapatas y consumo de materiales</h3>
+ <div class="table-scroll" role="region" tabindex="0" aria-label="Zapatas · presiones de contacto por combinación de servicio"><table id="soilResults" hidden>
+  <caption>Zapatas · presiones de contacto por combinación de servicio</caption>
+  <thead><tr><th scope="col">Apoyo</th><th scope="col">Pedestal</th><th scope="col">Lado × lado × espesor (m)</th><th scope="col">q mín. (kPa)</th><th scope="col">q máx. (kPa)</th></tr></thead>
+  <tbody></tbody>
+ </table></div>
+  <section id="safeMaterials" hidden>
+   <h4>Consumo estimado de zapatas y pedestales</h4>
+   <p id="safeSavings"></p>
+   <details><summary>Comparar espesores y materiales</summary>
+    <p>Se ponderan por igual los ahorros porcentuales. Se incluyen grapas y estribos con reservas de cierre estimadas. Se excluyen precios, desperdicio y accesorios.</p>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Predimensionamiento y resultado del análisis"><table><caption>Predimensionamiento y resultado del análisis</caption>
+     <thead><tr><th scope="col">Opción</th><th scope="col">Espesor (cm)</th><th scope="col">Hormigón (m³)</th><th scope="col">Acero (kg)</th></tr></thead>
+     <tbody id="safeAlternatives"></tbody>
+    </table></div>
+   </details>
+   <p id="safeDifferential"></p>
+   <p>Revisión NEC parcial. Quedan pendientes la capacidad portante última y sus factores de seguridad, consolidación, desplazamientos sísmicos y detallado de cimentación según NEC-SE-HM §6.3. Comprueba las combinaciones de proyecto y el certificado del acero.</p>
+  </section>
+ </section>
+
+ <div id="safeComparison" hidden>
+  <section id="safeDesignResults" hidden>
+   <section data-page="strength"><h3 class="desk-title">Resistencia · propuesta preliminar de Nexo</h3>
+   <p id="safeMeshNotice" role="status" style="white-space:pre-line"></p>
+   <p>Una parrilla por cara, X exterior e Y interior. D/C es la demanda dividida por la capacidad. El paso de la tabla es el promedio entre ejes. Consulta el replanteo y los anclajes antes de adoptar el detalle.</p>
+   <div class="table-scroll" role="region" tabindex="0" aria-label="Espesor común y armado superior e inferior por zapata"><table><caption>Espesor común y armado superior e inferior por zapata</caption>
+    <thead><tr><th scope="col">Apoyo</th><th scope="col">h (cm)</th><th scope="col">Punz. interior Nexo D/C</th><th scope="col">Dir.</th><th scope="col">Barras por cara</th><th scope="col">Paso (mm)</th><th scope="col">Cortante Nexo D/C</th><th scope="col">Flexión Nexo D/C</th></tr></thead>
+    <tbody id="safeBars"></tbody>
+   </table></div>
+   </section>
+ <section data-page="detail"><h3 class="desk-title">Armado y pedestal</h3><p id="safeDetailSummary"></p>
+    <label hidden>Ver apoyo <select id="safeDetailSelect"></select></label>
+    <div id="safeDetailSketch" style="overflow-x:auto"></div>
+    <p id="safeOffsets" style="white-space:pre-line"></p>
+    <details><summary>Flexocompresión del pedestal seleccionado por combinación</summary>
+     <div class="table-scroll" role="region" tabindex="0" aria-label="Secciones extremas · compresión positiva · ejes globales"><table><caption>Secciones extremas · compresión positiva · ejes globales</caption>
+      <thead><tr><th scope="col">Combinación</th><th scope="col">Sección</th><th scope="col">P (kN)</th><th scope="col">Mx (kN·m)</th><th scope="col">My (kN·m)</th><th scope="col">D/C</th><th scope="col">Estado</th></tr></thead>
+      <tbody id="safePedestalRows"></tbody>
+     </table></div>
+    </details>
+    <p>Medidas en mm. El desarrollo a tracción se comprueba desde cada cara del pedestal hasta el extremo de la barra recta. La cota del eje se mide desde la base de la zapata. Los pasos de replanteo se redondean por posición para conservar los recubrimientos.</p>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Barras continuas sin empalmes ni ganchos"><table><caption>Barras continuas sin empalmes ni ganchos</caption>
+     <thead><tr><th scope="col">Apoyo</th><th scope="col">Capa</th><th scope="col">Cota</th><th scope="col">Corte</th><th scope="col">Paso</th><th scope="col">Libre mín.</th><th scope="col">Entre parrillas</th><th scope="col">Desarrollo requerido</th><th scope="col">Disponible − / +</th><th scope="col">Margen mín.</th><th scope="col">Estado</th></tr></thead>
+     <tbody id="safeDetailRows"></tbody>
+    </table></div>
+    <p>Pedestal corto con barras continuas. Nexo comprueba la flexocompresión en cabeza y base, el cortante y la disposición preliminar de los estribos. Las grapas se representan por sus ejes. Revisa anclaje local, cabezas, ganchos de grapas, tolerancias, torsión y requisitos sísmicos antes de construir.</p>
+   </section>
+ <section data-page="strength"><div class="table-scroll" role="region" tabindex="0" aria-label="Modelo B · diseño de SAFE en la malla fina y variación de las franjas entre mallas"><table><caption>Modelo B · diseño de SAFE en la malla fina y variación de las franjas entre mallas</caption>
+    <thead><tr><th scope="col">Apoyo</th><th scope="col">Dir.</th><th scope="col">Punz. automático D/C</th><th scope="col">Perímetro (m)</th><th scope="col">V D/C SAFE</th><th scope="col">As sup. / inf. (mm²)</th><th scope="col">ΔM</th><th scope="col">ΔV equilibrio</th><th scope="col">ΔV2 directo</th><th scope="col">Δ punzonamiento</th></tr></thead>
+    <tbody id="safeNative"></tbody>
+   </table></div>
+   <details><summary>Verificar el cortante a d</summary>
+    <p>Resultantes del ancho completo en la malla fina. Nexo contrasta la presión neta con la pendiente del momento M3 en cada vuelo y combinación. V2 directo se conserva en la envolvente de armado aunque cambie con la malla.</p>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Apoyo, Dir., Presión (kN), Pendiente M3 (kN), V2 (kN), Diferencia máxima normalizada"><table><thead><tr><th scope="col">Apoyo</th><th scope="col">Dir.</th><th scope="col">Presión (kN)</th><th scope="col">Pendiente M3 (kN)</th><th scope="col">V2 (kN)</th><th scope="col">Diferencia máxima normalizada</th></tr></thead><tbody id="safeShear"></tbody></table></div>
+   </details>
+   <details><summary>Contrastar los perímetros de punzonamiento</summary>
+    <p>Las ubicaciones forzadas son hipótesis de contraste. La coincidencia indica que se reprodujo la selección automática de SAFE. El control elástico de Nexo considera el momento residual completo y el menor canto útil.</p>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Apoyo, Hipótesis, Perímetro (m), D/C, Combinación, Estado"><table><thead><tr><th scope="col">Apoyo</th><th scope="col">Hipótesis</th><th scope="col">Perímetro (m)</th><th scope="col">D/C</th><th scope="col">Combinación</th><th scope="col">Estado</th></tr></thead><tbody id="safePerimeters"></tbody></table></div>
+   </details>
+   <details><summary>Comparar demandas de Nexo y SAFE por combinación</summary>
+    <p>V a distancia d y M en la cara, por metro. Se muestran la base rígida, la integral neta y la franja de SAFE, en ese orden. Para punzonamiento, Nexo compara base rígida y presiones de SAFE con el momento residual completo. SAFE usa su propio canto útil y transferencia de momento.</p>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Apoyo, Comb., v (MPa), Dir., V (kN/m), M (kN·m/m)"><table><thead><tr><th scope="col">Apoyo</th><th scope="col">Comb.</th><th scope="col">v (MPa)</th><th scope="col">Dir.</th><th scope="col">V (kN/m)</th><th scope="col">M (kN·m/m)</th></tr></thead><tbody id="safeDemands"></tbody></table></div>
+   </details>
+  </section>
+  </section><section data-page="service"><h3 class="desk-title">Presiones y asientos · Nexo y SAFE</h3>
+  <p id="safeLegacyNotice" role="status"></p><p id="safeIterations"></p>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Presiones en kPa y asientos máximos en mm · compresión positiva"><table>
+   <caption>Presiones en kPa y asientos máximos en mm · compresión positiva</caption>
+   <thead><tr><th scope="col">Apoyo</th><th scope="col">Comb.</th><th scope="col">Lado (m)</th><th scope="col">q mín. SAFE</th><th scope="col">q máx. Nexo</th><th scope="col">q máx. SAFE</th><th scope="col">Asiento Nexo</th><th scope="col">Asiento SAFE</th></tr></thead>
+   <tbody id="safeComparisonRows"></tbody>
+  </table></div>
+ </section></div>
+ <section data-page="actions"><h3 class="desk-title">Reacciones transferidas a SAFE</h3><div class="table-scroll" role="region" tabindex="0" aria-label="Acciones puntuales globales releídas en SAFE · kN y kN·m"><table id="safeValues" hidden>
+  <caption>Acciones puntuales globales releídas en SAFE · kN y kN·m</caption>
+  <thead><tr><th scope="col">Uso</th><th scope="col">Comb.</th><th scope="col">Apoyo</th><th scope="col">Fx</th><th scope="col">Fy</th><th scope="col">Fz</th><th scope="col">Mx</th><th scope="col">My</th><th scope="col">Mz</th></tr></thead>
+  <tbody></tbody>
+ </table></div>
+</section></div>
+<div class="desk-foot"><button type="button" id="safeRun" class="primary">Crear, verificar y descargar FDB</button>
+ <p id="safeStatus" role="status"></p></div>
+</dialog>
+<dialog class="design-desk" id="ideaBaseDialog" aria-labelledby="ideaBaseTitle">
+ <div class="desk-head">
+  <button type="button" id="ideaBaseClose">← Volver al modelo</button><button type="button" id="ideaView3d" class="primary">Ver en 3D</button>
+  <h2 id="ideaBaseTitle">IDEA <span> / Conexiones</span></h2>
+  <span class="desk-project"></span>
+ </div>
+ <nav class="desk-nav" aria-label="Conexiones">
+  <strong>Conexiones</strong>
+  <button type="button" data-go="assign"><span>01</span>Placas y pedestales</button>
+  <button type="button" data-go="export"><span>02</span>Exportar placas / U1</button>
+  <button type="button" data-go="reports"><span>03</span>Informes por columna</button>
+ </nav>
+ <aside class="desk-context">
+  <label class="field">Columna activa<select class="desk-pick"></select></label>
+  <div class="desk-location"></div>
+  <div class="desk-map" aria-label="Planta de referencia"></div>
+  <small>Planta XY · +Y arriba · m</small>
+  <div class="desk-info"></div>
+  <button type="button" class="desk-switch">Ver apoyo en SAFE →</button>
+ </aside>
+ <div class="desk-body">
+  <div class="desk-empty" hidden><h3></h3><p></p><button type="button"></button></div><section data-page="assign"><h3 class="desk-title">Asignación de placas</h3>
  <p>Nexo predimensiona con el vector U1 de cada columna y revisa la misma placa con las combinaciones de resistencia declaradas.</p>
  <details class="idea-base-scope">
   <summary>Alcance de BP1</summary>
   <p>Plantilla de acero A572 Gr.50 y hormigón de 4000 psi. Requiere una columna vertical centrada de perfil I, sola en el apoyo empotrado de su extremo inferior I.</p>
  </details>
- <div class="idea-base-workflow">
+
   <form id="ideaBaseForm" class="idea-base-card" aria-labelledby="ideaAssignmentTitle">
    <h3 id="ideaAssignmentTitle">Asignación por columna</h3>
    <label class="field">Columna<select id="ideaBaseMember" required aria-describedby="ideaBaseMemberInfo"></select></label>
+   <label class="field">Familia de placa<select id="ideaFamily">
+    <option value="BP1">BP1 · 4 pernos de ¾″ · plantilla IDEA</option>
+    <option value="BP4R">BP4R · 4 pernos de 1¼″ y 4 rigidizadores</option>
+    <option value="BP8R">BP8R · 8 pernos de 1¼″ y 8 rigidizadores</option>
+   </select></label>
+   <label class="field" id="ideaSeriesField" hidden>Serie de geometría<select id="ideaSeries">
+    <option value="">Original</option><option value="C">C · compacta</option>
+    <option value="M">M · intermedia</option><option value="L">L · amplia</option>
+   </select></label>
+   <p id="ideaFamilyNote" class="idea-base-note" hidden>Ensayo F1554 Gr.105. Se entrega JSON para modelar en Connection. Verifica el grupo de anclajes y las soldaduras antes de adoptar el detalle.</p>
    <p id="ideaBaseMemberInfo" class="idea-base-note"></p>
    <fieldset id="ideaBaseFields">
     <legend>Pedestal disponible</legend>
@@ -111,9 +335,10 @@
     <button id="ideaBaseRemove" type="button">Quitar asignación</button>
    </div>
    <p id="ideaBaseFormStatus" class="idea-base-note" role="status"></p>
-  </form>
+  </form><button type="button" data-next="export">Ir a exportación →</button></section>
+ <section data-page="export"><h3 class="desk-title">Exportación a IDEA Connection</h3>
   <section class="idea-base-card" aria-labelledby="ideaBatchTitle">
-   <h3 id="ideaBatchTitle">Revisión y exportación</h3>
+   <h3 id="ideaBatchTitle">Columnas del lote</h3><div id="ideaBatchList"></div>
    <p id="ideaBaseAssigned" role="status"></p>
    <p class="idea-base-note">Guarda las asignaciones y ejecuta un análisis estático con U1 en ETABS para esta revisión del proyecto.</p>
    <button id="ideaBaseOpenEtabs" type="button">Abrir análisis estático</button>
@@ -121,21 +346,22 @@
     <button id="exportIdeaBatch" class="primary" type="button">Generar lote BP1 · U1</button>
     <button id="exportIdeaBase" type="button">Exportar esta columna</button>
    </div>
-   <p id="ideaBaseBatchStatus" role="status"></p>
-  </section>
- </div>
- <ul id="ideaBaseBatchResults" class="idea-base-results" aria-label="Resultados por columna" hidden></ul>
+
+  </section></section>
+ <section data-page="reports"><h3 class="desk-title">Informes por columna</h3><ul id="ideaBaseBatchResults" class="idea-base-results" aria-label="Resultados por columna" hidden></ul>
+</section></div>
+ <div class="desk-foot"><span id="ideaProgress"></span><p id="ideaBaseBatchStatus" role="status"></p></div>
 </dialog>
-<aside class="inspector" aria-label="Inspector del elemento"><div class="inspector-heading"><span>INSPECTOR</span><button id="closeInspector" class="icon-button" aria-label="Cerrar propiedades">✕</button></div><div class="tabs"><button class="active" data-panel="properties">Propiedades</button><button data-panel="alerts">Alertas del modelo <span id="alertCount"></span></button></div>
+<aside id="inspector" class="inspector" aria-label="Inspector del elemento"><div class="inspector-heading"><span>Inspector</span><button id="closeInspector" class="icon-button" aria-label="Cerrar propiedades">✕</button></div><div class="tabs"><button class="active" data-panel="properties">Propiedades</button><button data-panel="alerts">Alertas del modelo <span id="alertCount"></span></button></div>
 <section id="steelReviewDetail" class="steel-review-detail" aria-label="Comprobación de la barra seleccionada" hidden>
   <span id="steelReviewOutcome"></span><strong id="steelReviewMember"></strong>
   <p id="steelReviewRatios"></p><p id="steelReviewCase"></p><p id="steelReviewStability"></p><p id="steelReviewNote"></p>
 </section>
 <section id="properties"></section><section id="alerts" hidden></section></aside>
-</div><button id="workspaceScrim" class="workspace-scrim" aria-label="Cerrar paneles" hidden></button><footer class="workspace-footer"><span id="recoveryStatus" role="status">Proyecto local</span><span>NEXO / PROTOTIPO DE INGENIERÍA</span></footer><div id="toast" role="status" aria-live="polite"></div><dialog id="editorDialog" aria-labelledby="editorTitle"><div class="dialog-heading"><div><div class="eyebrow">PREPARACIÓN DEL MODELO</div><h2 id="editorTitle">Editar modelo</h2></div><button id="closeEditor" aria-label="Cerrar editor">✕</button></div><div class="editor-layout"><nav id="editorNav" aria-label="Datos del modelo"></nav><section class="editor-content"><p id="editorHint" class="muted"></p><div class="record-toolbar"><label>Registro<select id="recordSelect"></select></label><button id="newRecord">＋ Añadir</button><button id="deleteRecord">Eliminar</button></div><form id="editForm"><div id="editorFields" class="field-grid"></div><p id="editorError" role="alert"></p><div class="editor-actions"><small>Solo los cambios aplicados entran al historial y a la copia local.</small><button class="primary" type="submit">Aplicar cambios</button></div></form></section></div></dialog>
+</div><button id="workspaceScrim" class="workspace-scrim" aria-label="Cerrar paneles" hidden></button><footer class="workspace-footer"><span id="recoveryStatus" role="status">Proyecto local</span><button id="workspaceAlerts">Alertas del modelo <b id="workspaceAlertCount"></b></button><span>Trabajo local · m · kN · MPa</span></footer><div id="toast" role="status" aria-live="polite"></div><dialog id="editorDialog" aria-labelledby="editorTitle"><div class="dialog-heading"><div><div class="eyebrow">PREPARACIÓN DEL MODELO</div><h2 id="editorTitle">Editar modelo</h2></div><button id="closeEditor" aria-label="Cerrar editor">✕</button></div><div class="editor-layout"><nav id="editorNav" aria-label="Datos del modelo"></nav><section class="editor-content"><p id="editorHint" class="muted"></p><div class="record-toolbar"><label>Registro<select id="recordSelect"></select></label><button id="newRecord">＋ Añadir</button><button id="deleteRecord">Eliminar</button></div><form id="editForm"><div id="editorFields" class="field-grid"></div><p id="editorError" role="alert"></p><div class="editor-actions"><small>Solo los cambios aplicados entran al historial y a la copia local.</small><button class="primary" type="submit">Aplicar cambios</button></div></form></section></div></dialog>
 <dialog id="recoveryDialog" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">Continuar el trabajo anterior</h2><p id="recoveryDescription"></p><p class="muted">La copia pertenece a este navegador y dirección. Descarga archivos para conservar un respaldo independiente.</p><div class="editor-actions"><button id="skipRecovery">Usar ejemplo actual</button><button class="primary" id="restoreRecovery">Recuperar proyecto</button></div></dialog>
 <dialog id="etabsDialog" aria-labelledby="etabsTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA Y ANÁLISIS ESTÁTICO</div><h2 id="etabsTitle">Conectar con ETABS</h2></div><button id="closeEtabs" aria-label="Cerrar conexión ETABS">✕</button></div><p>Nexo usa una sesión de ETABS. Si hay un modelo abierto, guarda un respaldo y reinicia ETABS para transferir el nuevo. Si aparece un aviso de inicio, ciérralo con X u OK; Nexo continuará cuando ETABS esté disponible. Solo ejemplos ilustrativos. El modo estático admite cargas explícitas, con peso propio opcional verificado y sin dinámica. Con losas, esta entrega admite solo casos lineales. P-Delta elástico disponible para modelos de barras con fuerzas nodales, uniformes globales y peso propio explícito. No realiza diseño.</p><label class="field">Operación<select id="etabsMode"><option value="geometry">Solo geometría</option><option value="static">Transferir y ejecutar estática experimental</option></select></label><label class="field">Destino<select id="etabsTarget"><option value="new">Usar ETABS automáticamente (una instancia)</option><option value="existing">Usar una ventana vacía existente</option></select></label><div id="etabsManual" hidden><label class="field">Ventana de destino<select id="etabsInstance"></select></label><div class="etabs-actions"><button id="etabsDetect">Buscar ventanas</button><button id="etabsReview" disabled>Revisar antes de transferir</button></div></div><p id="etabsStatus" role="status" aria-live="polite"></p><pre id="etabsPreview"></pre><label id="etabsManualConfirm" class="etabs-check" hidden><input type="checkbox" id="etabsConfirm" disabled> He guardado mi trabajo y autorizo usar la ventana vacía y ejecutar la operación seleccionada para este ejemplo.</label><button id="etabsTransfer" class="primary">Pasar modelo a ETABS</button><div id="etabsResult" hidden><button id="etabsDownloadModel">Descargar modelo EDB</button><button id="etabsDownloadPrevious" hidden>Descargar respaldo anterior</button><button id="etabsDownloadReport">Descargar datos JSON</button><button id="etabsDownloadHtml">Informe legible HTML</button></div><p class="muted">Un fallo puede dejar el ejemplo parcialmente creado en ETABS. Los resultados se guardan localmente; el análisis solo se ejecuta al seleccionar el modo estático.</p></dialog><dialog id="slabDialog" aria-labelledby="slabTitle"><div class="dialog-heading"><h2 id="slabTitle">Biblioteca y configuración de losas</h2><button id="closeSlabs" aria-label="Cerrar losas">✕</button></div><p>Selecciona el tipo según el sistema del proyecto. La geometría de paños y diafragmas se importa con el archivo. Los tipos sin cálculo comprobado pueden prepararse, pero su transferencia se bloquea. Las dimensiones de chapa requieren ficha técnica. Los conectores de referencia no dimensionan uniones ni activan sección compuesta de vigas.</p><form id="slabForm"><label class="field">Paño que se va a editar<select id="slabPanel"></select></label><label class="field">Ámbito del cambio de tipo<select id="slabScope"><option value="panel">Solo este paño</option><option value="shared">Definición compartida</option></select></label><p id="slabScopeNote" class="bar-scope-note"></p><div class="field-grid"><label class="field">Sección existente<select id="slabSection"></select></label><label class="field">Tipo de losa<select id="slabType"></select></label><label class="field">Material principal<select id="slabMaterial"></select></label><label class="field">Material de chapa (solo deck)<select id="slabDeckMaterial"></select></label><label class="field">Fuente o supuesto<input id="slabSource" required></label></div><p id="slabCapability" role="status"></p><label class="field">Tamaño objetivo de malla ShellThin (m)<input id="floorMeshSize" name="floorMeshSize" type="number" step="any" placeholder="Automático de ETABS"></label><p class="muted">La configuración se aplica a los paños ShellThin del modelo.</p><label class="field">Nombre de la sección de losa<input id="slabName"></label><label class="field">Direcciones resistentes<select id="slabDirections"><option value="1">Unidireccional</option><option value="2">Bidireccional</option></select></label><p id="slabDirectionNote" class="bar-scope-note"></p><div id="slabParameters" class="field-grid"></div><h3>Paños y cargas</h3><div id="slabPanelFields" class="field-grid"></div><p id="slabError" role="status"></p><button id="slabApply" class="primary" type="submit">Aplicar configuración de losa</button></form></dialog><dialog id="loadDialog" aria-labelledby="loadingTitle"><div class="dialog-heading"><div><div class="eyebrow">PREPARACIÓN · SIN EJECUTAR CÁLCULO</div><h2 id="loadingTitle">Cargas y análisis</h2></div><button id="closeLoading" aria-label="Cerrar cargas">✕</button></div><p class="muted">Ejes globales. Z positivo hacia arriba. Los datos aplicados se guardan con el proyecto y permiten deshacer. Los factores requieren revisión de ingeniería.</p><div class="editor-layout"><nav id="loadingNav" aria-label="Configuración de cargas"></nav><section><div id="loadingRecords" class="record-toolbar"><label>Registro<select id="loadingRecord"></select></label><button id="loadingNew">＋ Añadir</button><button id="loadingDelete">Eliminar</button></div><form id="loadingForm"><div id="loadingFields" class="field-grid"></div><p id="loadingError" role="alert"></p><button class="primary" type="submit">Aplicar configuración</button></form><pre id="loadingSummary"></pre></section></div></dialog><dialog id="etabsImportDialog" aria-labelledby="etabsImportTitle"><div class="dialog-heading"><div><div class="eyebrow">ETABS → NEXO · BORRADOR</div><h2 id="etabsImportTitle">Importar desde ETABS</h2></div><button id="closeEtabsImport" aria-label="Cerrar importación ETABS">✕</button></div><p>Trae el modelo de una única sesión abierta de ETABS. Revisa la vista previa antes de incorporarlo a Nexo; podrás deshacer la importación. No se guarda ni se analiza el modelo de ETABS.</p><details><summary>Tipos compatibles y límites</summary><p>Admite hasta 2000 puntos, 2000 barras y 1000 áreas. Lee perfiles I, tubos uniformes, rectángulos y secciones T de hormigón. Conserva las propiedades de las secciones General y Section Designer; consulta el EDB para el contorno y el refuerzo. Para áreas rectangulares horizontales se leen deck relleno, maciza unidireccional de tipo SolidSlab y maciza ShellThin. Las asignaciones sin equivalencia quedan pendientes. El borrador bloquea cálculo y reenvío.</p></details><button id="etabsRebuildStatic" hidden>Reconstruir .estruct y comparar</button><p id="etabsRebuildStatus" role="status"></p><button id="etabsImportRead" class="primary">Leer modelo abierto</button><p id="etabsImportStatus" role="status" aria-live="polite"></p><div id="etabsImportPreview" hidden><pre id="etabsImportSummary"></pre><canvas id="etabsImportCanvas" width="720" height="340" role="img" aria-label="Vista previa del modelo leído de ETABS"></canvas><h3>Equivalencias y pendientes</h3><p id="etabsIssueCount"></p><ul id="etabsImportIssues"></ul><div class="etabs-actions"><button id="etabsImportDownloadSnapshot">Descargar captura de lectura</button><button id="etabsImportDownloadModel" disabled>Descargar borrador .estruct</button><button id="etabsImportRecoverInputs" class="primary" hidden>Recuperar entradas para recalcular</button><button id="etabsNativeTest" hidden>Recalcular copia y comparar</button><p id="etabsNativeResult" role="status"></p><button id="etabsSemirigidImport" hidden>Cotejar Aₓ del EDB importado</button><button id="etabsSemirigidDownload" hidden>Descargar cotejo Aₓ</button><p id="etabsSemirigidResult" role="status"></p><button id="etabsImportApply" class="primary" disabled>Usar borrador en Nexo</button></div></div><p class="muted">Masas, dinámica, mallado, detalles de diseño y resultados no se convierten. La captura conserva los datos consultados y un inventario de tablas; no sustituye el EDB. Ecuador/NEC queda pendiente de confirmar.</p></dialog><div id="elementMenu" role="menu" aria-label="Opciones del elemento" hidden><strong id="elementMenuTitle"></strong><button id="elementMenuEdit" role="menuitem">Editar sección y material</button><button id="elementMenuSameProfile" role="menuitem">Seleccionar mismo perfil</button><button id="elementMenuProperties" role="menuitem">Propiedades del elemento</button><button id="elementMenuResults" role="menuitem">Resultados del elemento</button><button id="elementMenuDeformed" role="menuitem">Mostrar u ocultar deformada global</button></div>
-<dialog id="geometryDialog" aria-labelledby="geometryTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA · NODOS Y BARRAS</div><h2 id="geometryTitle">Geometría</h2></div><button id="closeGeometry" aria-label="Cerrar geometría">✕</button></div><form id="geometryForm"><div id="geometryNodeFields"><button id="geometryPickNode" type="button">Situar nodo en el modelo</button><div class="field-grid"><label class="field">Identificador del nodo<input id="geometryNodeId"></label><label class="field">X del nodo (m)<input id="geometryNodeX" type="number" step="any"></label><label class="field">Y del nodo (m)<input id="geometryNodeY" type="number" step="any"></label><label class="field">Z del nodo (m)<input id="geometryNodeZ" type="number" step="any"></label><label class="field">Apoyo del nuevo nodo<select id="geometryNewSupport"><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label></div><p class="bar-scope-note">Un nodo nuevo es libre por defecto. Para conectar barras reutiliza el mismo identificador; no se fusionan puntos coincidentes ni se dividen automáticamente barras que crucen el nuevo nodo.</p></div><div id="geometryBarFields" hidden><button id="geometryPickBar" type="button">Elegir nodos inicial y final en el modelo</button><div class="field-grid"><label class="field">Identificador de barra<input id="geometryBarId"></label><label class="field">Tipo de barra<select id="geometryBarType"><option value="beam">Viga</option><option value="column">Columna</option><option value="brace">Arriostramiento</option></select></label><label class="field">Nodo inicial I<select id="geometryBarStart"></select></label><label class="field">Nodo final J<select id="geometryBarEnd"></select></label><label class="field">Sección de la nueva barra<select id="geometryBarSection"></select></label><label class="field">Extremo I · flexión M2/M3<select id="geometryBarReleaseI"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label><label class="field">Extremo J · flexión M2/M3<select id="geometryBarReleaseJ"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label></div><p class="bar-scope-note">Las articulaciones son liberaciones de flexión M2/M3. No representan el diseño de tornillos, placas o soldaduras.</p></div><div id="geometryConnectionFields" hidden><button id="geometryPickConnection" type="button">Elegir nodo en el modelo</button><label class="field">Nodo existente<select id="geometryExistingNode"></select></label><p id="geometryNodeCoordinates" class="muted"></p><label class="field">Apoyo exterior del nodo<select id="geometrySupport"><option value="custom">Personalizado · restricciones y resortes</option><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label><fieldset id="geometrySupportDofs" hidden><legend>Grados de libertad globales</legend><p class="muted">Rigidez en kN/m para traslaciones y kN·m/rad para giros. Cero deja libre el grado.</p><div class="field-grid" id="geometrySupportGrid"></div></fieldset><h3>Conexión de cada barra en este nodo</h3><p class="bar-scope-note">El apoyo actúa respecto al exterior. Las liberaciones siguientes solo afectan al extremo de cada barra, en sus ejes locales. No son una conexión constructiva dimensionada.</p><div class="bar-change-table"><table><thead><tr><th>Barra / extremo</th><th>M2 local</th><th>M3 local</th></tr></thead><tbody id="geometryConnections"></tbody></table></div></div><p id="geometryError" role="alert"></p><div class="editor-actions"><span>Revisión e historial · requiere recalcular</span><button type="submit" class="primary">Aplicar geometría</button></div></form></dialog><dialog id="barEditDialog" aria-labelledby="barEditTitle">
+<dialog id="geometryDialog" aria-labelledby="geometryTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA · NODOS Y BARRAS</div><h2 id="geometryTitle">Geometría</h2></div><button id="closeGeometry" aria-label="Cerrar geometría">✕</button></div><form id="geometryForm"><div id="geometryNodeFields"><button id="geometryPickNode" type="button">Situar nodo en el modelo</button><div class="field-grid"><label class="field">Identificador del nodo<input id="geometryNodeId"></label><label class="field">X del nodo (m)<input id="geometryNodeX" type="number" step="any"></label><label class="field">Y del nodo (m)<input id="geometryNodeY" type="number" step="any"></label><label class="field">Z del nodo (m)<input id="geometryNodeZ" type="number" step="any"></label><label class="field">Apoyo del nuevo nodo<select id="geometryNewSupport"><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label></div><p class="bar-scope-note">Un nodo nuevo es libre por defecto. Para conectar barras reutiliza el mismo identificador; no se fusionan puntos coincidentes ni se dividen automáticamente barras que crucen el nuevo nodo.</p></div><div id="geometryBarFields" hidden><button id="geometryPickBar" type="button">Elegir nodos inicial y final en el modelo</button><div class="field-grid"><label class="field">Identificador de barra<input id="geometryBarId"></label><label class="field">Tipo de barra<select id="geometryBarType"><option value="beam">Viga</option><option value="column">Columna</option><option value="brace">Arriostramiento</option></select></label><label class="field">Nodo inicial I<select id="geometryBarStart"></select></label><label class="field">Nodo final J<select id="geometryBarEnd"></select></label><label class="field">Sección de la nueva barra<select id="geometryBarSection"></select></label><label class="field">Extremo I · flexión M2/M3<select id="geometryBarReleaseI"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label><label class="field">Extremo J · flexión M2/M3<select id="geometryBarReleaseJ"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label></div><p class="bar-scope-note">Las articulaciones son liberaciones de flexión M2/M3. No representan el diseño de tornillos, placas o soldaduras.</p></div><div id="geometryConnectionFields" hidden><button id="geometryPickConnection" type="button">Elegir nodo en el modelo</button><label class="field">Nodo existente<select id="geometryExistingNode"></select></label><p id="geometryNodeCoordinates" class="muted"></p><label class="field">Apoyo exterior del nodo<select id="geometrySupport"><option value="custom">Personalizado · restricciones y resortes</option><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label><fieldset id="geometrySupportDofs" hidden><legend>Grados de libertad globales</legend><p class="muted">Rigidez en kN/m para traslaciones y kN·m/rad para giros. Cero deja libre el grado.</p><div class="field-grid" id="geometrySupportGrid"></div></fieldset><h3>Conexión de cada barra en este nodo</h3><p class="bar-scope-note">El apoyo actúa respecto al exterior. Las liberaciones siguientes solo afectan al extremo de cada barra, en sus ejes locales. No son una conexión constructiva dimensionada.</p><div class="bar-change-table" tabindex="0" role="region" aria-label="Conexiones por extremo"><table><thead><tr><th scope="col">Barra / extremo</th><th scope="col">M2 local</th><th scope="col">M3 local</th></tr></thead><tbody id="geometryConnections"></tbody></table></div></div><p id="geometryError" role="alert"></p><div class="editor-actions"><span>Revisión e historial · requiere recalcular</span><button type="submit" class="primary">Aplicar geometría</button></div></form></dialog><dialog id="barEditDialog" aria-labelledby="barEditTitle">
 <div class="dialog-heading"><div><div class="eyebrow">PROPIEDADES DE BARRAS</div><h2 id="barEditTitle">Sección y material</h2><p id="barEditCount"></p></div><button id="closeBarEdit" aria-label="Cerrar edición de barras">✕</button></div>
 <form id="barEditForm"><div class="bar-edit-layout">
 <aside class="bar-profile-library"><h3>Perfiles del proyecto</h3><input id="barProfileSearch" aria-label="Buscar perfil del proyecto" placeholder="Buscar perfil o material"><div id="barUsedProfiles"></div><p class="muted">Definiciones utilizadas y disponibles en este proyecto. Sin catálogo comercial incorporado.</p></aside>
@@ -147,8 +373,8 @@
 <label class="field">I · M2<select id="barRel_i_m2"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label><label class="field">I · M3<select id="barRel_i_m3"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label><label class="field">J · M2<select id="barRel_j_m2"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label><label class="field">J · M3<select id="barRel_j_m3"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label></div><label class="field">Modificadores de rigidez<select id="barModifiersMode"><option value="keep">Conservar los de cada barra</option><option value="reset">Retirar reducciones declaradas</option><option value="new">Asignar factores explícitos</option></select></label><div id="barModifierFields" hidden><div class="field-grid"><label class="field">Factor A<input id="barMod_area" type="number" min="0" max="1" step="any"></label><label class="field">Factor As2<input id="barMod_shear2" type="number" min="0" max="1" step="any"></label><label class="field">Factor As3<input id="barMod_shear3" type="number" min="0" max="1" step="any"></label><label class="field">Factor J<input id="barMod_torsion" type="number" min="0" max="1" step="any"></label><label class="field">Factor I2<input id="barMod_i2" type="number" min="0" max="1" step="any"></label><label class="field">Factor I3<input id="barMod_i3" type="number" min="0" max="1" step="any"></label></div><label class="field">Fuente de modificadores<input id="barModifiersSource"></label></div><p class="bar-scope-note">Ejes locales. No cambia masa ni peso. La clasificación no libera extremos automáticamente.</p></details>
 <details class="bar-advanced"><summary>Responsable y fuente</summary><label class="field">Responsable del dato<input id="barAuthor"></label><label class="field">Fuente de las propiedades<input id="barReference"></label></details></section>
 <aside class="bar-edit-preview"><div class="bar-form-heading">VISTA DE LA SECCIÓN · mm</div><div id="barSectionPreview"></div><p class="muted">Croquis de la geometría nominal. I simétrica, tubo rectangular o macizo; no representa radios comerciales.</p><div class="bar-scope-note">La operación afecta únicamente a las barras de la selección. Requiere recalcular para obtener nuevos resultados.</div></aside></div>
-<div class="bar-edit-footer"><p id="barChangeSummary" role="status"></p><p id="barEditError" role="alert"></p><details><summary>Ver asignaciones antes y después</summary><div class="bar-change-table"><table><thead><tr><th>Barra</th><th>Actual / material</th><th>Propuesta / material</th><th>Estado</th></tr></thead><tbody id="barChangeRows"></tbody></table></div></details><div class="bar-edit-actions"><span>Una operación · se puede deshacer</span><button id="barCancel" type="button">Cancelar</button><button id="barApply" class="primary" type="submit">Aplicar a la selección</button></div></div></form></dialog>
-<dialog id="elementDialog" aria-labelledby="elementTitle"><div class="dialog-heading"><div><div class="eyebrow">ELEMENTO SELECCIONADO</div><h2 id="elementTitle"></h2></div><button id="closeElement" aria-label="Cerrar detalle del elemento">✕</button></div><p id="elementSubtitle"></p><div class="element-tabs" role="tablist" aria-label="Información del elemento"><button id="elementTabProperties" role="tab" aria-controls="elementProperties" aria-selected="false">Propiedades</button><button id="elementTabResults" class="active" role="tab" aria-controls="elementResults" aria-selected="true">Resultados</button></div><section id="elementProperties" role="tabpanel" aria-labelledby="elementTabProperties" hidden></section><section id="elementResults" role="tabpanel" aria-labelledby="elementTabResults"><p id="elementMessage" role="status" aria-live="polite"></p><button id="elementRefresh" class="refresh-results">↻ Actualizar resultados</button><div id="elementResultControls" class="element-result-controls" hidden><label class="field">Caso o combinación<select id="elementCase"></select></label><label class="field">Diagrama<select id="elementComponent"><option value="M3">Momento M3</option><option value="M2">Momento M2</option><option value="V2">Cortante V2</option><option value="V3">Cortante V3</option><option value="P">Axial P</option><option value="T">Torsión T</option><option value="deformation">Curva y deformada del elemento</option><option value="UX">Desplazamiento UX (mm)</option><option value="UY">Desplazamiento UY (mm)</option><option value="UZ">Desplazamiento UZ (mm)</option><option value="UMAG">Magnitud |u| (mm)</option><option value="RX">Giro RX de extremos (mrad)</option><option value="RY">Giro RY de extremos (mrad)</option><option value="RZ">Giro RZ de extremos (mrad)</option><option value="RMAG">Magnitud |R| de extremos (mrad)</option></select></label><div id="elementForceOptions" class="force-options"><label class="field">Vista del elemento<select id="elementOrientation"><option value="auto">Automática</option><option value="column">Columna · vertical</option><option value="beam">Viga · horizontal</option></select></label><label class="field">Trazado<select id="elementChartStyle"><option value="area">Área con signo</option><option value="bars">Barras por estación</option><option value="line">Línea</option></select></label><label class="compare-toggle"><input id="elementCompare" type="checkbox" checked> Comparar cortante + momento</label></div><div id="elementDeformationControls" class="deformation-controls" hidden><label class="field">Escala de deformada<input id="elementScale" type="number" min="1" max="1000000" step="1" value="100"></label><button id="elementShowDeformed">Mostrar u ocultar deformada en el modelo</button></div></div><div id="elementResultContent" hidden><div id="elementPlot"></div><p id="elementExtrema"></p><details class="result-conventions"><summary>Convenciones y alcance</summary><p id="elementResultNote"></p></details><details class="result-values"><summary>Ver valores por estación</summary><div id="elementTable"></div></details></div></section></dialog><dialog id="openProjectDialog" aria-labelledby="openProjectTitle">
+<div class="bar-edit-footer"><p id="barChangeSummary" role="status"></p><p id="barEditError" role="alert"></p><details><summary>Ver asignaciones antes y después</summary><div class="bar-change-table" tabindex="0" role="region" aria-label="Cambios de asignación"><table><thead><tr><th scope="col">Barra</th><th scope="col">Actual / material</th><th scope="col">Propuesta / material</th><th scope="col">Estado</th></tr></thead><tbody id="barChangeRows"></tbody></table></div></details><div class="bar-edit-actions"><span>Una operación · se puede deshacer</span><button id="barCancel" type="button">Cancelar</button><button id="barApply" class="primary" type="submit">Aplicar a la selección</button></div></div></form></dialog>
+<dialog id="elementDialog" aria-labelledby="elementTitle"><div class="dialog-heading"><div><div class="eyebrow">ELEMENTO SELECCIONADO</div><h2 id="elementTitle"></h2></div><button id="closeElement" aria-label="Cerrar detalle del elemento">✕</button></div><p id="elementSubtitle"></p><div class="element-tabs" role="tablist" aria-label="Información del elemento"><button id="elementTabProperties" role="tab" aria-controls="elementProperties" aria-selected="false">Propiedades</button><button id="elementTabResults" class="active" role="tab" aria-controls="elementResults" aria-selected="true">Resultados</button></div><section id="elementProperties" role="tabpanel" aria-labelledby="elementTabProperties" hidden></section><section id="elementResults" role="tabpanel" aria-labelledby="elementTabResults"><p id="elementMessage" role="status" aria-live="polite"></p><button id="elementRefresh" class="refresh-results">↻ Actualizar resultados</button><div id="elementResultControls" class="element-result-controls" hidden><label class="field">Caso o combinación<select id="elementCase"></select></label><label class="field">Diagrama<select id="elementComponent"><option value="M3">Momento M3</option><option value="M2">Momento M2</option><option value="V2">Cortante V2</option><option value="V3">Cortante V3</option><option value="P">Axial P</option><option value="T">Torsión T</option><option value="deformation">Curva y deformada del elemento</option><option value="UX">Desplazamiento UX (mm)</option><option value="UY">Desplazamiento UY (mm)</option><option value="UZ">Desplazamiento UZ (mm)</option><option value="UMAG">Magnitud |u| (mm)</option><option value="RX">Giro RX de extremos (mrad)</option><option value="RY">Giro RY de extremos (mrad)</option><option value="RZ">Giro RZ de extremos (mrad)</option><option value="RMAG">Magnitud |R| de extremos (mrad)</option></select></label><div id="elementForceOptions" class="force-options"><label class="field">Vista del elemento<select id="elementOrientation"><option value="auto">Automática</option><option value="column">Columna · vertical</option><option value="beam">Viga · horizontal</option></select></label><label class="field">Trazado<select id="elementChartStyle"><option value="area">Área con signo</option><option value="bars">Barras por estación</option><option value="line">Línea</option></select></label><label class="compare-toggle"><input id="elementCompare" type="checkbox" checked> Comparar cortante + momento</label></div><div id="elementDeformationControls" class="deformation-controls" hidden><label class="field">Escala de deformada<input id="elementScale" type="number" min="1" max="1000000" step="1" value="100"></label><button id="elementShowDeformed">Mostrar u ocultar deformada en el modelo</button></div></div><div id="elementResultContent" hidden><div id="elementPlot"></div><p id="elementExtrema"></p><details class="result-conventions"><summary>Convenciones y alcance</summary><p id="elementResultNote"></p></details><details class="result-values"><summary>Ver valores por estación</summary><div id="elementTable" tabindex="0" role="region" aria-label="Valores por estación"></div></details></div></section></dialog><dialog id="openProjectDialog" aria-labelledby="openProjectTitle">
   <div class="dialog-heading"><h2 id="openProjectTitle">Abrir proyecto .estruct</h2><button id="closeProjectDialog" aria-label="Cerrar apertura de proyecto">✕</button></div>
   <div id="projectDrop"><p>Arrastra un archivo .estruct desde el explorador o elígelo en tu equipo.</p><button id="chooseProject">Elegir archivo…</button></div>
   <div id="preparedProjectSection" hidden><label class="field">Proyecto de ensayo local<select id="preparedProject"></select></label><button class="primary" id="loadPreparedProject">Abrir ensayo</button></div>
@@ -225,11 +451,11 @@
 <dialog id="steelMemberDialog" class="steel-member-dialog" aria-labelledby="steelMemberTitle">
   <div class="dialog-heading"><h2 id="steelMemberTitle"></h2><button id="closeSteelMember" aria-label="Cerrar resultados de acero">✕</button></div>
   <p id="steelMemberSummary"></p><p id="steelMemberReasons"></p>
-  <h3>Demanda frente a capacidad</h3><div id="steelMemberChecks"></div>
+  <h3>Demanda frente a capacidad</h3><div id="steelMemberChecks" tabindex="0" role="region" aria-label="Demanda frente a capacidad"></div>
   <p id="steelMemberRecommendation"></p>
   <div class="etabs-actions"><button id="proposeSteelSection" hidden>Optimizar sección</button><button id="applySteelSection" class="primary" hidden>Aplicar y recalcular</button></div>
   <p id="steelOptimizationStatus" role="status"></p>
-  <h3>Envolvente de esfuerzos</h3><section id="steelMemberWind" hidden><h3>Paños que cargan esta barra</h3><ul id="steelMemberWindList"></ul></section><div id="steelMemberEnvelope"></div>
+  <h3>Envolvente de esfuerzos</h3><section id="steelMemberWind" hidden><h3>Paños que cargan esta barra</h3><ul id="steelMemberWindList"></ul></section><div id="steelMemberEnvelope" tabindex="0" role="region" aria-label="Envolvente de esfuerzos"></div>
 </dialog>
 <dialog id="serviceReviewDialog" aria-labelledby="serviceReviewTitle">
   <div class="dialog-heading"><h2 id="serviceReviewTitle">Reacciones y flechas</h2><button id="closeServiceReview" aria-label="Cerrar reacciones y flechas">✕</button></div>
@@ -241,7 +467,7 @@
       <label class="field" id="serviceReviewDirection">Dirección<select id="serviceReviewAxis"></select></label>
     </div>
     <p id="serviceReviewSummary" class="bar-scope-note"></p>
-    <div id="serviceReviewTable" class="bar-change-table"></div>
+    <div id="serviceReviewTable" tabindex="0" role="region" aria-label="Resultados de servicio" class="bar-change-table"></div>
     <div id="serviceReviewLimit" hidden>
       <div class="field-grid">
         <label class="field">Límite declarado (mm)<input id="serviceReviewLimitValue" type="number" min="0" step="any"></label>
@@ -252,4 +478,4 @@
     </div>
   </section>
 </dialog>
-<script src="etabs-ui.js"></script><script src="idea-pedestal.js"></script><script src="idea-export-ui.js"></script><script src="etabs-import-ui.js"></script><script src="connectors/etabs/nec-spectrum.js"></script><script src="modal-viewer.js"></script><script src="dynamic-ui.js"></script><script src="steel-review-ui.js"></script><script src="loading-ui.js"></script><script src="slabs-ui.js"></script><script src="element-ui.js"></script><script src="service-review.js"></script><script src="service-review-ui.js"></script><script src="workspace-ui.js"></script><script src="bar-edit-ui.js"></script><script src="geometry-ui.js"></script></body></html>
+<script src="etabs-ui.js"></script><script src="idea-pedestal.js"></script><script src="idea-export-ui.js"></script><script src="etabs-import-ui.js"></script><script src="connectors/etabs/nec-spectrum.js"></script><script src="modal-viewer.js"></script><script src="dynamic-ui.js"></script><script src="steel-review-ui.js"></script><script src="loading-ui.js"></script><script src="slabs-ui.js"></script><script src="element-ui.js"></script><script src="service-review.js"></script><script src="service-review-ui.js"></script><script src="workspace-ui.js"></script><script src="design-desk.js"></script><script src="foundation-view.js"></script><script src="foundation-ui.js"></script><script src="bar-edit-ui.js"></script><script src="geometry-ui.js"></script></body></html>

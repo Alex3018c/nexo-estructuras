@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.27.0 — 2026-12-16
+
+- Nuevos espacios de IDEA y SAFE, navegación por tareas y visor de cimentaciones, placas y armaduras.
+- Transferencia y contraste de reacciones de ETABS con SAFE. Predimensionamiento de zapatas, pedestales, armado y revisión de sensibilidad entre mallas.
+- Comparación de placas BP4R y BP8R con rigidizadores, pernos e interferencias. La entrega de estas familias es JSON para modelado manual.
+- Las propuestas son preliminares. Requieren revisión profesional y datos de suelo y anclajes de cada proyecto.
+
 ## 0.26.1 — 2026-12-13
 
 - **Modelo** permite asignar placas BP1 por columna y editar el pedestal disponible con una recomendación visible. El panel enlaza al análisis estático de ETABS con el modo preseleccionado.
