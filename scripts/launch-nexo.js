@@ -1,6 +1,6 @@
 'use strict';
 
-const fs=require('node:fs'),path=require('node:path'),{execFile}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),{execFile,execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 function setting(name){
  const file=path.join(root,name);
@@ -12,15 +12,28 @@ const local=fs.existsSync(localFile)?fs.readFileSync(localFile,'utf8').split(/\r
 const localValue=key=>local.find(line=>line.startsWith(key+'='))?.slice(key.length+1).trim();
 const custom=localValue('ruta')||setting('ETABS-ruta.txt');
 const folders=[process.env.ProgramW6432,process.env.ProgramFiles].filter(Boolean);
-const etabs=process.env.NEXO_ETABS_PATH||custom||[
- ...folders.map(folder=>path.join(folder,'Computers and Structures','ETABS 23','ETABS.exe')),
- 'C:\\Program Files\\Computers and Structures\\ETABS 23\\ETABS.exe'
-].find(file=>fs.existsSync(file));
-if(etabs)process.env.NEXO_ETABS_PATH=etabs;
 if(!process.env.NEXO_POWERSHELL){
  const executable=folders.map(folder=>path.join(folder,'PowerShell','7','pwsh.exe')).find(file=>fs.existsSync(file));
  if(executable)process.env.NEXO_POWERSHELL=executable;
 }
+// Consulta solo instalaciones de equipo. No se ejecutan comandos del registro.
+function registeredEtabs(){
+ if(process.platform!=='win32')return;
+ const query=String.raw`Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'ETABS 23' | Select-Object -ExpandProperty InstallLocation -ErrorAction SilentlyContinue`;
+ try{
+  const output=execFileSync(process.env.NEXO_POWERSHELL||'pwsh.exe',['-NoProfile','-NonInteractive','-Command',query],
+   {encoding:'utf8',windowsHide:true,timeout:5000});
+  for(const dir of output.split(/\r?\n/).map(v=>v.trim())){
+   if(!/^[a-z]:[\\/]/i.test(dir))continue;
+   const file=path.join(dir,'ETABS.exe');
+   if(fs.existsSync(file)&&fs.existsSync(path.join(dir,'ETABSv1.dll')))return file;
+  }
+ }catch{ /* El visor y la edición funcionan aunque no haya PowerShell. */ }
+}
+const etabs=process.env.NEXO_ETABS_PATH||custom||[
+ ...folders.map(folder=>path.join(folder,'Computers and Structures','ETABS 23','ETABS.exe')),
+].find(file=>fs.existsSync(file))||registeredEtabs();
+if(etabs)process.env.NEXO_ETABS_PATH=etabs;
 const compatibility=localValue('version')||setting('ETABS-compatibilidad.txt');
 if(compatibility){
  if(!/^\d+\.\d+\.\d+\.\d+$/.test(compatibility))throw Error('Escribe la versión de archivo completa en ETABS-compatibilidad.txt.');
