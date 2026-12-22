@@ -486,6 +486,20 @@
           }
         ],
         "source": "Superposición para ensayo"
+      },
+      {
+        "id": "R1",
+        "name": "Resistencia gravitatoria 1,4 G",
+        "purpose": "strength",
+        "terms": [{"case": "G", "factor": 1.4}],
+        "source": "Ensayo NEC-SE-CG con G como única carga permanente"
+      },
+      {
+        "id": "R2",
+        "name": "Resistencia gravitatoria 1,2 G + 1,6 L",
+        "purpose": "strength",
+        "terms": [{"case": "G", "factor": 1.2}, {"case": "L", "factor": 1.6}],
+        "source": "Ensayo NEC-SE-CG. L de uso en ambos pisos, sin acciones adicionales de cubierta, viento ni sismo. U y REF solo contrastan el reparto."
       }
     ],
     "spectra": [],

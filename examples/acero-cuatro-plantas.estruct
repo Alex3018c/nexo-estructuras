@@ -1,0 +1,887 @@
+{
+  "format": "nexo-structural",
+  "version": "0.5",
+  "project": {
+    "name": "Edificio metálico ficticio de cuatro plantas",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad.",
+    "provenance": {
+      "author": "",
+      "reference": "Piloto ficticio de Nexo",
+      "assumptions": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad.",
+      "status": "pending"
+    }
+  },
+  "materials": [
+    {
+      "id": "AC",
+      "name": "Acero ficticio Fy 345 MPa",
+      "type": "steel",
+      "E": 200000,
+      "fy": 345,
+      "source": "illustrative",
+      "fu": 450
+    }
+  ],
+  "sections": [
+    {
+      "id": "IC",
+      "name": "I columna 300 × 250 × 10 × 16",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.3,
+      "width": 0.25,
+      "webThickness": 0.01,
+      "flangeThickness": 0.016
+    },
+    {
+      "id": "IV",
+      "name": "I faldón 420 × 200 × 8 × 14",
+      "material": "AC",
+      "shape": "I",
+      "depth": 0.42,
+      "width": 0.2,
+      "webThickness": 0.008,
+      "flangeThickness": 0.014
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N00",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N01",
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N02",
+      "x": 0,
+      "y": 4,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N03",
+      "x": 5,
+      "y": 4,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N10",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N11",
+      "x": 5,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N12",
+      "x": 0,
+      "y": 4,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N13",
+      "x": 5,
+      "y": 4,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N20",
+      "x": 0,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N21",
+      "x": 5,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N22",
+      "x": 0,
+      "y": 4,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N23",
+      "x": 5,
+      "y": 4,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N30",
+      "x": 0,
+      "y": 0,
+      "z": 9,
+      "support": "free"
+    },
+    {
+      "id": "N31",
+      "x": 5,
+      "y": 0,
+      "z": 9,
+      "support": "free"
+    },
+    {
+      "id": "N32",
+      "x": 0,
+      "y": 4,
+      "z": 9,
+      "support": "free"
+    },
+    {
+      "id": "N33",
+      "x": 5,
+      "y": 4,
+      "z": 9,
+      "support": "free"
+    },
+    {
+      "id": "N40",
+      "x": 0,
+      "y": 0,
+      "z": 12,
+      "support": "free"
+    },
+    {
+      "id": "N41",
+      "x": 5,
+      "y": 0,
+      "z": 12,
+      "support": "free"
+    },
+    {
+      "id": "N42",
+      "x": 0,
+      "y": 4,
+      "z": 12,
+      "support": "free"
+    },
+    {
+      "id": "N43",
+      "x": 5,
+      "y": 4,
+      "z": 12,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "C10",
+      "start": "N00",
+      "end": "N10",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B101",
+      "start": "N10",
+      "end": "N11",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "B102",
+      "start": "N10",
+      "end": "N12",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C11",
+      "start": "N01",
+      "end": "N11",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B112",
+      "start": "N11",
+      "end": "N13",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C12",
+      "start": "N02",
+      "end": "N12",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B121",
+      "start": "N12",
+      "end": "N13",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C13",
+      "start": "N03",
+      "end": "N13",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "C20",
+      "start": "N10",
+      "end": "N20",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B201",
+      "start": "N20",
+      "end": "N21",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "B202",
+      "start": "N20",
+      "end": "N22",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C21",
+      "start": "N11",
+      "end": "N21",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B212",
+      "start": "N21",
+      "end": "N23",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C22",
+      "start": "N12",
+      "end": "N22",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B221",
+      "start": "N22",
+      "end": "N23",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C23",
+      "start": "N13",
+      "end": "N23",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "C30",
+      "start": "N20",
+      "end": "N30",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B301",
+      "start": "N30",
+      "end": "N31",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "B302",
+      "start": "N30",
+      "end": "N32",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C31",
+      "start": "N21",
+      "end": "N31",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B312",
+      "start": "N31",
+      "end": "N33",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C32",
+      "start": "N22",
+      "end": "N32",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B321",
+      "start": "N32",
+      "end": "N33",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C33",
+      "start": "N23",
+      "end": "N33",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "C40",
+      "start": "N30",
+      "end": "N40",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B401",
+      "start": "N40",
+      "end": "N41",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "B402",
+      "start": "N40",
+      "end": "N42",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C41",
+      "start": "N31",
+      "end": "N41",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B412",
+      "start": "N41",
+      "end": "N43",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C42",
+      "start": "N32",
+      "end": "N42",
+      "section": "IC",
+      "type": "column"
+    },
+    {
+      "id": "B421",
+      "start": "N42",
+      "end": "N43",
+      "section": "IV",
+      "type": "beam"
+    },
+    {
+      "id": "C43",
+      "start": "N33",
+      "end": "N43",
+      "section": "IC",
+      "type": "column"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static",
+      "modal",
+      "response_spectrum"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": null
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-12-08T00:00:00Z",
+    "updatedAt": "2026-12-08T00:00:00Z",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.4",
+    "patterns": [
+      {
+        "id": "D",
+        "name": "Permanente",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "L",
+        "name": "L",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      }
+    ],
+    "loads": [
+      {
+        "id": "DB101",
+        "type": "uniform",
+        "target": "B101",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB101",
+        "type": "uniform",
+        "target": "B101",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB102",
+        "type": "uniform",
+        "target": "B102",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB102",
+        "type": "uniform",
+        "target": "B102",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB112",
+        "type": "uniform",
+        "target": "B112",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB112",
+        "type": "uniform",
+        "target": "B112",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB121",
+        "type": "uniform",
+        "target": "B121",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB121",
+        "type": "uniform",
+        "target": "B121",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB201",
+        "type": "uniform",
+        "target": "B201",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB201",
+        "type": "uniform",
+        "target": "B201",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB202",
+        "type": "uniform",
+        "target": "B202",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB202",
+        "type": "uniform",
+        "target": "B202",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB212",
+        "type": "uniform",
+        "target": "B212",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB212",
+        "type": "uniform",
+        "target": "B212",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB221",
+        "type": "uniform",
+        "target": "B221",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB221",
+        "type": "uniform",
+        "target": "B221",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB301",
+        "type": "uniform",
+        "target": "B301",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB301",
+        "type": "uniform",
+        "target": "B301",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB302",
+        "type": "uniform",
+        "target": "B302",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB302",
+        "type": "uniform",
+        "target": "B302",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB312",
+        "type": "uniform",
+        "target": "B312",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB312",
+        "type": "uniform",
+        "target": "B312",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB321",
+        "type": "uniform",
+        "target": "B321",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB321",
+        "type": "uniform",
+        "target": "B321",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB401",
+        "type": "uniform",
+        "target": "B401",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB401",
+        "type": "uniform",
+        "target": "B401",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB402",
+        "type": "uniform",
+        "target": "B402",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB402",
+        "type": "uniform",
+        "target": "B402",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB412",
+        "type": "uniform",
+        "target": "B412",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB412",
+        "type": "uniform",
+        "target": "B412",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "DB421",
+        "type": "uniform",
+        "target": "B421",
+        "pattern": "D",
+        "direction": "Z",
+        "value": -10,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      },
+      {
+        "id": "LB421",
+        "type": "uniform",
+        "target": "B421",
+        "pattern": "L",
+        "direction": "Z",
+        "value": -6,
+        "includesSelfWeight": false,
+        "source": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+      }
+    ],
+    "cases": [
+      {
+        "id": "D",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "D",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      },
+      {
+        "id": "L",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Caso estático del piloto"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "U1",
+        "name": "1.4 D + 0 L",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.4
+          }
+        ],
+        "source": "Ensayo D y L"
+      },
+      {
+        "id": "U2",
+        "name": "1.2 D + 1.6 L",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1.2
+          },
+          {
+            "case": "L",
+            "factor": 1.6
+          }
+        ],
+        "source": "Ensayo D y L"
+      },
+      {
+        "id": "S",
+        "name": "1 D + 1 L",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "D",
+            "factor": 1
+          },
+          {
+            "case": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo D y L"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "AC",
+        "gamma": 78.5,
+        "source": "NEC-SE-CG tabla 8"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Un vano de 5 × 4 m, alturas de 3 m. Pórticos rígidos, cargas lineales ficticias. Solo gravedad."
+  }
+}
