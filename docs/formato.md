@@ -1,12 +1,47 @@
 # Contrato de entrada — nexo-structural 0.2–0.8 (lectura compatible con 0.1)
 
+### Parámetros de revisión por proyecto
+
+El objeto opcional `reviewInputs` agrupa los valores de formulario por módulo. Los números se guardan como texto para distinguir un campo vacío de un cero. Las casillas conservan booleanos. Los límites de servicio usan una clave que identifica tipo, objeto y eje. `Session.fileModel()` reúne la revisión con los ajustes para descarga y recuperación. Al abrir, `Session.inputs` los separa del modelo de cálculo. Cambiarlos marca el archivo pendiente de guardar y exige actualizar la revisión correspondiente. Se excluyen de la huella de la estática y del historial de edición estructural.
+
+Las hipótesis de cálculo forman parte del modelo. El sitio permite `manualImportance` y el análisis admite `livePercent`, `timeX`, `timeY` y `driftPct`. La asignación de placa admite `plateThickness_mm`, `fillet_mm` y, para BP1, `projection_mm`. En patrones, `selfWeightMultiplier` acepta un factor no negativo. Solo puede ser positivo en un patrón.
+
+### Vigas de hormigón
+
+El objeto opcional `rcBeams` contiene fy, fu y Es en MPa, cover, top, bottom y tie en mm y exposure (interior, weather, ground o manual). Para manual indica además manualMin en mm, positivo y como máximo igual a cover. La configuración de vigas participa en la huella del cálculo y se elimina al desactivar el módulo. Las variantes de flexión se guardan en reviewInputs y en el informe JSON. Se conserva la compatibilidad de entradas anteriores sin el objeto.
+
+### Perfiles del catálogo
+
+En Secciones y materiales elige el perfil paramétrico o una referencia comercial. El formulario usa milímetros y el modelo guarda metros. Las referencias ecuatorianas son dimensiones nominales. El enlace permite consultar el origen. Confirmar la disponibilidad, las tolerancias, el grado del acero y la aptitud estructural del producto. El tubo IPAC de 60,3 × 1,5 mm es una referencia histórica.
+
+| Forma | Dimensiones adicionales a depth y width |
+| --- | --- |
+| ROUND | Diámetro en ambas dimensiones. Admite acero u hormigón. |
+| CHS | Diámetro exterior en ambas dimensiones y espesor thickness |
+| L, U | Altura y ancho exteriores, webThickness y flangeThickness. Aristas vivas. |
+| C, Z | Altura, ancho por ala, thickness, radio interior radius y labio lip a 90°. En las referencias comerciales se supone radio 1,5t. |
+| BUILT_I | Altura total, ancho superior, webThickness, flangeThickness, bottomWidth y bottomThickness. Alma centrada. |
+
+Los croquis son esquemáticos. Las áreas brutas de C y Z incorporan los cuatro pliegues. Se excluyen filetes, perforaciones y cordones de soldadura. La equivalencia geométrica no cubre pandeo local, sección efectiva, fabricación, diseño de conexiones ni certificación de producto.
+
+ETABS 23.3.2 se ensayó con doce voladizos independientes y carga horizontal de 1 N por extremo libre. Los radios y ángulos desconocidos, las orientaciones no equivalentes y las I asimétricas sin identificación de Nexo requieren revisión en origen. El retorno es un borrador sin resultados. Con la API antigua se limita la lectura de los perfiles sin orientación explícita a las definiciones marcadas por Nexo. Para el acero, declarar Fy y Fu juntos antes de transferir. Sin Fu el EDB utiliza resistencias predeterminadas ajenas al proyecto. Los parámetros de curva y las resistencias esperadas del ensayo elástico no son parámetros para diseño sísmico.
+
+### Fichas de perfiles y propiedades de materiales
+
+En Secciones y materiales se pueden guardar perfiles sin asignarlos o aplicar una copia a barras seleccionadas. Los archivos JSON de ficha usan `format=nexo-profile`, `version=1`, `units=m,MPa,kN/m3,1/C`, `section`, `material` y `reference`. La ficha contiene una sección editable y su material. Se generan identificadores libres al importar. La operación queda pendiente hasta que el usuario la aplica. No incluye cargas ni resultados.
+
+En .estruct se admiten `fu` (acero, MPa, al menos fy), `poisson` (0 ≤ ν < 0,5) y `thermal` (1/°C, entre 0 y 0,001). Estos intervalos son límites de entrada de Nexo. La interfaz usa µ/°C y mm. Los archivos anteriores sin ν o α conservan los valores elásticos históricos (0,30 en acero, 0,20 en hormigón y 12 µ/°C). Declarar γ crea el registro en loadSetup.densities y, si es necesario, inicia la configuración de cargas sin activar el peso propio. El área del RHS presupone un radio exterior de dos espesores.
+
+La referencia ASTM A36 usa Fy 248 MPa y Fu 400 MPa según [NEC-SE-AC](https://www.habitatyvivienda.gob.ec/wp-content/uploads/2023/03/9.-NEC-SE-AC-Estructuras-de-Acero.pdf#page=32). El E inicial de 200 000 MPa es editable. Verificar grado, espesor, procedencia y certificados. No se aplican factores de plancha a todo perfil. Para hormigón normal se avisa por debajo de 21 MPa según [NEC-SE-HM 3.3.1](https://www.habitatyvivienda.gob.ec/wp-content/uploads/2023/03/8.-NEC-SE-HM-Hormigon-Armado.pdf#page=35). Deben revisarse E, durabilidad y exposición. El análisis elástico no acredita resistencia. El piloto de acero mantiene sus restricciones de proyecto y el Fu histórico de 450 MPa cuando se omite. Las plantillas de IDEA y los materiales de cimentación en SAFE son independientes.
+
+
 Extensión 0.8: `placement` opcional por barra con `{version:"0.1",point,angle,offsetI:[d2,d3],offsetJ:[d2,d3],source}`. Nueve puntos de enrase: top_left/top/top_right, left/center/right y bottom_left/bottom/bottom_right; angle en grados entre −360 y 360; offsets locales 2/3 finitos en m, magnitud máxima 10 m; fuente no vacía. El eje local 2 corresponde al peralte y el 3 al ancho, referidos a la línea I–J antes de desplazar los extremos. Se requiere loadSetup 0.2. Formatos anteriores rechazan el campo. El puente transfiere el subconjunto lineal de enrase vertical comprobado. Un dato fuera de ese alcance bloquea el envío. [Alcance ETABS](validacion-insercion-etabs.md). Centrar elimina la asignación, sin rebajar versión.
 
 La cantidad de direcciones de una losa deriva de su tipo. `solid_two_way` y `waffle` se representan en X/Y. En la maciza bidireccional, `spanAxis` orienta los ejes locales de los resultados ShellThin. En el deck define el sentido de vano. La edición por paño duplica su sección solo si cambia la definición. [Validación de losas macizas](validacion-maciza-nexo.md).
 
-Aplicación 0.14.0: las importaciones de ETABS son borradores 0.6/0.7 con project.purpose="imported_draft" y analysis.etabsImport:{version:"0.1",status:"review_required",snapshotHash,sourceFile,processId,originalSelfWeightMultipliers,issues}. Prefijos N/F/S/M/A/L/D/P/C/B conservan nombres por entidad sin colisiones. No se importan resultados; resultsValid=false. Se conservan pendientes y se bloquea transferencia/cálculo aunque cambie el propósito. El hash identifica la captura normalizada, no el archivo EDB. Conversión y límites.
+Aplicación 0.14.0: las importaciones de ETABS son borradores 0.6/0.7 con project.purpose="imported_draft" y analysis.etabsImport:{version:"0.1",status:"review_required",snapshotHash,sourceFile,processId,originalSelfWeightMultipliers,issues}. Prefijos N/F/S/M/A/L/D/P/C/B conservan nombres por entidad sin colisiones. No se importan resultados; resultsValid=false. Se conservan pendientes y se bloquea transferencia/cálculo aunque cambie el propósito. El hash identifica la captura normalizada, no el archivo EDB. [Conversión y límites](entrega-0.14.0.md).
 
-Extensión 0.7: floorSystem:{version:"0.1",sections,panels,diaphragms,source}. Secciones:{id,name,type,material,deckMaterial cuando corresponda,parameters,source}. Parámetros propios de seis familias definidos en slabs.js; un tipo sin cálculo puede guardarse, pero no transferirse. Paños:{id,nodes:[SW,SE,NE,NW],section,spanAxis:X|Y,diaphragm,loads:[{pattern,value,source}],source}; rectángulos horizontales con cuatro vigas de borde, sin solapes. value es presión en Z global (kN/m²; negativa hacia abajo). Diafragmas:{id,z,rigid,source}. Se requiere loadSetup 0.2; el primer adaptador exige peso propio automático y casos lineales. El espesor topping del deck es hormigón sobre cresta y deckWeight es kN/m² de chapa. Contrato, hipótesis y límites.
+Extensión 0.7: floorSystem:{version:"0.1",sections,panels,diaphragms,source}. Secciones:{id,name,type,material,deckMaterial cuando corresponda,parameters,source}. Parámetros propios de seis familias definidos en slabs.js; un tipo sin cálculo puede guardarse, pero no transferirse. Paños:{id,nodes:[SW,SE,NE,NW],section,spanAxis:X|Y,diaphragm,loads:[{pattern,value,source}],source}; rectángulos horizontales con cuatro vigas de borde, sin solapes. value es presión en Z global (kN/m²; negativa hacia abajo). Diafragmas:{id,z,rigid,source}. Se requiere loadSetup 0.2; el primer adaptador exige peso propio automático y casos lineales. El espesor topping del deck es hormigón sobre cresta y deckWeight es kN/m² de chapa. [Contrato, hipótesis y límites](entrega-0.13.0.md).
 
 Extensión 0.6 / loadSetup 0.2: elementos con modifiers opcional, objeto exacto {area,shear2,shear3,torsion,i2,i3,source}. Los seis factores son números finitos en (0,1], source es texto no vacío; no hay masa/peso modificables. Requiere proyecto 0.6; ausente equivale a factores uno. El editor eleva la versión al aplicarlos y no la rebaja al retirarlos. El plan estático de aplicación 0.10.0 es 0.6. Ver entrega-0.10.0.md.
 
