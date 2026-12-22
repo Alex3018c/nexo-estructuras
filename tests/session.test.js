@@ -6,5 +6,20 @@ test('deshacer y rehacer, ramas y revisiones monotónicas',()=>{const s=new S.Se
 test('nivel y eje desplazan nodos asociados; deshacer recupera coordenadas',()=>{const s=new S.Session(M.demo()),base=S.clone(s.current);s.change('nivel',m=>S.upsert(m,'levels',{...m.levels[1],z:3.5},m.levels[1].id));assert(s.current.nodes.filter(n=>n.z===3.5).length===6);s.undo();assert.deepEqual(s.current.nodes,base.nodes);s.change('eje',m=>S.upsert(m,'grids',{...m.grids.find(g=>g.axis==='x'&&g.position===5),position:6},'X2'));assert.equal(s.current.nodes.filter(n=>n.x===6).length,6)});
 test('bloquea borrados referenciados y protege contra referencias de cargas sin contrato',()=>{const s=new S.Session(M.demo());for(const [kind,id] of [['nodes','N000'],['sections','COL-01'],['materials','AC-01']])assert.throws(()=>s.change('borrar',m=>S.remove(m,kind,id)),/utilizan/);s.change('nodo aislado',m=>S.upsert(m,'nodes',{id:'nuevo',x:20,y:0,z:0,support:'free'}));s.change('borrar',m=>S.remove(m,'nodes','nuevo'));assert(!s.current.nodes.some(n=>n.id==='nuevo'));s.change('carga',m=>m.loads.push({node:'N000'}));assert.throws(()=>s.change('borrar',m=>S.remove(m,'elements','C1')),/cargas/)});
 test('guardar, abrir y recuperar conservan hormigón y datos de procedencia',()=>{const s=new S.Session(M.demo());s.change('hormigón',m=>{m.elements[0].section='HA-C01';m.elements[0].provenance={author:'Autor de prueba',reference:'Caso ficticio',assumptions:'Ilustrativo',status:'provided'}});const data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null};S.persist(storage,s.current,true);const r=S.recover(storage);assert(r.dirty);assert.deepEqual(r.model,s.current);const opened=new S.Session(JSON.parse(JSON.stringify(r.model)));assert.deepEqual(opened.current,s.current);assert.equal(opened.current.elements[0].section,'HA-C01')});
+test('Ajustes por proyecto · guardar, reabrir, recuperar y aislar proyectos anteriores',()=>{
+ const s=new S.Session(M.demo()),original=structuredClone(s.current);
+ s.inputs.safe={soil_allowable:'176.8',safeFixed:false,soil_divisor:'manual',soil_customDivisor:'725'};
+ s.inputs.flexure={beam:'V',topCount:'3',bottomMoment:'0'};
+ s.inputs.steel={sizeLengths:'B 1 1 3 3 2 2'};
+ s.inputs.weld={leg:'7.5'};s.inputs.display={viewerScale:'140'};
+ assert.ok(s.dirty);assert.deepEqual(original,s.current);
+ const file=JSON.parse(JSON.stringify(s.fileModel()));s.markSaved();assert.ok(!s.dirty);
+ const reopened=new S.Session(file);assert.deepEqual(reopened.inputs,s.inputs);assert.deepEqual(reopened.current,original);
+ const storage={setItem(k,v){this[k]=v},getItem(k){return this[k]}};
+ S.persist(storage,s.fileModel(),s.dirty);reopened.reset(original);assert.deepEqual(reopened.inputs,{});
+ reopened.reset(S.recover(storage).model);assert.deepEqual(reopened.inputs,s.inputs);
+ assert.throws(()=>reopened.reset({...original,reviewInputs:{safe:{x:[]}}}),/inválidos/);
+ assert.deepEqual(reopened.inputs,s.inputs);
+});
 test('almacenamiento denegado o dañado produce un error explícito',()=>{assert.throws(()=>S.persist({setItem(){throw new Error('QuotaExceeded')}},S.migrate(M.demo()),true),/Quota/);assert.throws(()=>S.recover({getItem:()=>'{bad'}));assert.equal(S.recover({getItem:()=>null}),null)});
 test('rechaza guías duplicadas, revisiones inválidas y revisiones sin autor',()=>{let m=S.migrate(M.demo());m.levels.push({...m.levels[0],id:'otro'});assert.throws(()=>M.assertModel(m),/repetida/);m=S.migrate(M.demo());m.metadata.revision=-1;assert.throws(()=>M.assertModel(m),/Metadatos/);m=S.migrate(M.demo());m.project.provenance={author:'',reference:'',assumptions:'',status:'reviewed'};assert.throws(()=>M.assertModel(m),/procedencia/)});

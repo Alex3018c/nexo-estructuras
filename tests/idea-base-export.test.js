@@ -23,6 +23,74 @@ test('El ejemplo de cuatro BP1 mantiene las combinaciones y los apoyos del ensay
   assert(m.basePlates.every(a=>!a.concreteAnchorage));
 });
 
+test('BP8R · conserva la serie C, detecta el solape de montaje y verifica la D',()=>{
+ const {model,plan,report}=sample();
+ plan.sections[0].depth=.30;
+ const p={member:'C1',family:'BP8R',baseSeries:'C',pedestalWidth:.95,pedestalDepth:.95,pedestalHeight:.95};
+ model.basePlates=[p];
+ const review=()=>buildBaseExport(model,plan,report,'C1').preliminary.review;
+ assert.ok(review().combinations[0].checks.anchorGeometry>1);
+ assert.equal(p.baseSeries,'C');
+ p.castInHead={diameter_mm:44,thickness_mm:20,cover_mm:75,torqued:false,source:'Ensayo'};
+ p.baseSeries='D';
+ const d=review();
+ assert.equal(d.anchorage.edge_mm,111);
+ assert.equal(d.anchorage.minSpacing_mm,127);
+ assert.ok(d.combinations[0].checks.anchorGeometry<1);
+ assert.ok(d.combinations[0].anchorage.modes.rotura_lateral);
+ p.castInHead.torqued=true;
+ assert.equal(review().anchorage.status,'geometria_incompatible');
+});
+
+test('Fase 2.2 · COL conserva R y selecciona el primer filete que alcanza la reserva',()=>{
+ const {model,plan,report}=sample();
+ const head={diameter_mm:52,thickness_mm:20,cover_mm:75,torqued:false,rodTolerance_mm:2,cageTolerance_mm:6,source:'Ensayo'};
+ const a={member:'C1',family:'BP8R',baseSeries:'M',pedestalWidth:1.65,pedestalDepth:1.65,pedestalHeight:1.25,castInHead:head};
+ model.basePlates=[a];
+ plan.static={combinations:['U1','U2'].map(id=>({id,purpose:'strength'}))};
+ const [u]=report.staticResults.combinations;
+ u.frameForces[0].force=[-35,12,-7,0,-21,36];
+ const u2=structuredClone(u);u2.case='U2';u2.frameForces[0].force=[-100,-42,20,0,60,-126];
+ report.staticResults.combinations.push(u2);
+ const original=structuredClone(plan.sections[0]);
+ const build=()=>buildBaseExport(model,plan,report,'C1');
+ const p=build().preliminary,r=p.review,detail=r.combinations[1].weldDetail;
+ assert.deepEqual(original,plan.sections[0]);
+ assert.equal(p.weld_mm,14);
+ assert.equal(r.weldDesign.max_mm,14);
+ assert.deepEqual(r.weldDesign.trials.map(t=>t.ratio.toFixed(4)),['0.9793','0.9103','0.8512']);
+ assert.equal(r.governing.combination,'U2');
+ assert.equal(detail.line,'placa');
+ assert.ok(Math.abs(detail.capacity_N_mm-4365.018)<1e-5);
+ assert.ok(Math.abs(detail.demand_N_mm-3715.324)<.001);
+ assert.ok(Math.abs(r.combinations[1].threadedSteel.tension_kN-383.445)<.001);
+ assert.equal(r.anchorage.mounting.clearHole_mm,1.125);
+ head.rodTolerance_mm=4;
+ assert.equal(build().preliminary.review.anchorage.status,'geometria_incompatible');
+ head.rodTolerance_mm=2;
+ const before=build();
+ a.requiredBaseActions=[{id:'SRCS',values:[-180,-36,-75.6,0,226.8,108],source:'Ensayo adverso'}];
+ const after=build();
+ assert.deepEqual(before.forces,after.forces);
+ assert.equal(after.preliminary.review.combinations.length,2);
+ assert.equal(after.preliminary.review.requiredCombinations[0].reference,'Ensayo adverso');
+ assert.equal(after.preliminary.review.governing.source,'requerida');
+ assert.equal(after.preliminary.review.status,'requiere_ajuste');
+});
+test('Fase 2.2 · BP8R C y D no admiten la dispersión del montaje, E sí',()=>{
+ const {model,plan,report}=sample();plan.sections[0].depth=.30;
+ const a={member:'C1',family:'BP8R',pedestalWidth:1,pedestalDepth:1,pedestalHeight:1,
+  castInHead:{diameter_mm:44,thickness_mm:20,cover_mm:75,torqued:false,rodTolerance_mm:2,cageTolerance_mm:6,source:'Ensayo'}};
+ model.basePlates=[a];
+ for(const baseSeries of ['C','D','E']){
+  a.baseSeries=baseSeries;
+  const r=buildBaseExport(model,plan,report,'C1').preliminary.review;
+  assert.equal(r.combinations[0].checks.anchorGeometry<1,baseSeries==='E');
+  assert.equal(r.anchorage.mounting.reserve_mm,8);
+  if(baseSeries==='E')assert.equal(r.anchorage.mounting.edge_mm,123);
+ }
+});
+
 function sample() {
   return {
     model: {materials: [{id: 'AC50', type: 'steel', E: 200000, fy: 345}]},
@@ -43,6 +111,18 @@ function sample() {
   };
 }
 
+test('Placas · dimensiones manuales por columna en BP1 y BP8R',()=>{
+ const {model,plan,report}=sample();
+ const p={member:'C1',pedestalWidth:1.65,pedestalDepth:1.65,pedestalHeight:1.25,plateThickness_mm:42,fillet_mm:7,projection_mm:125};
+ model.basePlates=[p];
+ const build=()=>buildBaseExport(model,plan,report,'C1').preliminary;
+ const a=build();assert.deepEqual([a.thickness_mm,a.weld_mm,a.projection_mm,a.width_mm],[42,7,125,480]);
+ p.family='BP8R';p.pedestalDepth=p.pedestalWidth=2.3;assert.throws(build,/vuelo/);delete p.projection_mm;
+ assert.throws(build,/Longitud de filete/);
+ p.fillet_mm=13;
+ const b=build();assert.equal(b.thickness_mm,42);assert.equal(b.weld_mm,13);
+ p.fillet_mm=2;assert.throws(build,/Filete/);
+});
 test('exportación BP1: usa la geometría nueva y transforma el vector simultáneo de U1', () => {
   const {model, plan, report} = sample();
   const result = buildBaseExport(model, plan, report, 'C1');
@@ -178,7 +258,11 @@ test('lote BP1/U1 genera dos archivos diferenciados en una sola llamada local', 
       assert.deepEqual(input.forces, inputs[index].forces);
       const file = Buffer.from(input.member);
       await fs.promises.writeFile(path.join(folder, outputName), file);
-      return {columna: input.member, efecto: 'U1', placa: 'BP1', archivoSha256: crypto.createHash('sha256').update(file).digest('hex')};
+      const p = input.preliminary, head = p.review.anchorage.head;
+      const apoyoBP1 = {pedestal_m:p.pedestal_m, semipasos_mm:Array(4).fill(p.anchorPitch_mm/2),
+        diametro_mm:p.anchorDiameter_mm, agujero_mm:p.hole_mm, empotramiento_mm:p.anchorEmbedment_mm,
+        cabeza_mm:head ? [head.diameter_mm, head.thickness_mm] : null};
+      return {apoyoBP1, columna: input.member, efecto: 'U1', placa: 'BP1', archivoSha256: crypto.createHash('sha256').update(file).digest('hex')};
     })));
   };
   const exported = await exportBaseBatch({root, execute}, inputs);
@@ -186,6 +270,44 @@ test('lote BP1/U1 genera dos archivos diferenciados en una sola llamada local', 
   assert.deepEqual(exported.map(item => item.evidence.columna), ['C1', 'C2']);
   assert.notEqual(exported[0].id, exported[1].id);
   assert.equal(String(await readBaseExport(root, exported[1].id)), 'C2');
+  const {workspace}=require('../connectors/idea/workspace');
+  let opened;
+  const work=(action,member)=>workspace({root,execute,openDirectory:dir=>{opened=dir}},inputs,action,member);
+  const prepared=await work('prepare');
+  assert.equal(prepared.rows.length,2);
+  const folder=path.join(prepared.folder,prepared.rows[0].name);
+  await work('open','C1');
+  assert.equal(opened,folder);
+  await assert.rejects(work('open','../C1'),/no asignada/);
+  await assert.rejects(work('sheet','C1'),/Primero modela/);
+  const file=path.join(folder,prepared.rows[0].name+'.ideaCon');
+  fs.appendFileSync(file,' editada');
+  const current=(await work('sheet','C1')).rows[0];
+  const tsv=path.join(folder,current.file);
+  const raw=fs.readFileSync(tsv,'utf8');
+  fs.writeFileSync(tsv,raw.replace('U1\t','U1\t83,4'));
+  const csv=path.join(folder,'salida.csv');
+  fs.writeFileSync(csv,'Columna;Uso;Observación\r\nC1;83,4;"a;b"');
+  const received=await work('read','C1');
+  assert.deepEqual(received.rows[0].results[0].values,[83.4,null,null,null,null]);
+  assert.deepEqual(received.csv[0].rows,[['C1','83,4','a;b']]);
+  await work('prepare');
+  assert.equal(calls,2);
+  assert.equal(fs.readFileSync(file,'utf8'),'C1 editada');
+  fs.writeFileSync(tsv,raw.replace('C1\t','C2\t'));
+  assert.match((await work('read','C1')).rows[0].error,/ajenos/);
+  fs.appendFileSync(file,' segunda edición');
+  assert.equal((await work('read','C1')).rows[0].sheet,undefined);
+  for (const old of [{agujero_mm:20.64}, {pedestal_m:[.8,.9,.6]}, {semipasos_mm:[150,200,150,200]}, {cabeza_mm:[99,99]}]) {
+    const stale = async (...args) => {
+      const rows = JSON.parse(await execute(...args));
+      Object.assign(rows[1].apoyoBP1, old);
+      return JSON.stringify(rows);
+    };
+    await assert.rejects(exportBaseBatch({root,execute:stale}, inputs), /anclajes de BP1/);
+  }
+
+
 });
 
 test('el pedestal recomendado cambia con el perfil y con la demanda de apoyo', () => {
@@ -357,6 +479,46 @@ test('Optimización conjunta · COL conserva R y los efectos, descarta la ficha 
  assert.equal(p.review.combinations[1].checks.anchorConcrete,undefined);
  assert.equal(p.review.combinations[1].concrete.projection.active,5);
  assert.throws(()=>optimizeBases(model,plan,{report},{}),/armado/);
+ const cross=optimizeBases(model,plan,{report},soil,true);
+ assert.deepEqual(new Set(cross.trials.map(t=>t.family)),new Set(['BP4R','BP8R']));
+ assert.equal(cross.selected.basePlates[0].concreteAnchorage,undefined);
+ assert.deepEqual(model,before);
+ const {prepareSafe}=require('../connectors/safe/transfer');
+ const {projectFamilies}=require('../connectors/safe/families');
+ const other={...model,basePlates:cross.selected.basePlates};
+ const proposal=prepareSafe(other,plan,{report},soil,true);
+ const [first]=projectFamilies(other,plan,proposal,report);
+ assert.deepEqual(first.codes,{Z:'Z1',P:'P1',B:'B1',M:'M1',J:'J1'});
+ assert.equal(first.side,proposal.supports[0].footing.side);
+ assert(first.bars>0);
+ assert.deepEqual(projectFamilies(other,plan,{...proposal,layout:[]},report),[]);
+});
+
+test('Proyecto · cálculo local con nombres propios y sin asignar una carga ajena a U1',()=>{
+ const {model,plan,report}=sample();
+ const {buildBaseDesign}=require('../connectors/idea/export-base');
+ model.basePlates=[{member:'C1',family:'BP8R',baseSeries:'M',pedestalWidth:1.65,pedestalDepth:1.65,pedestalHeight:1.25}];
+ plan.static={combinations:[{id:'U1',purpose:'service'},...['RES_A','RES_B'].map(id=>({id,purpose:'strength'}))]};
+ const row=report.staticResults.combinations[0];
+ report.staticResults.combinations=['RES_A','RES_B'].map(id=>({...row,case:id}));
+ const local=buildBaseDesign(model,plan,report,'C1');
+ assert.deepEqual(local.preliminary.review.combinations.map(c=>c.combination),['RES_A','RES_B']);
+ assert.equal(local.preliminary.sourceCombination,'RES_A');
+ assert.throws(()=>buildBaseExport(model,plan,report,'C1'),/U1/);
+ report.staticResults.combinations.pop();
+ assert.throws(()=>buildBaseDesign(model,plan,report,'C1'),/RES_B/);
+});
+
+test('Proyecto · búsqueda acotada con distintas familias en muchos apoyos',()=>{
+ const {searchSets}=require('../connectors/safe/optimize-bases');
+ const options=Array.from({length:50},(_,i)=>['BP4R','BP8R'].map((family,j)=>({
+  candidate:{family,baseSeries:'C'},changed:i%2!==j,trial:{steel:100+j,governing:{ratio:j?.3:.75}}
+ })));
+ const {sets,scope}=searchSets(options);
+ assert.equal(scope,'acotada');
+ assert(sets.length<=12&&sets.some(s=>s.every(c=>!c.changed)));
+ assert(sets.some(s=>s.filter(c=>c.candidate.family==='BP8R').length===1));
+ assert.equal(searchSets(options.slice(0,3)).sets.length,8);
 });
 
 test('Nudo compartido · resultante adicional simultánea, sin sumar dos veces la columna',()=>{
@@ -381,4 +543,174 @@ test('Proyección de tracción · recorta el borde, excluye pernos descargados y
  const anchors=[{x:0,y:0},{x:100,y:0},{x:-200,y:0}];
  const bolts=[10,5,0].map(totalTension_kN=>({totalTension_kN}));
  assert.deepEqual(projectedArea(anchors,bolts,[.6,.4],100),{active:2,union_mm2:350*300,isolatedSum_mm2:180000});
+});
+
+test('Catálogo local · BP4R y BP8R conservan U1 y U2 sin atribuir una placa al archivo de inicio',()=>{
+ const {catalogEntry,columnProject,verifyColumn}=require('../connectors/idea/catalog');
+ const {model,plan,report}=sample();
+ plan.static={combinations:['U1','U2'].map(id=>({id,purpose:'strength'}))};
+ const [u1]=report.staticResults.combinations,u2=structuredClone(u1);
+ u1.frameForces[0].force=[-35,12,-7,0,-21,36];
+ u2.case='U2';u2.frameForces[0].force=[-100,-42,20,0,60,-126];
+ report.staticResults.combinations.push(u2);
+ for(const family of ['BP4R','BP8R']){
+  const n=family==='BP4R'?4:8;
+  model.basePlates=[{member:'C1',family,pedestalWidth:2.3,pedestalDepth:2.3,pedestalHeight:.6}];
+  const input=buildBaseExport(model,plan,report,'C1');
+  const c=catalogEntry(input);
+  assert.equal(c.anchors.length,n);
+  assert.equal(c.ribs.length,n);
+  assert.equal(c.files.length,n+2);
+  for(const f of c.files.slice(0,-1))assert.equal(f.data.split('\r\nLINE\r\n').length,5);
+  assert.equal(c.files.at(-1).data,'-35\t7\t12\t0\t-36\t-21\r\n-100\t-20\t-42\t0\t126\t60');
+  const {reinforcedProject}=require('../connectors/idea/catalog');
+  const trial=structuredClone(input);
+  trial.preliminary.review.anchorage={head:{diameter_mm:52,thickness_mm:20}};
+  const full=reinforcedProject(trial);
+  const read={placa:family,nodo:input.node.id,modeloSha256:input.sourceHash,efectos:structuredClone(full.effects),
+    operaciones:{origenIOM:true,vinculos:2*n,cartelas:n,anclajes:n,soldaduras:n*2,grado:'F1554 Gr.105',estado:'operaciones_releidas_sin_calcular'}};
+  if(family==='BP4R'){
+   assert.throws(()=>verifyColumn(full,read),/cartesiana/);
+   const h=Math.abs(c.anchors[0].x);
+   read.operaciones.apoyoCartesiano={semipasos_mm:[h,h,h,50]};
+   assert.throws(()=>verifyColumn(full,read),/cartesiana/);
+   read.operaciones.apoyoCartesiano.semipasos_mm.fill(h);
+   const rotated=structuredClone(trial);
+   // Mantener los cuatro agujeros dentro de la placa para aislar el fallo de orientación.
+   const radius=h;
+   rotated.preliminary.anchors_mm.forEach((a,i)=>Object.assign(a,{x:[radius,0,-radius,0][i],y:[0,radius,0,-radius][i]}));
+   assert.throws(()=>reinforcedProject(rotated),/piloto/);
+  }
+  if(family==='BP8R'){
+   assert.throws(()=>verifyColumn(full,read),/anclajes BP8R/);
+   const points=c.anchors.map(({x,y})=>({x,y})).reverse();
+   read.operaciones.apoyoCartesiano={puntos_mm:points};
+   const radius=Math.hypot(points[0].x,points[0].y);
+   const regular=points.map((_,i)=>({x:radius*Math.cos(i*Math.PI/4),y:radius*Math.sin(i*Math.PI/4)}));
+   for(const wrong of [regular,points.slice(1),[points[1],...points.slice(1)]]){
+    const invalid=structuredClone(read);
+    invalid.operaciones.apoyoCartesiano.puntos_mm=wrong;
+    assert.throws(()=>verifyColumn(full,invalid),/anclajes BP8R/);
+   }
+  }
+  verifyColumn(full,read);
+  for(const key of ['origenIOM','vinculos','cartelas','anclajes','soldaduras','grado','estado']){
+   const invalid=structuredClone(read);
+   delete invalid.operaciones[key];
+   assert.throws(()=>verifyColumn(full,invalid),/incompletas/);
+  }
+  trial.preliminary.anchors_mm[0].x+=2;
+  assert.throws(()=>reinforcedProject(trial),/piloto/);
+  const project=columnProject(input);
+  const saved={placa:'SIN_PLACA',nodo:input.node.id,modeloSha256:input.sourceHash,efectos:structuredClone(project.effects)};
+  assert.equal(project.scope,'column-loads');
+  verifyColumn(project,saved);
+  saved.placa='BP1';
+  assert.throws(()=>verifyColumn(project,saved),/conserva/);
+  saved.placa='SIN_PLACA';
+  saved.efectos[1].forces.My*=-1;
+  assert.throws(()=>verifyColumn(project,saved),/conserva/);
+  saved.efectos.pop();
+  assert.throws(()=>verifyColumn(project,saved),/conserva/);
+  input.preliminary.anchors_mm[0]=input.preliminary.anchors_mm[1];
+  assert.throws(()=>catalogEntry(input),/Geometría/);
+ }
+});
+
+test('CalculationBulkTool · aísla las copias, excluye inicios vacíos y vincula CSV y fallos al lote',async t=>{
+ const {bulk}=require('../connectors/idea/bulk');
+ const root=await fs.promises.mkdtemp(path.join(os.tmpdir(),'nexo-bulk-'));
+ t.after(()=>fs.promises.rm(root,{recursive:true,force:true}));
+ const folder=path.join(root,'trabajo'),rows=[],entries=[];
+ for(const member of ['CONTROL','COL']){
+  const dir=path.join(folder,member);
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,member+'.ideaCon'),member);
+  rows.push({member,name:member,sha:crypto.createHash('sha256').update(member).digest('hex'),changed:false});
+  entries.push({family:member==='CONTROL'?'BP1':'BP8R'});
+ }
+ let dir;
+ const run=action=>bulk({root,launchBulk:async(_,d)=>{dir=d}},{folder,rows,key:'ensayo',entries},action);
+ assert.equal((await run('bulkRead')).status,'none');
+ const prepared=await run('bulk');
+ assert.equal(prepared.status,'waiting');
+ assert.deepEqual(prepared.excluded,['COL']);
+ assert(!fs.existsSync(path.join(dir,'COL.ideaCon')));
+ assert.equal(fs.readFileSync(path.join(dir,'CONTROL.ideaCon'),'utf8'),'CONTROL');
+ fs.writeFileSync(path.join(dir,'summary.csv'),'Project;Weld\r\nCONTROL;0,70');
+ const report=await run('bulkRead');
+ assert.equal(report.status,'received');
+ assert.deepEqual(report.tables[0].members,['CONTROL']);
+ const {matchProjects}=require('../connectors/idea/bulk');
+ assert.deepEqual(matchProjects({head:['ProjectFile','FileName'],rows:[['C:\\caso\\CONTROL.ideaCon','COL'],['CONTROL-2',''],['CONTROL.ideaCon','']]},[{name:'CONTROL',member:'A'},{name:'COL',member:'B'}]),[null,null,'A']);
+ assert.deepEqual(report.tables[0].rows,[['CONTROL','0,70']]);
+ fs.writeFileSync(path.join(dir,'FailedProjects-1.txt'),'CONTROL');
+ assert.equal((await run('bulkRead')).status,'failed');
+ fs.appendFileSync(path.join(dir,'CONTROL.ideaCon'),'alterado');
+ assert.equal((await run('bulkRead')).status,'stale');
+ entries[0].family='BP4R';
+ assert.equal((await run('bulk')).status,'empty');
+});
+
+test('Lectura guardada · coteja los seis esfuerzos, detecta cambios y conserva omisiones',()=>{
+ const {assess}=require('../connectors/idea/saved');
+ const forces={N:-18000,Vy:-3000,Vz:-4000,Mx:0,My:12000,Mz:9000};
+ const c={node:{id:'BASE2'},member:'CONTROL',family:'BP1',effects:[{name:'U1',forces},{name:'U2'}]};
+ const w={operation:'BP1',property:'25',mm:6,type:'DoubleFillet'};
+ const r={node:'BASE2',member:'CONTROL',effects:[{name:'U1',forces,id:'1'}],operations:['BP1'],
+  originalWelds:[w],welds:[{...w,mm:9}],checks:[{name:'Anclajes',load:'0',status:'true',skipped:'false'},
+   {name:'Pandeo',load:'0',status:'true',skipped:'true'}],details:[{load:'1',status:'true'}]};
+ const result=assess(c,r);
+ assert.equal(result.state,'review');assert(result.modified);
+ assert.equal(result.changes[0].before,6);assert.equal(result.changes[0].mm,9);
+ assert.equal(result.checks[1].skipped,'true');assert.equal(result.checks[0].effect,'Global');
+ assert.equal(result.details[0].effect,'U1');
+ assert.equal(assess(c,{...r,checks:[]}).state,'missing');
+ assert.throws(()=>assess(c,{...r,operations:[]}),/sin detalle/);
+ assert.throws(()=>assess(c,{...r,member:'COL'}),/incompatibles/);
+ assert.throws(()=>assess({...c,family:'BP8R'},r),/incompatibles/);
+ assert.throws(()=>assess(c,{...r,details:[{status:'true',load:'2'}]}),/desconocido/);
+ for(const k of Object.keys(forces)){
+  const other=structuredClone(r);other.effects[0].forces[k]+=.006;
+  assert.throws(()=>assess(c,other),/Vector/);
+ }
+ r.details[0].status='false';assert.equal(assess(c,r).state,'failed');
+});
+test('Tamiz de filetes · admite otros espesores, electrodos, caras y demanda independiente',()=>{
+ const weld=require('../weld-screen');
+ const base={thickness:12,fy:345,fexx:490,sides:2,leg:6,demand:900};
+ const both=weld(base),single=weld({...base,sides:1});
+ assert.equal(both.capacity,2*single.capacity);assert.equal(both.byDemand,3);
+ assert.equal(single.byDemand,6);assert.equal(both.reference,12);
+ assert(weld({...base,fexx:410}).reference>both.reference);
+ assert.equal(weld({...base,demand:null}).byDemand,null);
+ for(const v of [{sides:3},{leg:0},{thickness:NaN},{fy:0},{fexx:-1},{demand:-2}])assert.equal(weld({...base,...v}),null);
+});
+
+test('Ensayo de optimización · no usa resúmenes alterados ni extrapola los índices de IDEA',()=>{
+ const {limits}=require('../connectors/idea/optimize-trial');
+ const r={state:'review',originalDataMatch:true,modified:false,details:
+  ['CheckResAnchor','CheckResWeld','CheckResConcreteBlock'].map(group=>({group,status:'true',unity:'18'}))};
+ assert.equal(limits(r).compact,true);
+ for(const bad of [{modified:true},{state:'missing'},{originalDataMatch:false},{details:r.details.slice(1)}])
+  assert.throws(()=>limits({...r,...bad}));
+ r.details[0].unity='70.67';
+ assert.equal(limits(r).compact,false);
+ r.details[0].unity='NaN';
+ assert.throws(()=>limits(r));
+});
+
+test('Ensayo BP4R · recalcula espesores y filetes sin modificar el catálogo original',()=>{
+ const {reinforced}=require('../connectors/idea/reinforced');
+ const section={depth:.3,width:.25,flangeThickness:.016,webThickness:.010};
+ const a={family:'BP4R',baseSeries:'C',pedestalWidth:.95,pedestalDepth:.95,pedestalHeight:.95};
+ const u={id:'U1',forces:{N:-28000,Vy:-800,Vz:3100,Mx:0,My:-5300,Mz:980}};
+ const variant={rib:12,height:275,plate:19,firstLeg:8};
+ const initial=reinforced(section,a,[u]),p=reinforced(section,a,[u],[u],variant);
+ assert.deepEqual([p.thickness_mm,p.weld_mm,p.stiffeners_mm[0].height,p.stiffeners_mm[0].thickness],[19,8,275,12]);
+ assert.deepEqual(p.anchors_mm,initial.anchors_mm);
+ assert.equal(p.review.jointCombinations.length,1);
+ assert.ok(p.steelEstimate_kg<initial.steelEstimate_kg);
+ assert.deepEqual(reinforced(section,a,[u]),initial);
+ assert.throws(()=>reinforced(section,a,[u],[],{...variant,height:350}),/Cartela/);
 });

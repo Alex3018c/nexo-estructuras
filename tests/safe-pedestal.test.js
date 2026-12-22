@@ -23,6 +23,31 @@ test('Whitney · recorte diagonal y momento uniaxial de sección rectangular por
  assert(!sec.check(sec.minP-1,0,0).ok);
  assert.throws(()=>sec.check(N,NaN,0));
 });
+test('BP8R E · P0BR y P1BR conservan la reserva al replantear la parrilla de 60 cm',()=>{
+ for(const side of [2.85,2.80]){
+  const s=make(.60,side);
+  s.pedestal={width:1,depth:1,height:1};
+  s.anchors=[];
+  for(const i of [-1,1])for(const j of [-1,1])for(const [x,y] of [[375,275],[275,375]])
+   s.anchors.push({x:x*i,y:y*j,diameter:31.75,embedment:300,headDiameter:44,headThickness:20,reserve:8});
+  const d=detailFooting(s),c=designPedestal(s,d);
+  assert.ok(c.ok&&d.ok);
+  assert.equal(c.count,40);
+  assert.equal(c.diameter,18);
+  assert.equal(c.ties.reserve,8);
+  // Rama a 212,5 del centro, cabeza de 44 y estribo de 13.
+  const nominal=275-212.5-44/2-13/2;
+  near(c.ties.clearance,nominal-2-6);
+  near(c.bolts.minimum,4*19/3);
+  near(c.bolts.closest.clear,side===2.85?30.35416354:28.89698079);
+  assert.ok(c.bolts.closest.clear>c.ties.clearance);
+  near(c.ties.clearance-c.bolts.minimum,2/3);
+  for(const layer of d.layers){
+   assert.equal(layer.positions.length,16);
+   assert.ok(layer.minStep>=100&&layer.maxStep<=layer.maxAllowed);
+  }
+ }
+});
 function make(h=.55,side=2.25){
  const demands=[{id:'U1',top:[10,5,-80,15,25,0],base:[10,5,-86,12,31,0]}];
  return {side,thickness:h,aggregate:19,cover:80,fc,fy,pedestal:p,demands,

@@ -44,6 +44,12 @@ test('Descarta el primer espesor por punzonamiento y no acumula cargas al cambia
  const a=chooseThickness(input,soil);
  assert.equal(a.soil.thickness,.46);assert.ok(a.trials[0].checks[0].punch>1);
  assert.equal(a.optimization.baseline.cm,55);
+ const fixed=chooseThickness(input,{...soil,thickness:.46,fixedThickness:true,fixedSide:a.supports[0].footing.side,design:{...soil.design,manualDivisor:true,divisor:725}});
+ assert.equal(fixed.soil.thickness,.46);
+ assert.equal(fixed.soil.design.divisor,725);
+ assert.equal(fixed.supports[0].footing.side,a.supports[0].footing.side);
+ assert.throws(()=>chooseThickness(input,{...soil,thickness:.46,fixedThickness:true},51),/aumentar/);
+ assert.throws(()=>chooseThickness(input,{...soil,thickness:.46,fixedThickness:true,fixedSide:.5}),/lado manual/);
  assert(a.optimization.selected.steel<a.optimization.baseline.steel);
  assert(a.optimization.selected.concrete<a.optimization.baseline.concrete);
  assert.equal(a.trials.at(-1).checks[0].count,24);
@@ -88,9 +94,15 @@ test('Panel de SAFE · distingue caso permanente y factor de ensayo, muestra par
  assert.match(html,/<div class="desk-foot"><button type="button" id="safeRun"/);
  assert.equal($('#safeMaterials').hidden,false);
  assert.equal($('#soil_thickness').disabled,true);
+ $('#soil_weightFactor').value=html.match(/id="soil_weightFactor"[^>]*value="([^"]+)"/)[1];
  $('#safeUnitWeight').checked=true;
  ctx.toggleDesign();
  assert.equal(ctx.safeInput().soil.design.weightFactor,1);
+ $('#soil_weightFactor').value='1.35';
+ assert.equal(ctx.safeInput().soil.design.weightFactor,1.35);
+ $('#soil_divisor').value='manual';$('#soil_customDivisor').value='725';ctx.toggleDesign();
+ assert.equal(ctx.safeInput().soil.design.divisor,725);assert.equal(ctx.safeInput().soil.design.manualDivisor,true);
+ assert.equal($('#soil_customDivisor').hidden,false);
  assert.equal($('#safeDead').disabled,true);
  const f={pedestal,side:2.4,thickness:.35};
  const r=rigid(f,[0,0,-40,2,-1,0]);

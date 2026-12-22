@@ -1,5 +1,24 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),M=require('../model'),S=require('../session'),B=require('../bar-properties');
+test('Biblioteca · importar una ficha permite revisar antes de crear y deshacer',async()=>{
+ const f=setup(),m=f.session.current,section=m.sections[0],mat=m.materials.find(a=>a.id===section.material);
+ vm.runInContext('openBarEditor({library:true})',f.context);
+ const card=B.profileCard(section,{...mat,fy:248,fu:400,poisson:.27,thermal:.000011},77,'Ensayo de intercambio');
+ const file={size:1000,text:async()=>JSON.stringify(card)};
+ await f.control('#profileFile').onchange({target:{files:[file]}});
+ assert.equal(f.session.past.length,0);
+ for(const k of ['barNewE','barNewStrength','barNewGamma','barPoisson','barThermal','barFu']){
+  const element=f.control('#'+k);element.value=String(element.value);
+ }
+ f.control('#barEditForm').oninput();
+ assert.equal(f.control('#barEditError').textContent,'');
+ assert.match(f.control('#profileReview').textContent,/Fu 400/);
+ f.control('#barEditForm').onsubmit({preventDefault(){}});
+ assert.equal(f.session.current.materials.at(-1).thermal,.000011);
+ assert.equal(f.session.current.sections.at(-1).material,f.session.current.materials.at(-1).id);
+ assert.equal(f.session.past.length,1);
+ f.session.undo();assert.equal(f.session.current.sections.length,m.sections.length);
+});
 function setup(){
  const controls=new Map(),control=id=>{if(!controls.has(id))controls.set(id,{value:'',textContent:'',innerHTML:'',hidden:false,disabled:false,open:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(){},showModal(){this.open=true},close(){this.open=false},focus(){}});return controls.get(id);},session=new S.Session(M.demo());
  const context={$:control,NexoBarProperties:B,M,model:session.current,selected:'C1',barSelection:new Set(['C1','C2']),barSelectionMode:false,esc:String,canvas:control('#canvas'),renderList(){},renderProperties(){},draw(){},nodesMap:()=>new Map(context.model.nodes.map(n=>[n.id,n])),visible:()=>true,toast(){},applyChange(label,fn){const applied=session.change(label,fn);context.model=session.current;return applied;}};vm.createContext(context);vm.runInContext(fs.readFileSync('bar-edit-ui.js','utf8'),context);vm.runInContext('openBarEditor()',context);return {context,control,session};

@@ -161,3 +161,32 @@ test('importación: conserva propiedades de Section Designer y General sin fabri
   assert.throws(()=>createStaticPlan(model),/borrador/);
  }
 });
+
+test('Catálogo · retorno de los siete tipos y resistencias declaradas',()=>{
+ const types={ROUND:'Circle',CHS:'Pipe',U:'Channel',L:'Angle',C:'Cold_C',Z:'Cold_Z',BUILT_I:'I'};
+ const sections=[...require('../bar-properties').commercial,{shape:'BUILT_I',depth:.4,width:.2,webThickness:.008,flangeThickness:.012,bottomWidth:.18,bottomThickness:.014}];
+ for(const s of sections){
+  const raw=snapshot();
+  Object.assign(raw.materials[0],{fy:248,fu:400,poisson:.28,thermal:11.5e-6});
+  Object.assign(raw.sections[0],{type:types[s.shape],depth:s.depth,width:s.width,
+   flangeThickness:s.flangeThickness,webThickness:s.webThickness??s.thickness,
+   bottomWidth:s.bottomWidth,bottomThickness:s.bottomThickness,nexoBuilt:s.shape==='BUILT_I',
+   mirrored:false,cornerRadius:s.radius??0,lip:s.lip,lipAngle:90});
+  const {model:m}=createImport(raw);
+  assert(m,s.shape);
+  const section=m.sections[0];
+  assert.equal(section.shape,s.shape);
+  for(const k of M.profileFields[s.shape])assert.equal(section[k],s[k]);
+  assert.equal(m.materials[0].fu,400);
+  assert.equal(m.materials[0].poisson,.28);
+  assert.equal(m.metadata.resultsValid,false);
+ }
+});
+test('Catálogo · bloquear perfiles con orientación o pliegue sin equivalencia',()=>{
+ for(const data of [{type:'Angle',mirrored:false,cornerRadius:.01},{type:'Channel',mirrored:null},
+  {type:'Cold_Z',lipAngle:45,mirrored:false},{type:'Cold_C',mirrored:true}]){
+  const raw=snapshot();
+  Object.assign(raw.sections[0],{cornerRadius:.01,lip:.03,...data});
+  assert.equal(createImport(raw).model,null);
+ }
+});

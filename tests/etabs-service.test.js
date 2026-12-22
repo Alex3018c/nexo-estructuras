@@ -23,7 +23,7 @@ async function setup(t,existingRoot){
    let report={status:'passed',sourceHash:plan.sourceHash,sourceRevision:plan.sourceRevision,comparisons:[{pass:true}],modelArtifact:{file:'nexo-geometria.edb',sha256:crypto.createHash('sha256').update(bytes).digest('hex'),size:bytes.length},...(plan.static?{staticResults:{status:'passed',cases:plan.static.cases.map(c=>output(c,'case')),combinations:plan.static.outputRequests.filter(c=>c.kind==='combination').map(c=>output(c,'combination'))}}:{})};
    if(plan.static&&['0.6','0.7'].includes(plan.version)){const read={massAndWeightFixed:true,sections:plan.sections.map(s=>({section:s.id,factors:Array(8).fill(1)})),elements:plan.elements.map(e=>({frame:e.id,factors:require('../connectors/etabs/modifier-review').expectedFactors(e),source:e.modifiers?.source||'Sin reducción declarada: factores uno'}))};report.stiffnessModifiers=structuredClone(read);report.reopenedModifiers=structuredClone(read)}
    if(args.includes('-UseExistingInstance')&&!state.empty&&!state.backupMissing){const backup=Buffer.from('PREVIOUS-MODEL');await fs.writeFile(path.join(folder,'modelo-anterior.edb'),backup);report.previousModelBackup={file:'modelo-anterior.edb',size:backup.length,sha256:crypto.createHash('sha256').update(backup).digest('hex')};report.reusedProcessId=123;}
-   if(plan.floorSystem){report.auxiliaryPoints=[];report.reopenCheck={nodes:plan.nodes.length,objectNodes:plan.nodes.length,elements:plan.elements.length};const f=plan.floorSystem,read={loadsIncluded:true,sections:f.sections.map(s=>({id:s.id,type:s.type,material:s.material,deckMaterial:s.deckMaterial,thickness:s.parameters.topping,parameters:s.parameters,modifiers:Array(10).fill(1)})),panels:f.panels.map(p=>({id:p.id,nodes:p.nodes,section:p.section,angle:p.angle,diaphragm:p.diaphragm,modifiers:Array(10).fill(1),loads:p.loads.map(l=>({pattern:l.pattern,value:l.value}))})),diaphragms:f.diaphragms.map(d=>({id:d.id,rigid:d.rigid,nodes:d.nodes}))};report.floorReadback=structuredClone(read);report.reopenedFloors=structuredClone(read);}
+   if(plan.floorSystem){report.auxiliaryPoints=[];report.reopenCheck={nodes:plan.nodes.length,objectNodes:plan.nodes.length,elements:plan.elements.length};const f=plan.floorSystem,read={loadsIncluded:true,sections:f.sections.map(s=>({id:s.id,type:s.type,material:s.material,fc:s.fc,deckMaterial:s.deckMaterial,thickness:s.parameters.topping,parameters:s.parameters,modifiers:Array(10).fill(1)})),panels:f.panels.map(p=>({id:p.id,nodes:p.nodes,section:p.section,angle:p.angle,diaphragm:p.diaphragm,modifiers:Array(10).fill(1),loads:p.loads.map(l=>({pattern:l.pattern,value:l.value}))})),diaphragms:f.diaphragms.map(d=>({id:d.id,rigid:d.rigid,nodes:d.nodes}))};report.floorReadback=structuredClone(read);report.reopenedFloors=structuredClone(read);}
    if(state.reportFactory)report=state.reportFactory(report,plan);await fs.writeFile(path.join(folder,'report.json'),JSON.stringify(report));if(state.afterBridge)await state.afterBridge(folder);if(state.failAfterBridge)throw Error('Fallo simulado después del puente');return '{}';
   }finally{state.active--}
  }if(args.includes('Import')){if(state.importHold)await state.importHold;state.importReads=(state.importReads||0)+1;const folder=args[args.indexOf('-OutputDirectory')+1],snapshot=require('./reference/etabs-import').snapshot();snapshot.source.startedAt=state.start;if(state.importFactory)state.importFactory(snapshot,state.importReads);await fs.mkdir(folder);await fs.writeFile(path.join(folder,'snapshot.json'),JSON.stringify(snapshot));return JSON.stringify({status:'read',snapshotFile:'snapshot.json',processId:123,unitsRestored:true})}throw new Error('Operación inesperada');};
@@ -377,6 +377,9 @@ test('IDEA BP1/U1 rechaza un vector de un informe estático anterior sin sello d
  assert.equal(exportResult.status, 400);
  assert.match(exportResult.data.error, /Calcula U1 en ETABS.*entradas actuales/);
  assert.match(exportResult.data.error,/sello de integridad/);
+ const center=await restored.req('/api/project/supports',{model});
+ assert.equal(center.status,400);
+ assert.match(center.data.error,/sello de integridad/);
  const safe=await restored.req('/api/safe/preview',{model});
  assert.equal(safe.status,400);
  assert.match(safe.data.error,/sello de integridad.*SAFE/);
@@ -386,10 +389,14 @@ test('IDEA BP1/U1 rechaza un vector de un informe estático anterior sin sello d
  assert.equal(prior.safe.available,false);
  assert.equal(prior.safe.detail,safe.data.error);
 });
-test('SAFE explica losas incompatibles antes de exigir cálculo y distingue entradas sin resultado',async t=>{
+test('SAFE diferencia losas sin resistencia de modelos que requieren una estática vigente',async t=>{
  const f=await setup(t);
  const example=async name=>JSON.parse(await fs.readFile(path.join(__dirname,'../examples',name+'.estruct'),'utf8'));
  const slabs=await example('losas-mixtas-0.20');
+ const absent=await f.req('/api/safe/preview',{model:slabs});
+ assert.equal(absent.status,400);
+ assert.match(absent.data.error,/estática|estático/);
+ slabs.loadSetup.combinations=slabs.loadSetup.combinations.filter(c=>c.purpose==='service');
  const status=(await f.req('/api/project/status',{model:slabs})).data;
  assert.equal(status.static.available,false);
  assert.match(status.static.detail,/entradas actuales/);

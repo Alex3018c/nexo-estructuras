@@ -3,6 +3,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync('index.html','utf8'),source=fs.readFileSync('workspace-ui.js','utf8');
 const stages=['project','model','analysis','review'];
 
+test('Los scripts de parámetros y vigas están publicados por el servidor y en el manifiesto',()=>{
+ const server=fs.readFileSync('server.js','utf8'),manifest=JSON.parse(fs.readFileSync('scripts/paquete-portable.json'));
+ for(const file of ['project-inputs.js','rc-beams-ui.js']){
+  assert.ok(html.includes('<script src="'+file+'">'));
+  assert.ok(server.includes("'"+file+"'"));
+  assert.ok(manifest.use.includes(file));
+ }
+});
+
 test('Navegación superior enlaza cada etapa a un único panel y deja accesible el explorador',()=>{
  const nav=html.match(/<nav id="workspaceStages"[\s\S]*?<\/nav>/)[0];
  assert.ok(html.indexOf(nav)<html.indexOf('<aside id="explorer"'));
@@ -56,7 +65,7 @@ test('Las tablas de los diálogos tienen encabezados de columna y una región ac
 });
 
 test('Los espacios IDEA y SAFE tienen una página para cada destino y recursos en el portable',()=>{
- for(const [id,total] of [['ideaBaseDialog',3],['safeDialog',7]]){
+ for(const [id,total] of [['ideaBaseDialog',4],['safeDialog',7]]){
   const markup=html.split('id="'+id+'"')[1].split('</dialog>')[0];
   const keys=attr=>[...markup.matchAll(new RegExp('data-'+attr+'="(\\w+)"','g'))].map(m=>m[1]);
   assert.equal(keys('go').length,total);

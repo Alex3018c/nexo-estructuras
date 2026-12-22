@@ -189,3 +189,33 @@ test('Refinamiento adicional · conserva alertas ajenas a la sensibilidad y resp
  input.soil.mesh=.075;
  assert.equal(additionalMesh(input,[unstable]),null);
 });
+
+test('Malla local · refina solo apoyos sensibles cuando se agotan los pasos comunes',()=>{
+ const {localRefinement,additionalMesh}=require('../connectors/safe/design');
+ const {comparisonSteps}=require('../connectors/safe/integral-review');
+ const supports=[2.8,2.85,2.55,2.8].map((side,i)=>({base:'P'+Math.floor(i/2)+'B'+(i%2?'R':'L'),footing:{side}}));
+ const input={soil:{mesh:.075,checkPerimeters:true},supports};
+ const design=supports.map(({base,footing},i)=>({base,side:footing.side,ok:!!(i%2),
+  warnings:i%2?[]:['Punzonamiento sensible a la malla.'],sensitivity:{punch:i%2 ? .0499 : .132}}));
+ const step=(mesh,counts)=>({mesh,safeVersion:'23',design:design.map(d=>({...d,mesh})),geometry:supports,
+  rows:counts.map((n,i)=>({base:supports[i].base,nodes:(n+1)**2}))});
+ const a=step(.145,[20,20,18,20]),b=step(.075,[38,38,34,38]),c=step(.075,[46,38,42,38]);
+ assert.equal(additionalMesh(input,design),null);
+ c.localMesh=localRefinement(input,design,b.rows);
+ assert.deepEqual(c.localMesh,[{base:'P0BL',initial:38,divisions:46},{base:'P1BL',initial:34,divisions:42}]);
+ const run=()=>comparisonSteps([a,b,c]);
+ const [ref,,grids]=run();
+ assert.deepEqual(ref.design.map(d=>d.mesh),[.075,.145,.075,.145]);
+ assert.deepEqual(grids.map(g=>g.initial),[38,20,34,20]);
+ assert.throws(()=>comparisonSteps([b,c]),/Historial/);
+ const wrong=structuredClone(c);
+ wrong.rows[0].nodes=39**2;
+ assert.throws(()=>comparisonSteps([a,b,wrong]),/Divisiones/);
+ c.rows[1].nodes=41**2;
+ assert.throws(run,/Divisiones/);
+ design[1].warnings.push('Cortante X');
+ assert.equal(localRefinement(input,design,b.rows),null);
+ design[1].warnings=[];
+ input.soil.localMesh=c.localMesh;
+ assert.equal(localRefinement(input,design,b.rows),null);
+});

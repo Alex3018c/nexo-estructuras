@@ -157,3 +157,62 @@ test('Vista previa de SAFE muestra apoyos sin placa y bloquea una transferencia 
  await context.previewSafe();
  assert.deepEqual(rows[0].map(c=>c.textContent),['K','M','3, 2, 1','700 × 800 × 600','400 × 500 × 28']);
 });
+
+test('Losas 3.1 · compara apoyos por identidad al reabrir y rechaza ambigüedad y desequilibrio',()=>{
+ const {verifySupportReactions}=require('../connectors/etabs/result-validation');
+ const plan={floorSystem:{},execution:{floorReactions:true},nodes:['A','B'].map((id,x)=>({id,x,y:0,z:0,restraint:[true]})),
+  static:{outputRequests:[{id:'G',kind:'case'}]}};
+ const loads=['A','B'].map((node,i)=>({node,force:[0,0,1+i],moment:[0,0,0]}));
+ const row={kind:'case',case:'G',status:'finished',analysisType:'linear_static',reference:[0,0,0],
+  reaction:[0,0,3],reactionMoment:[0,-2,0],supportReactions:loads,reopenedSupportReactions:structuredClone(loads).reverse()};
+ const check=()=>verifySupportReactions({staticResults:{cases:[row],combinations:[]}},plan);
+ check();
+ row.reopenedSupportReactions[0].node='A';assert.throws(check,/ambigua/);
+ row.reopenedSupportReactions=structuredClone(loads);
+ row.reopenedSupportReactions[0].force[0]+=.01;row.reopenedSupportReactions[1].force[0]-=.01;
+ assert.throws(check,/reabrir/);
+ row.reopenedSupportReactions=structuredClone(loads);row.reactionMoment[1]=0;
+ assert.throws(check,/equilibrio/);
+ row.supportReactions=[loads[0],loads[0]];assert.throws(check,/repetidas/);
+ delete plan.execution.floorReactions;check();
+});
+
+test('SAFE con losas exige relectura y detecta redistribuciones que conservan el equilibrio',()=>{
+ const {plan,job}=fixture();
+ plan.floorSystem={};
+ plan.nodes.forEach((n,i)=>Object.assign(n,{x:i,y:0,z:0}));
+ plan.static.combinations.forEach((c,i)=>c.terms=[{case:'D',factor:i?1:1.4}]);
+ plan.static.outputRequests=[{id:'D',kind:'case'},...plan.static.combinations.map(c=>({id:c.id,kind:'combination'}))];
+ const make=(id,kind,v)=>{
+  const supportReactions=plan.nodes.map(({id},i)=>({node:id,force:[0,0,v*(i+1)],moment:[0,0,0]}));
+  return {kind,case:id,status:'finished',analysisType:'linear_static',reaction:[0,0,3*v],reactionMoment:[0,-2*v,0],
+   reference:[0,0,0],supportReactions,reopenedSupportReactions:structuredClone(supportReactions).reverse()};
+ };
+ const result=job.report.staticResults;
+ result.cases=[make('D','case',10)];
+ result.combinations=[make('U1','combination',14),make('S1','combination',10)];
+ job.report.serviceValidation.reportSha256='b'.repeat(64);
+ job.plan={...plan,execution:{reportIntegrity:'0.2'}};
+ const run=()=>buildTransfer(plan,job);
+ assert.throws(run,/Recalcula/);
+ job.plan.execution.floorReactions=true;
+ assert.equal(run().combinations[0].supports[1].action[2],-28);
+ const row=result.combinations[0];
+ for(const r of [...row.supportReactions,...row.reopenedSupportReactions])r.force[0]=r.node==='BASE'?1:-1;
+ assert.throws(run,/Reparto/);
+ plan.nodes[1].x=0;assert.throws(run,/ambiguos/);
+ plan.static.combinations.pop();assert.throws(run,/servicio y resistencia/);
+});
+
+test('Losas mixtas · peso propio y factores de resistencia sin duplicar la presión de control',()=>{
+ const model=JSON.parse(require('node:fs').readFileSync(require.resolve('../examples/losas-mixtas-0.20.estruct'),'utf8'));
+ const plan=require('../connectors/etabs/static-plan').createStaticPlan(model);
+ const total=Object.fromEntries(plan.static.cases.map(c=>[c.id,-c.expectedForce[2]]));
+ const expected={S:544.16,R1:537.824,R2:716.992};
+ assert.deepEqual(plan.static.combinations.map(c=>c.id),Object.keys(expected));
+ for(const c of plan.static.combinations){
+  assert.equal(c.purpose,c.id==='S'?'service':'strength');
+  assert.ok(c.terms.every(t=>['G','L'].includes(t.case)));
+  assert.ok(Math.abs(c.terms.reduce((s,t)=>s+t.factor*total[t.case],0)-expected[c.id])<1e-6);
+ }
+});
