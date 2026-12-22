@@ -32,7 +32,8 @@ function rank(options,baseline){
 // parejas de apoyos bajo la misma combinación. No equivale al asiento total.
 function differential(input,service){
  const divisor=input.soil.design?.divisor??1000;
- if(![1000,500,300,160].includes(divisor))throw Error('Categoría de asiento diferencial no válida.');
+ const manual=input.soil.design?.manualDivisor===true;
+ if(!Number.isFinite(divisor)||divisor<1||(!manual&&![1000,500,300,160].includes(divisor)))throw Error('Categoría de asiento diferencial no válida.');
  const checks=[];
  for(const c of input.combinations.filter(c=>c.purpose==='service')){
   const group=service.filter(r=>r.id===c.id);
@@ -47,6 +48,6 @@ function differential(input,service){
    checks.push({id:c.id,bases:[other.base,s.base],delta,limit,ratio:delta/limit,ok:limit>0&&delta<=limit});
   }
  }
- return {divisor,checks,ok:checks.every(c=>c.ok),worst:checks.reduce((a,b)=>!a||b.ratio>a.ratio?b:a,null)};
+ return {divisor,...(manual?{manual:true}:{}),checks,ok:checks.every(c=>c.ok),worst:checks.reduce((a,b)=>!a||b.ratio>a.ratio?b:a,null)};
 }
 module.exports={checkMaterials,quantities,total,rank,differential};

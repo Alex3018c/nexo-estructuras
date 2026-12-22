@@ -19,6 +19,15 @@ function Set-ServiceAnalysis {
  $fatal=0;$err=0;$warn=0;$info=0;$msg=''
  Assert-SafeCode ($db.ApplyEditedTables($true,[ref]$fatal,[ref]$err,[ref]$warn,[ref]$info,[ref]$msg)) 'Malla de zapatas'
  if($fatal -or $err -or $warn){throw "Error de mallado $msg"}
+ if($soil.PSObject.Properties['localMesh']){
+  $values=@(foreach($item in $soil.localMesh){
+   $f=@($footings | Where-Object base -CEQ $item.base)
+   if($f.Count -ne 1 -or $item.divisions -lt 2 -or $item.divisions%2){throw 'Refinamiento local incompatible.'}
+   $f[0].area;'Mesh N1 x N2';[string]$item.divisions;[string]$item.divisions;'No'
+  })
+  Set-DesignTable 'Area Assignments - Floor Auto Mesh Options' 'UniqueName MeshOption N1 N2 Restraints' $values
+  Save-SafeTableChanges
+ }
  [bool[]]$dof=@($false,$false,$true,$true,$true,$false)
  Assert-SafeCode ($sap.Analyze.SetActiveDOF([ref]$dof)) 'Grados de libertad verticales'
  Assert-SafeCode ($sap.Analyze.SetRunCaseFlag('', $false,$true)) 'Limpiar selección'
@@ -51,6 +60,7 @@ function Invoke-ServiceAnalysis {
   mesh=Read-AnalysisTable 'Analysis Options - Automatic Mesh Settings for Floors'
   messages=Read-AnalysisTable 'Analysis Messages'}
  if($soil.PSObject.Properties['design']){
+  if($soil.PSObject.Properties['localMesh']){$data.localMesh=Read-AnalysisTable 'Area Assignments - Floor Auto Mesh Options'}
   Read-FootingDesign
   $data.concrete=Read-AnalysisTable 'Material Properties - Concrete Data'
   $data.steel=Read-AnalysisTable 'Material Properties - Rebar Data'

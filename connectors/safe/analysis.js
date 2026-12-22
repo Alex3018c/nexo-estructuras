@@ -9,7 +9,22 @@ function number(value){
  if(value==null||!String(value).trim()||!Number.isFinite(Number(value)))throw Error('Dato numérico inválido en SAFE.');
  return Number(value);
 }
-function compareService(input,tables,geometry,purpose='service'){
+function verifyLocalMesh(input,tables,geometry){
+ const targets=input.soil.localMesh;
+ if(!targets)return;
+ const assignments=records(tables.localMesh);
+ if(assignments.length!==input.supports.length)throw Error('Inventario de mallas locales distinto.');
+ for(const s of input.supports){
+  const area=geometry.find(g=>g.base===s.base).outlines.find(o=>o.property==='NX_ZAPATA').name;
+  const target=targets.find(v=>v.base===s.base);
+  const matches=assignments.filter(v=>v.UniqueName===area),v=matches[0];
+  if(matches.length!==1||v.Restraints!=='No'||(target?
+     v.MeshOption!=='Mesh N1 x N2'||number(v.N1)!==target.divisions||number(v.N2)!==target.divisions:
+     v.MeshOption!=='Default'))throw Error('Asignación de malla local distinta en '+s.base);
+ }
+}
+function compareService(input,tables,geometry,purpose='service',balances=[]){
+ verifyLocalMesh(input,tables,geometry);
  const {modulus,allowable,settlementLimit,uniform}=input.soil;
  if(number(records(tables.mesh)[0].MaxMeshSize)!==input.soil.mesh)throw Error('Malla distinta de la solicitada.');
  for(const m of records(tables.messages))if(m.Type!=='Information')throw Error('Aviso de SAFE · '+m.Message);
@@ -49,6 +64,8 @@ function compareService(input,tables,geometry,purpose='service'){
    const [, ,fz,tx,ty]=c.supports.find(r=>r.node===s.base).action;
    const vertical=fz-uniform*(c.weightFactor??1)*f.side**2;
    force+=vertical;mx+=tx+s.y*vertical;my+=ty-s.x*vertical;
+   const target=input.soil.localMesh?.find(v=>v.base===s.base);
+   if(target&&nodal.size!==(target.divisions+1)**2)throw Error('Nudos de malla local distintos en '+s.base+' / '+c.id);
    if(purpose==='strength'){
     rows.push({base:s.base,id:c.id,min,max,ok:min>=0});
     continue;
@@ -59,6 +76,7 @@ function compareService(input,tables,geometry,purpose='service'){
     nodes:nodal.size,residual,ok:min>=0&&max<=allowable&&settlement<=settlementLimit});
   }
   if(Math.max(Math.abs(force),Math.abs(mx),Math.abs(my))>.002)throw Error('Desequilibrio vertical en SAFE para '+c.id+' · '+[force,mx,my].join(', '));
+  balances.push({id:c.id,purpose,FZ:force,MX:mx,MY:my});
  }
  if(!rows.length)throw Error('Sin resultados de servicio.');
  return rows;

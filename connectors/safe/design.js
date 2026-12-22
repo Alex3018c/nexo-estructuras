@@ -199,10 +199,13 @@ function refineMesh(input){
  throw Error('Sin segunda malla compatible para verificar el armado. Revisa los tamaños de zapata.');
 }
 const punchWarning='Punzonamiento sensible a la malla.';
-function additionalMesh(input,design){
+function onlyPunchSensitivity(design){
  // Solo si la estabilidad es la única objeción. No descartar alertas de resistencia.
- if(!design.some(s=>s.sensitivity?.punch>limit)||
-    design.some(s=>s.warnings.some(w=>w!==punchWarning)||(!s.ok&&!s.warnings.includes(punchWarning))))return null;
+ return design.some(s=>s.sensitivity?.punch>limit)&&
+  design.every(s=>s.warnings.every(w=>w===punchWarning)&&(s.ok||s.warnings.includes(punchWarning)));
+}
+function additionalMesh(input,design){
+ if(!onlyPunchSensitivity(design))return null;
  // Preferir 30 % de reducción y, si no hay paso común centrado, exigir al menos 15 %.
  return finerSpacing(input,.7)??finerSpacing(input,.85);
 }
@@ -297,4 +300,25 @@ function compareMeshes(coarse,fine){
   return result;
  });
 }
-module.exports={refineMesh,additionalMesh,compareMeshes,rigid,reinforce,punching,insidePressure,cut,envelope};
+// Si el paso común se agota, dividir solo las zapatas sensibles. El paso
+// objetivo se redondea hacia abajo y el número de divisiones al siguiente par.
+function localRefinement(input,design,rows){
+ const {soil,supports}=input;
+ if(soil.localMesh||!soil.checkPerimeters||design.length!==supports.length||
+    !onlyPunchSensitivity(design))return null;
+ // Objetivo del piloto: reducir el paso nominal un 18 % (75 → 61 mm).
+ const mm=Math.floor(soil.mesh*1000*.82+1e-8);
+ if(mm<50)return null;
+ const localMesh=[];
+ for(const s of supports){
+  const d=design.find(d=>d.base===s.base);
+  if(!d||!Number.isFinite(d.sensitivity?.punch))return null;
+  if(d.sensitivity.punch<=limit)continue;
+  const side=s.footing.side,divisions=2*Math.ceil(side*1000/(2*mm)-1e-8);
+  const initial=Math.sqrt(rows.find(r=>r.base===s.base)?.nodes)-1;
+  if(!Number.isInteger(initial)||initial%2||initial>divisions*.85||side/divisions<.05-1e-8)return null;
+  localMesh.push({base:s.base,initial,divisions});
+ }
+ return localMesh.length?localMesh:null;
+}
+module.exports={localRefinement,refineMesh,additionalMesh,compareMeshes,rigid,reinforce,punching,insidePressure,cut,envelope};

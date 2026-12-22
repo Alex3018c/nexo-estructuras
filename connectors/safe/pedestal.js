@@ -16,11 +16,23 @@ function layout(s,detail,axis,n,d){
  const centers=layer.positions.map(x=>x-half);
  for(const shift of [0,6,15,30]){
   for(let outer=Math.floor(max);outer>=Math.max(max-65,gap*n);outer--){
+   // Separación residual de la rama exterior, después de tolerancias.
+   const mounted=s.anchors?.filter(p=>p.reserve>0)??[];
+   const coord=p=>Math.abs(axis==='X'?p.y:p.x);
+   if(mounted.some(p=>outer+d/2-coord(p)-p.headDiameter/2-p.reserve<detail.clearMin))continue;
    const values=[0];
    for(let j=1;j<n;j++){
     let best=null,score=Infinity;
     for(let a=values.at(-1)+gap;a<=outer-(n-j)*gap;a++){
      if(centers.some(t=>Math.abs(t-a)+shift<limit||Math.abs(t+a)+shift<limit))continue;
+     // Descartar posiciones que invaden la envolvente de la cabeza incluso
+     // con la barra de la cara perpendicular en su posición más exterior.
+     if(s.anchors?.some(p=>p.headDiameter && Math.hypot(a-Math.abs(axis==='X'?p.y:p.x),
+       (axis==='X'?s.pedestal.depth:s.pedestal.width)*500-50-13-d/2-Math.abs(axis==='X'?p.x:p.y))
+       <detail.clearMin+(p.reserve??0)+(p.headDiameter+d)/2))continue;
+     // Las grapas interiores son tangentes a las barras alternadas.
+     if((n+j)%2===0&&mounted.some(p=>Math.abs(a-(d+13)/2-coord(p))-
+       (p.headDiameter+13)/2-p.reserve<detail.clearMin))continue;
      const error=Math.abs(a-outer*j/n);
      if(error<score){best=a;score=error}
     }
@@ -108,23 +120,54 @@ function tieDesign(s,X,Y,d,demands){
  let clearance=null;
  if([4,8].includes(s.anchors?.length)){
   clearance=Math.min(...s.anchors.map(p=>Math.min(a-Math.abs(p.x),b-Math.abs(p.y),
-   ...xs.map(x=>Math.abs(x-p.x)),...ys.map(y=>Math.abs(y-p.y)))-(head+p.diameter)/2-(head-diameter)/2));
+   ...xs.map(x=>Math.abs(x-p.x)),...ys.map(y=>Math.abs(y-p.y)))-(head+(p.headDiameter??p.diameter))/2-(head-diameter)/2-(p.reserve??0)));
  }
  const schedule=levels.map((z,i)=>({z,diameter:i>=levels.length-2?head:diameter}));
- return {diameter,head,schedule,levels,pitch,maxStep,a,b,xs,ys,capacity,shear,av,required,clearance,
+ return {diameter,head,schedule,reserve:s.anchors?.[0]?.reserve??0,levels,pitch,maxStep,a,b,xs,ys,capacity,shear,av,required,clearance,
   ok:av>=required&&capacity>=shear&&levels[0]<=maxStep/2&&height-end<=maxStep/2};
 }
-function designPedestal(s,detail,straightOnly=s.straight){
+// Reutilizar únicamente una jaula procedente del mismo grupo geométrico.
+// Se conservan los extremos y la cantidad de barras de la parrilla superior.
+function fitLayout(s,detail,axis,pattern){
+ const d=pattern.diameter,key=axis==='X'?'y':'x';
+ const axes=[...new Set(pattern.legs.map(l=>l[key]))].sort((a,b)=>a-b);
+ const outer=axes.at(-1),half=s.side*500;
+ const width=(axis==='X'?s.pedestal.width:s.pedestal.depth)*1000;
+ const layer=detail.layers.find(l=>l.face==='top'&&l.axis===axis);
+ const limit=detail.clearMin+(d+layer.diameter)/2;
+ if(!Number.isInteger((axes.length-1)/2)||axes.length<5||outer>width/2-63-d/2||
+    axes.some((a,i)=>!Number.isFinite(a)||a!==-axes.at(-1-i)||
+     i&&(a-axes[i-1]>150||a-axes[i-1]<Math.max(40,detail.clearMin)+d)))return null;
+ const positions=[];
+ for(const [i,original] of layer.positions.entries()){
+  // Explorar los ejes interiores hasta 50 mm respecto a la distribución uniforme.
+  // El máximo no puede superar el paso permitido por el detalle de origen.
+  const range=i&&i<layer.bars-1?50:0;
+  let found;
+  for(let j=0;j<=2*range;j++){
+   const x=original+(j%2?1:-1)*Math.ceil(j/2);
+   if(i&&(x-positions.at(-1)<100||x-positions.at(-1)>layer.maxAllowed))continue;
+   if(axes.every(a=>Math.abs(x-half-a)>=limit)){found=x;break}
+  }
+  if(found===undefined)return null;
+  positions.push(found);
+ }
+ const clear=Math.min(...positions.flatMap(x=>axes.map(a=>Math.abs(x-half-a)-(d+layer.diameter)/2)));
+ return {axes,layer,positions,outer,clear};
+}
+function designPedestal(s,detail,straightOnly=s.straight,pattern=null){
  const p=s.pedestal,height=p.height*1000,minimum=p.width*p.depth*1e4;
  if(!(height>0))return starters(s,detail);
  if(!s.demands?.length)return {ok:false,feasible:false,warnings:['Sin combinaciones para dimensionar el pedestal.']};
  let best;
  for(const d of straightOnly?[14]:[16,18,20,22]){
+  if(pattern&&(straightOnly||pattern.straight||pattern.diameter!==d))continue;
   const area=Math.PI*d*d/4;
   for(let n=Math.max(2,Math.ceil(minimum/(8*area)));n<=10;n++){
    if(straightOnly&&(28*area<minimum||n>4))break;
-   const X=straightOnly?straightLayout(s,detail,'Y',d):layout(s,detail,'Y',n,d);
-   const Y=straightOnly?straightLayout(s,detail,'X',d):layout(s,detail,'X',n,d);
+   if(pattern&&pattern.count!==8*n)continue;
+   const X=pattern?fitLayout(s,detail,'Y',pattern):straightOnly?straightLayout(s,detail,'Y',d):layout(s,detail,'Y',n,d);
+   const Y=pattern?fitLayout(s,detail,'X',pattern):straightOnly?straightLayout(s,detail,'X',d):layout(s,detail,'X',n,d);
    if(!X||!Y)continue;
    const ties=tieDesign({...s,straight:straightOnly},X,Y,d,s.demands);
    if(!ties)continue;

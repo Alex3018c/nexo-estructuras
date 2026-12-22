@@ -25,6 +25,12 @@ function sizeFootings(input,options,minimum=new Map()){
  const service=input.combinations.filter(c=>c.purpose==='service');
  if(!service.length)throw Error('Se necesita al menos una combinación de servicio.');
  input.soil={allowable,modulus,thickness,gamma,source:source.trim(),uniform:gamma*thickness};
+ if(options.fixedSide!==undefined){
+  if(!Number.isFinite(options.fixedSide)||options.fixedSide<=0||options.fixedSide>10)throw Error('Lado manual fuera de rango (0 a 10 m).');
+  input.soil.fixedSide=options.fixedSide;
+ }
+ if(options.fixedThickness)input.soil.fixedThickness=true;
+ if(options.fixedPedestal)input.soil.fixedPedestal=true;
  if(options.settlementLimit!==undefined){
   if(!Number.isFinite(options.settlementLimit)||options.settlementLimit<=0)throw Error('Define el límite de asiento en mm.');
   input.soil.settlementLimit=options.settlementLimit;
@@ -36,8 +42,8 @@ function sizeFootings(input,options,minimum=new Map()){
   if(!ultimate.length)throw Error('Faltan combinaciones de resistencia.');
   if(!deadCase&&!(Number.isFinite(weightFactor)&&weightFactor>0))throw Error('Indica el caso permanente o el factor de ensayo.');
   const divisor=options.design.divisor??1000;
-  if(![1000,500,300,160].includes(divisor))throw Error('Categoría de asiento diferencial no válida.');
-  input.soil.design={deadCase,weightFactor,divisor,...(bearing?{bearing:{ultimate:bearing.ultimate,removed:bearing.removed}}:{}),aggregate:aggregateSize(options.design.aggregate)};
+  if(!Number.isFinite(divisor)||divisor<1||(options.design.manualDivisor!==true&&![1000,500,300,160].includes(divisor)))throw Error('Categoría de asiento diferencial no válida.');
+  input.soil.design={deadCase,weightFactor,divisor,...(options.design.manualDivisor===true?{manualDivisor:true}:{}),...(bearing?{bearing:{ultimate:bearing.ultimate,removed:bearing.removed}}:{}),aggregate:aggregateSize(options.design.aggregate)};
   for(const c of ultimate){
    const matches=c.terms.filter(t=>t.case===deadCase);
    c.weightFactor=deadCase?(matches.length===1?matches[0].factor:null):weightFactor;
@@ -55,8 +61,12 @@ function sizeFootings(input,options,minimum=new Map()){
   const straight=s.footing?.straight;
   delete s.footing;
   // Serie de 5 cm, con vuelo geométrico mínimo de 15 cm por cara.
-  for(let i=Math.ceil((Math.max(p.width,p.depth)+.30)*20-1e-9);i<=200;i++){
-   const side=i/20;
+  const minSide=Math.max(p.width,p.depth)+.30;
+  const start=options.fixedSide??Math.ceil(minSide*20-1e-9)/20;
+  const count=options.fixedSide?1:Math.round((10-start)*20)+1;
+  for(let i=0;i<count;i++){
+   const side=options.fixedSide??Math.round(start*20+i)/20;
+   if(side<minSide-1e-9)break;
    if(side<(minimum.get(s.base)||0))continue;
    const checks=loads.map(({id,values})=>({id,...pressure(values,side,thickness,p,gamma)}));
    if(!checks.every(c=>c.min>=0&&c.max<=allowable))continue;
@@ -75,6 +85,7 @@ function sizeFootings(input,options,minimum=new Map()){
     minCase:low.id,maxCase:high.id,arm:p.height+thickness};
    break;
   }
+  if(!s.footing&&options.fixedSide)throw Error('El lado manual no satisface geometría, presión o contacto en '+s.base);
   if(!s.footing)throw Error('Sin solución cuadrada hasta 10 m en '+s.base+'. Revisa presiones y pérdida de contacto.');
   for(const other of input.supports){
    if(other===s)break;

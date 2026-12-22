@@ -3,12 +3,12 @@
 function checkBolts(anchors,legs,height,minimum){
  if(!Array.isArray(anchors)||![4,8].includes(anchors.length)||
   anchors.some(a=>![a.x,a.y,a.diameter,a.embedment].every(Number.isFinite)||
-   a.diameter<=0||a.embedment<=0||a.embedment>height)||
+   !Number.isFinite(a.reserve??0)||(a.reserve??0)<0||a.diameter<=0||a.embedment<=0||a.embedment+(a.headThickness??0)>height)||
   new Set(anchors.map(a=>a.x+','+a.y)).size!==anchors.length)
   return {verified:false,ok:false,pairs:[]};
- const pairs=anchors.flatMap(({x,y,diameter,embedment},i)=>legs.map(b=>{
-  const dz=Math.max(0,height-embedment-b.end,b.start-height);
-  const radial=Math.hypot(x-b.x,y-b.y)-(diameter+b.diameter)/2;
+ const pairs=anchors.flatMap(({x,y,diameter,embedment,headDiameter,headThickness,reserve=0},i)=>legs.map(b=>{
+  const dz=Math.max(0,height-embedment-(headThickness??0)-b.end,b.start-height);
+  const radial=Math.hypot(x-b.x,y-b.y)-((headDiameter??diameter)+b.diameter)/2-reserve;
   const clear=dz?Math.hypot(dz,Math.max(0,radial)):radial;
   return {bolt:i+1,bar:b.id,clear,collision:clear<=0,ok:clear>=minimum};
  }));
@@ -47,7 +47,7 @@ function starters(s,detail){
   let boltClear=Infinity;
   for(const {x,y,dx,dy} of points)for(const bolt of Array.isArray(anchors)?anchors:[]){
    const X=x-bolt.x,Y=y-bolt.y;
-   boltClear=Math.min(boltClear,Math.min(Math.hypot(X,Y),Math.hypot(X+lapOffset*dx,Y+lapOffset*dy))-(d+bolt.diameter)/2);
+   boltClear=Math.min(boltClear,Math.min(Math.hypot(X,Y),Math.hypot(X+lapOffset*dx,Y+lapOffset*dy))-(d+(bolt.headDiameter??bolt.diameter))/2-(bolt.reserve??0));
   }
   const score=Math.min(step-2*d-clearMin,gridClear-detail.clearMin,boltClear-detail.clearMin);
   if(!best||score>best.score)best={inset,points,step,gridClear,lapOffset,score};
