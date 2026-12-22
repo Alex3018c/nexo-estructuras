@@ -46,7 +46,7 @@ try{
  if($sap.GetModelIsLocked()){Check ($sap.SetModelIsLocked($false)) UnlockGalponDesign}
  Check ($sap.SetPresentUnits([ETABSv1.eUnits]::kN_m_C)) SetGalponUnits
  $properties=$sap.PropMaterial
- $fy=1000*$model.materials[0].fy;$fu=450000.0
+ $fy=1000*$model.materials[0].fy;$fu=450000.0;if($model.materials[0].PSObject.Properties["fu"]){$fu=1000*$model.materials[0].fu}
  Check ($properties.SetOSteel_1('AC',$fy,$fu,$fy,$fu,0,0,.02,.1,.2,-.1,0.0)) SetGalponSteel
  $actualFy=$actualFu=$efy=$efu=$e1=$e2=$e3=$slope=0.0;$curve=$hysteresis=0
  Check ($properties.GetOSteel_1('AC',[ref]$actualFy,[ref]$actualFu,[ref]$efy,[ref]$efu,[ref]$curve,[ref]$hysteresis,[ref]$e1,[ref]$e2,[ref]$e3,[ref]$slope,0.0)) ReadGalponSteel
@@ -113,3 +113,4 @@ try{
  try{if($ServiceRun -and $openedDesign){Check ($sap.File.OpenFile($working)) RestoreSteelWorkingCopy}}
  finally{if($lock){$lock.Stop()}}
 }
+

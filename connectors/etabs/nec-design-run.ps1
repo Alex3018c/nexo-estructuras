@@ -1,16 +1,16 @@
-function Add-NecInitialCase($sap,$plan,[string]$suffix,[double]$dx,[double]$dy,[string]$pattern,[switch]$IncludeVertical){
+function Add-NecInitialCase($sap,$plan,[string]$suffix,[double]$dx,[double]$dy,[string]$pattern,[switch]$IncludeVertical,[switch]$ReplaceBlankMass){
  $source="NEXO_MASA_$suffix";$initial="NEXO_INICIAL_$suffix"
  $invariant=[Globalization.CultureInfo]::InvariantCulture
  $massTerms=@(if($pattern){@{pattern=$pattern;factor=1}}else{$plan.weight})
  $rows=@(for($i=0;$i -lt $massTerms.Count;$i++){
   $term=$massTerms[$i];$row=@{Name=$source;LoadPattern=$term.pattern;Multiplier=[string]$term.factor}
   if($i -eq 0){
-   $row+=@{IsDefault='No';IncLateral='Yes';IncVertical=if($IncludeVertical){'Yes'}else{'No'};LumpMass=if($IncludeVertical){'No'}else{'Yes'};SourceSelf='No';SourceAdded='No';SourceLoads='Yes';MoveMass=if($dx -or $dy){'Yes'}else{'No'}}
+   $row+=@{IsDefault=if($ReplaceBlankMass){'Yes'}else{'No'};IncLateral='Yes';IncVertical=if($IncludeVertical){'Yes'}else{'No'};LumpMass=if($IncludeVertical){'No'}else{'Yes'};SourceSelf='No';SourceAdded='No';SourceLoads='Yes';MoveMass=if($dx -or $dy){'Yes'}else{'No'}}
    if($dx -or $dy){$row.RatioX=$dx.ToString('R',$invariant);$row.RatioY=$dy.ToString('R',$invariant)}
   }
   $row
  })
- Add-SpectrumTableRows $sap 'Mass Source Definition' $rows -UniqueName $source
+ Add-SpectrumTableRows $sap 'Mass Source Definition' $rows -UniqueName $source -ReplaceBlankMass:$ReplaceBlankMass
  . (Join-Path $PSScriptRoot 'rebuild-assignments.ps1')
  $saved=Get-RebuildMassRows $sap
  try{
@@ -111,7 +111,7 @@ function New-NecModalCase($sap,[string]$name,[string]$initial,[int]$modes){
  if($read -cne $initial){throw 'ETABS no conservó el caso inicial del análisis modal.'}
 }
 
-function Read-NecShiftParticipation($sap,[string]$case,[double]$t0,[switch]$Vertical){
+function Read-NecShiftParticipation($sap,[string]$case,[double]$t0,[switch]$Vertical,[switch]$Details){
  Check ($sap.Results.Setup.DeselectAllCasesAndCombosForOutput()) ClearShiftResults
  Check ($sap.Results.Setup.SetCaseSelectedForOutput($case,$true)) SelectShiftModes
  $count=0;[string[]]$cases=@();[string[]]$steps=@()
@@ -125,6 +125,12 @@ function Read-NecShiftParticipation($sap,[string]$case,[double]$t0,[switch]$Vert
   return @{modes=[int]$mode[$last];massZ=$sz[$last]}
  }
  if($mode[$first] -ne 1 -or $period[$first] -lt $t0 -or $sx[$last] -lt .9 -or $sy[$last] -lt .9){throw "El caso $case necesita más modos o un tratamiento específico del primer modo."}
+ if($Details){
+  foreach($i in $indices){
+   [pscustomobject]@{mode=[int]$mode[$i];period=$period[$i];ux=$ux[$i];uy=$uy[$i];rz=$rz[$i];sumX=$sx[$i];sumY=$sy[$i];sumRz=$srz[$i]}
+  }
+  return
+ }
  return @($sx[$last],$sy[$last])
 }
 

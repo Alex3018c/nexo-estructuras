@@ -173,4 +173,4 @@ function readDirectional(rows,review,r,stage=''){
  if(results.size!==8*floors.size)throw Error('ETABS devolvió filas adicionales de deriva SRSS.');
  return results;
 }
-module.exports={compareDynamic,stabilityRows};
+module.exports={compareDynamic,stabilityRows,readDirectional};

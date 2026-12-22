@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('node:fs'),crypto=require('node:crypto'),M=require('../../model'),S=require('../../session');
 function createPlan(input){
+  if(input?.reviewInputs!==undefined){input={...input};delete input.reviewInputs}
   const model=S.migrate(input);M.assertModel(model);if(model.elements.some(e=>e.placement))throw Error('Disposición excéntrica o giro pendiente de validación en ETABS. No se transferirá como barra centrada.');
   if(model.analysis.etabsImport)throw new Error('El modelo importado de ETABS es un borrador con equivalencias pendientes; su reenvío y cálculo están bloqueados.');
   if(model.nodes.some(n=>n.support==='custom'))throw Error('Los apoyos personalizados requieren transferencia estática lineal.');
@@ -18,10 +19,10 @@ function createPlan(input){
   for(const s of model.sections)if(s.shape==='RHS'&&2*s.thickness>=Math.min(s.depth,s.width)/2)throw new Error('El radio ilustrativo 2t no cabe en la sección tubular. Define otra sección para esta prueba.');
   return {format:'nexo-etabs-geometry-plan',version:'0.1',sourceHash:crypto.createHash('sha256').update(JSON.stringify(input)).digest('hex'),sourceRevision:model.metadata.revision,project:model.project.name,
     units:'kN_m_C',designReady:false,
-    warnings:['SOLO GEOMETRÍA: no ejecutar análisis ni diseño con este modelo de prueba.','fy, fu, fc, densidad de diseño, cargas, masas, diafragmas, liberaciones y normativa no se transfieren en esta etapa.','Poisson (acero 0.30 / hormigón 0.20) y dilatación 0.000012/°C son supuestos ilustrativos; peso y masa se fijan en cero.','Tubos: el formato de origen no define radio; esta prueba adopta radio exterior ilustrativo de dos espesores. No es una propiedad certificada de catálogo.','No se valida orientación de ejes locales, modificadores ni mallado.'],
+    warnings:['SOLO GEOMETRÍA: no ejecutar análisis ni diseño con este modelo de prueba.','Fy y Fu se transfieren juntos solo si están declarados. Si falta Fu, ETABS conserva resistencias predeterminadas. La resistencia del hormigón, densidad de diseño, cargas, masas, diafragmas, liberaciones y normativa no se transfieren en esta etapa.','Sin datos explícitos se adoptan ν de 0,30 para acero y 0,20 para hormigón y dilatación de 12 µ/°C; peso y masa se fijan en cero.','En RHS se adopta radio exterior ilustrativo de dos espesores. No es una propiedad certificada de catálogo.','No se valida orientación de ejes locales, modificadores ni mallado.'],
     stories:{base:z[0],levels:z.slice(1).map((elevation,i)=>({name:'NX_Nivel_'+(i+1),elevation,height:elevation-z[i]}))},
-    materials:model.materials.map(m=>({id:m.id,type:m.type,E:m.E*1000,poisson:m.type==='steel'?.3:.2,thermal:0.000012,weight:0})),
-    sections:model.sections.map(s=>({id:s.id,material:s.material,shape:s.shape,depth:s.depth,width:s.width,webThickness:s.webThickness,flangeThickness:s.flangeThickness,thickness:s.thickness,...(s.shape==='RHS'?{cornerRadius:2*s.thickness}:{})})),
+    materials:model.materials.map(m=>({id:m.id,type:m.type,E:m.E*1000,poisson:m.poisson??(m.type==='steel'?.3:.2),thermal:m.thermal??0.000012,weight:0,...(m.type==='steel'&&m.fu!==undefined?{fy:m.fy*1000,fu:m.fu*1000}:{})})),
+    sections:model.sections.map(s=>({id:s.id,material:s.material,shape:s.shape,...(["ROUND","CHS","U","L","C","Z","BUILT_I"].includes(s.shape)?{expectedArea:require('./section-area').sectionArea(s)}:{}),depth:s.depth,width:s.width,webThickness:s.webThickness,flangeThickness:s.flangeThickness,thickness:s.thickness,...Object.fromEntries(['radius','lip','bottomWidth','bottomThickness'].filter(k=>s[k]!==undefined).map(k=>[k,s[k]])),...(s.shape==='RHS'?{cornerRadius:2*s.thickness}:{})})),
     nodes:model.nodes.map(n=>({id:n.id,x:n.x,y:n.y,z:n.z,restraint:n.support==='fixed'?[true,true,true,true,true,true]:n.support==='pinned'?[true,true,true,false,false,false]:[false,false,false,false,false,false]})),
     elements:model.elements.map(e=>({id:e.id,start:e.start,end:e.end,section:e.section,type:e.type}))};
 }

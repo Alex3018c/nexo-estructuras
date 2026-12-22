@@ -63,7 +63,46 @@ try{
   if($propertyCode -ne 0){[ordered]@{id=$name;type='Unresolved';apiCode=$propertyCode};continue}
   $material='';Check ($sap.PropFrame.GetMaterial($name,[ref]$material)) 'Import.SectionMaterial';$null=$materialIds.Add($material)
   $file='';$depth=0.0;$width=0.0;$tf=0.0;$tw=0.0;$bw=0.0;$bt=0.0;$radius=0.0;$color=0;$notes='';$guid='';$webAtFlange=0.0;$webAtTip=0.0;$mirrorTee=$false
+  $lip=0.0;$lipAngle=90.0;$mirrored=$false;$legacyProfile=$false
   switch($type.ToString()){
+   'Circle'{Check ($sap.PropFrame.GetCircle($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$color,[ref]$notes,[ref]$guid)) 'Import.Circle';$width=$depth}
+   'Pipe'{Check ($sap.PropFrame.GetPipe($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$tw,[ref]$color,[ref]$notes,[ref]$guid)) 'Import.Pipe';$width=$depth}
+   'Angle'{
+    $rc=($sap.PropFrame.GetAngle_1($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tf,[ref]$tw,[ref]$radius,[ref]$color,[ref]$notes,[ref]$guid))
+    if($rc -eq -99){
+     # ETABS 23.3.2 no siempre implementa las firmas ampliadas de ETABSv1.
+     $rc=($sap.PropFrame.GetAngle($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tf,[ref]$tw,[ref]$color,[ref]$notes,[ref]$guid))
+     $legacyProfile=$true
+    }
+    Check $rc 'Import.Angle'
+   }
+   'Channel'{
+    $rc=($sap.PropFrame.GetChannel_2($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tf,[ref]$tw,[ref]$radius,[ref]$mirrored,[ref]$color,[ref]$notes,[ref]$guid))
+    if($rc -eq -99){
+     # ETABS 23.3.2 no siempre implementa las firmas ampliadas de ETABSv1.
+     $rc=($sap.PropFrame.GetChannel($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tf,[ref]$tw,[ref]$color,[ref]$notes,[ref]$guid))
+     $legacyProfile=$true
+    }
+    Check $rc 'Import.Channel'
+   }
+   'Cold_C'{
+    $rc=($sap.PropFrame.GetColdC_1($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tw,[ref]$radius,[ref]$lip,[ref]$mirrored,[ref]$color,[ref]$notes,[ref]$guid))
+    if($rc -eq -99){
+     # ETABS 23.3.2 no siempre implementa las firmas ampliadas de ETABSv1.
+     $rc=($sap.PropFrame.GetColdC($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tw,[ref]$radius,[ref]$lip,[ref]$color,[ref]$notes,[ref]$guid))
+     $legacyProfile=$true
+    }
+    Check $rc 'Import.ColdC'
+   }
+   'Cold_Z'{
+    $rc=($sap.PropFrame.GetColdZ_1($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tw,[ref]$radius,[ref]$lip,[ref]$lipAngle,[ref]$mirrored,[ref]$color,[ref]$notes,[ref]$guid))
+    if($rc -eq -99){
+     # ETABS 23.3.2 no siempre implementa las firmas ampliadas de ETABSv1.
+     $rc=($sap.PropFrame.GetColdZ($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tw,[ref]$radius,[ref]$lip,[ref]$lipAngle,[ref]$color,[ref]$notes,[ref]$guid))
+     $legacyProfile=$true
+    }
+    Check $rc 'Import.ColdZ'
+   }
    'I'{Check ($sap.PropFrame.GetISection($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tf,[ref]$tw,[ref]$bw,[ref]$bt,[ref]$color,[ref]$notes,[ref]$guid)) 'Import.ISection'}
    'Box'{Check ($sap.PropFrame.GetTube_1($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$tf,[ref]$tw,[ref]$radius,[ref]$color,[ref]$notes,[ref]$guid)) 'Import.TubeSection'}
    'Rectangular'{Check ($sap.PropFrame.GetRectangle($name,[ref]$file,[ref]$material,[ref]$depth,[ref]$width,[ref]$color,[ref]$notes,[ref]$guid)) 'Import.Rectangle'}
@@ -71,6 +110,8 @@ try{
   }
   [double[]]$modifiers=@();Check ($sap.PropFrame.GetModifiers($name,[ref]$modifiers)) 'Import.SectionModifiers'
   $row=[ordered]@{id=$name;type=$type.ToString();material=$material;depth=$depth;width=$width;flangeThickness=$tf;webThickness=$tw;bottomWidth=$bw;bottomThickness=$bt;cornerRadius=$radius;modifiers=$modifiers}
+  if($type.ToString() -in @('Cold_C','Cold_Z','Channel','Angle')){$row.mirrored=if($legacyProfile -and $notes -ne 'Nexo'){$null}else{$mirrored};$row.lip=$lip;$row.lipAngle=$lipAngle}
+  if($type.ToString() -eq 'I' -and $notes -eq 'Nexo'){$row.nexoBuilt=$true}
   if($type.ToString() -eq 'ConcreteTee'){$row.webWidthAtFlange=$webAtFlange;$row.webWidthAtTip=$webAtTip;$row.mirrorAbout3=$mirrorTee}
   if($type.ToString() -eq 'Concrete_L'){
    $mirror2=$false

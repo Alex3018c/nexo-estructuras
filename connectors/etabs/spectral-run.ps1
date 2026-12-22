@@ -1,7 +1,12 @@
-function Add-SpectrumTableRows($sap,[string]$key,$rows,[string]$UniqueName){
+function Add-SpectrumTableRows($sap,[string]$key,$rows,[string]$UniqueName,[switch]$ReplaceBlankMass){
  $version=$count=0;[string[]]$fields=@();[string[]]$data=@()
  Check ($sap.DatabaseTables.GetTableForEditingArray($key,'',[ref]$version,[ref]$fields,[ref]$count,[ref]$data)) "Read $key"
  try{
+  if($ReplaceBlankMass){
+   $col=[Array]::IndexOf($fields,'Name')
+   if($key -cne 'Mass Source Definition' -or $count -ne 1 -or $col -lt 0 -or $data[$col] -cne 'MsSrc1'){throw 'El modelo nuevo no tiene la fuente inicial esperada.'}
+   $count=0;[string[]]$data=@()
+  }
   if($UniqueName){$column=[Array]::IndexOf($fields,'Name');for($i=0;$i -lt $count;$i++){if($data[$i*$fields.Length+$column] -ieq $UniqueName){throw "Nombre reservado: $UniqueName."}}}
   foreach($row in $rows){foreach($field in $row.Keys){if($field -cnotin $fields){throw "Campo ausente en ${key}: $field."}}}
   $new=@(foreach($row in $rows){foreach($field in $fields){if($row.ContainsKey($field)){[string]$row[$field]}else{''}}})
@@ -20,22 +25,7 @@ function Invoke-NexoSpectrum($sap,[string]$modelPath,[string]$modal,$modes,[stri
  if($plan.family -eq 'NEC' -and ($modes[-1].cumulative[0] -lt .9 -or $modes[-1].cumulative[1] -lt .9)){throw 'La masa modal acumulada es menor de 90 % en X o Y. Aumenta el número de modos.'}
  Check ($sap.SetModelIsLocked($false)) UnlockForSpectrum
  $functionName='NEXO_SA_HORIZONTAL'
- $n=0;[string[]]$functionNames=@()
- Check ($sap.Func.GetNameList([ref]$n,[ref]$functionNames,0)) ReadFunctions
- if($functionName -in $functionNames){throw 'El nombre de función espectral de Nexo ya existe.'}
- [double[]]$t=@($plan.points | ForEach-Object {$_[0]});[double[]]$sa=@($plan.points | ForEach-Object {$_[1]})
- $invariant=[Globalization.CultureInfo]::InvariantCulture
- $dampText=$plan.damping.ToString('R',$invariant)
- $rows=@(for($i=0;$i -lt $t.Length;$i++){
-  @{Name=$functionName;Period=$t[$i].ToString('R',$invariant);Value=$sa[$i].ToString('R',$invariant);DampRatio=if($i -eq 0){$dampText}else{''}}
- })
- Add-SpectrumTableRows $sap 'Functions - Response Spectrum - User Defined' $rows
- $n=0;[double[]]$readT=@();[double[]]$readSa=@()
- Check ($sap.Func.GetValues($functionName,[ref]$n,[ref]$readT,[ref]$readSa)) ReadUserSpectrum
- # GetValues puede devolver la posición cero de la matriz interna además de las N ordenadas.
- $offset=if($readT.Length -eq $n+1 -and $readT[0] -eq 0 -and $readSa[0] -eq 0){1}else{0}
- if($n -ne $t.Length -or $readT.Length -ne $n+$offset -or $readSa.Length -ne $n+$offset){throw 'ETABS no conservó todas las ordenadas del espectro.'}
- for($i=0;$i -lt $n;$i++){if([Math]::Abs($readT[$i+$offset]-$t[$i]) -gt 1e-8 -or [Math]::Abs($readSa[$i+$offset]-$sa[$i]) -gt 1e-8){throw 'Las ordenadas espectrales de ETABS difieren del espectro preparado.'}}
+ Set-NexoHorizontalCurve $sap $plan $functionName
  $cases=@(
   @{name='NEXO_SPECTRAL_X';axis=0;modal=$modal;dx=0;dy=0},
   @{name='NEXO_SPECTRAL_Y';axis=1;modal=$modal;dx=0;dy=0}
@@ -93,9 +83,14 @@ function Set-NexoSpectralCases($sap,$cases,$plan,[string]$functionName,[double]$
  })
  Add-SpectrumTableRows $sap 'Load Case Definitions - Response Spectrum' $definitions
  Add-SpectrumTableRows $sap 'Load Case Definitions - Damping - Modal' @($names | ForEach-Object {@{Name=$_;DampType='Constant';ConstDamp=$dampText}})
+ Confirm-NexoSpectralCases $sap $cases $plan $functionName $scaleValue -Enable
+}
+function Confirm-NexoSpectralCases($sap,$cases,$plan,[string]$functionName,[double]$scaleValue,[switch]$Enable,$Adjustments){
  $response=$sap.LoadCases.ResponseSpectrum
  foreach($item in $cases){
   $case=$item.name
+  $expectedScale=$scaleValue
+  if($Adjustments){$expectedScale*=($Adjustments | Where-Object name -CEQ $case).factor}
   $realModal='';$damping=0.0;$type=0;$f1=$f2=$td=$eccentricity=0.0
   Check ($response.GetModalCase($case,[ref]$realModal)) ReadModalBasis
   Check ($response.GetDampConstant($case,[ref]$damping)) ReadDamping
@@ -103,8 +98,8 @@ function Set-NexoSpectralCases($sap,$cases,$plan,[string]$functionName,[double]$
   Check ($response.GetEccentricity($case,[ref]$eccentricity)) ReadEccentricity
   $n=0;[string[]]$direction=@();[string[]]$functions=@();[double[]]$scale=@();[string[]]$systems=@();[double[]]$angle=@()
   Check ($response.GetLoads($case,[ref]$n,[ref]$direction,[ref]$functions,[ref]$scale,[ref]$systems,[ref]$angle)) ReadSpectrumLoad
-  if($realModal -cne $item.modal -or [Math]::Abs($damping-$plan.damping) -gt 1e-8 -or $type -ne 1 -or $eccentricity -ne 0 -or $n -ne 1 -or $direction[0] -ne "U$($item.axis+1)" -or $functions[0] -cne $functionName -or [Math]::Abs($scale[0]-$scaleValue) -gt 1e-6 -or $angle[0] -ne 0){throw 'ETABS no conservó los parámetros espectrales.'}
-  Check ($sap.Analyze.SetRunCaseFlag($case,$true,$false)) EnableSpectrumCase
+  if($realModal -cne $item.modal -or [Math]::Abs($damping-$plan.damping) -gt 1e-8 -or $type -ne 1 -or $eccentricity -ne 0 -or $n -ne 1 -or $direction[0] -ne "U$($item.axis+1)" -or $functions[0] -cne $functionName -or [Math]::Abs($scale[0]-$expectedScale) -gt 1e-6 -or $angle[0] -ne 0){throw 'ETABS no conservó los parámetros espectrales.'}
+  if($Enable){Check ($sap.Analyze.SetRunCaseFlag($case,$true,$false)) EnableSpectrumCase}
  }
 }
 
@@ -158,4 +153,27 @@ function Read-NexoSpectralOutputs($sap,$cases){
   $peak=@(foreach($column in @($ux,$uy,$uz,$rx,$ry,$rz)){($column | ForEach-Object {[Math]::Abs($_)} | Measure-Object -Maximum).Maximum})
   [ordered]@{name=$case;base=$base;peak=$peak;modalCombinationId=1;axis=$item.axis;shift=@($item.dx,$item.dy);modal=$item.modal}
  }
+}
+
+function Set-NexoHorizontalCurve($sap,$plan,[string]$functionName){
+ $n=0;[string[]]$functionNames=@()
+ Check ($sap.Func.GetNameList([ref]$n,[ref]$functionNames,0)) ReadFunctions
+ if($functionName -in $functionNames){throw 'El nombre de función espectral de Nexo ya existe.'}
+ [double[]]$t=@($plan.points | ForEach-Object {$_[0]});[double[]]$sa=@($plan.points | ForEach-Object {$_[1]})
+ $invariant=[Globalization.CultureInfo]::InvariantCulture
+ $dampText=$plan.damping.ToString('R',$invariant)
+ $rows=@(for($i=0;$i -lt $t.Length;$i++){
+  @{Name=$functionName;Period=$t[$i].ToString('R',$invariant);Value=$sa[$i].ToString('R',$invariant);DampRatio=if($i -eq 0){$dampText}else{''}}
+ })
+ Add-SpectrumTableRows $sap 'Functions - Response Spectrum - User Defined' $rows
+ Confirm-NexoHorizontalCurve $sap $plan $functionName
+}
+function Confirm-NexoHorizontalCurve($sap,$plan,[string]$functionName){
+ [double[]]$t=@($plan.points | ForEach-Object {$_[0]});[double[]]$sa=@($plan.points | ForEach-Object {$_[1]})
+ $n=0;[double[]]$readT=@();[double[]]$readSa=@()
+ Check ($sap.Func.GetValues($functionName,[ref]$n,[ref]$readT,[ref]$readSa)) ReadUserSpectrum
+ # GetValues puede devolver la posición cero de la matriz interna además de las N ordenadas.
+ $offset=if($readT.Length -eq $n+1 -and $readT[0] -eq 0 -and $readSa[0] -eq 0){1}else{0}
+ if($n -ne $t.Length -or $readT.Length -ne $n+$offset -or $readSa.Length -ne $n+$offset){throw 'ETABS no conservó todas las ordenadas del espectro.'}
+ for($i=0;$i -lt $n;$i++){if([Math]::Abs($readT[$i+$offset]-$t[$i]) -gt 1e-8 -or [Math]::Abs($readSa[$i+$offset]-$sa[$i]) -gt 1e-8){throw 'Las ordenadas espectrales de ETABS difieren del espectro preparado.'}}
 }

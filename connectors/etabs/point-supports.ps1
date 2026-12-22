@@ -18,7 +18,7 @@ function Read-StaticSupportReactions($Supports,[string]$Output,[string]$Step,[do
   $name=$pointNames[$node.id]
   $n=0;[string[]]$obj=@();[string[]]$elem=@();[string[]]$cases=@();[string[]]$steps=@();[double[]]$numbers=@()
   [double[]]$fx=@();[double[]]$fy=@();[double[]]$fz=@();[double[]]$mx=@();[double[]]$my=@();[double[]]$mz=@()
-  Check ($sap.Results.JointReact($name,[ETABSv1.eItemTypeElm]::ObjectElm,[ref]$n,[ref]$obj,[ref]$elem,[ref]$cases,[ref]$steps,[ref]$numbers,[ref]$fx,[ref]$fy,[ref]$fz,[ref]$mx,[ref]$my,[ref]$mz)) 'Supports.JointReact'
+  Check ($sap.Results.JointReact($name,[ETABSv1.eItemTypeElm]::ObjectElm,[ref]$n,[ref]$obj,[ref]$elem,[ref]$cases,[ref]$steps,[ref]$numbers,[ref]$fx,[ref]$fy,[ref]$fz,[ref]$mx,[ref]$my,[ref]$mz)) "Supports.JointReact $Output $($node.id) ($name)"
   if($n -ne 1){throw "Reacción no unívoca en $($node.id) para $Output."}
   Same 'Supports.reactionObject' $obj[0] $name
   Same 'Supports.reactionCase' $cases[0] $Output
@@ -69,5 +69,31 @@ function Confirm-SpringReactions($Displacements,[string]$Output,[string]$Step,[d
     [pscustomobject]@{node=$node.id;dof=$i;stiffness=$node.springs[$i];displacement=$degrees[$i];reaction=$reaction[$i];expected=$expected}
    }
   }
+ }
+}
+
+function Confirm-ReopenedFloorSupports($Outputs,$Supports){
+ foreach($row in $Outputs){
+  if(!$row.PSObject.Properties['supportReactions']){continue}
+  Check ($sap.Results.Setup.DeselectAllCasesAndCombosForOutput()) 'Reopen.DeselectOutput'
+  if($row.kind -eq 'combination'){
+   $outputName='NX_B_'+$row.case
+   Check ($sap.Results.Setup.SetComboSelectedForOutput($outputName,$true)) 'Reopen.SelectCombo'
+  }else{
+   $outputName='NX_C_'+$row.case
+   Check ($sap.Results.Setup.SetCaseSelectedForOutput($outputName,$true)) 'Reopen.SelectCase'
+  }
+  $again=@(Read-StaticSupportReactions $Supports $outputName $row.supportStep.type $row.supportStep.number)
+  Confirm-StaticSupportBalance $Supports $again $row.reference $row.reaction $row.reactionMoment
+  for($j=0;$j -lt $Supports.Count;$j++){
+   $before=$row.supportReactions[$j]
+   Same 'Reopen.Support' $again[$j].node $before.node
+   foreach($field in @('force','moment')){
+    for($axis=0;$axis -lt 3;$axis++){
+     Near "Reopen.$outputName.$($before.node).$field.$axis" $again[$j].$field[$axis] $before.$field[$axis] 1e-6
+    }
+   }
+  }
+  $row | Add-Member -NotePropertyName reopenedSupportReactions -NotePropertyValue $again
  }
 }

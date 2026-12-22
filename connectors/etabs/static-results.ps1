@@ -4,7 +4,8 @@ if($nlReadback.Count){Check ($sap.Results.Setup.SetOptionNLStatic(3)) 'PD.SetFin
 $srRequests=if($static.PSObject.Properties.Name -contains 'outputRequests'){$static.outputRequests}else{@($static.cases | ForEach-Object {[pscustomobject]@{id=$_.id;kind='case';expectedForce=$_.expectedForce;expectedMoment=$_.expectedMoment}})}
 function AssertFinite($values){foreach($v in $values){if([double]::IsNaN($v) -or [double]::IsInfinity($v)){throw 'Resultado no finito.'}}}
 function AssertLinear([string]$key,[double]$actual,[double]$expected){Near $key $actual $expected ([Math]::Max(1e-8,[Math]::Abs($expected)*1e-6))}
-$srSupports=@(if(!$plan.PSObject.Properties['floorSystem']){
+$readFloorSupports=$plan.PSObject.Properties['floorSystem'] -and $plan.PSObject.Properties['execution'] -and $plan.execution.PSObject.Properties['floorReactions'] -and $plan.execution.floorReactions
+$srSupports=@(if(!$plan.PSObject.Properties['floorSystem'] -or $readFloorSupports){
  foreach($node in $plan.nodes){
   if($true -in $node.restraint -or ($node.PSObject.Properties['springs'] -and @($node.springs | Where-Object {$_ -gt 0}).Count)){$node}
  }
@@ -46,6 +47,9 @@ foreach($srRequest in $srRequests){
  if(!$srPd -and $srSupports.Count){
   $srSupportReactions=@(Read-StaticSupportReactions $srSupports $srName $srFinalType $srFinalNumber)
   Confirm-StaticSupportBalance $srSupports $srSupportReactions @($srGx,$srGy,$srGz) $srR $srRm
+  if($readFloorSupports){
+   $srOutputs[$srOutputs.Count-1] | Add-Member -NotePropertyName supportStep -NotePropertyValue ([pscustomobject]@{type=$srFinalType;number=$srFinalNumber})
+  }
   $srOutputs[$srOutputs.Count-1] | Add-Member -NotePropertyName supportReactions -NotePropertyValue $srSupportReactions
  }
  if($plan.PSObject.Properties.Name -contains 'version' -and $plan.version -eq '0.10'){

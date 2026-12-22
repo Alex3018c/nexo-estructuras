@@ -2,6 +2,11 @@
 # No asigna vigas compuestas ni ejecuta diseño de conectores/losa.
 $areaNames=@{}
 function Initialize-Floors {
+ foreach($fs in $plan.floorSystem.sections){
+  if($fs.PSObject.Properties['fc']){
+   Check ($sap.PropMaterial.SetOConcrete($fs.material,($fs.fc*1000),$false,1.0,1,1,0.002,0.003,0.0,0.0,0.0)) 'Floor.SetFc'
+  }
+ }
  foreach($fs in $plan.floorSystem.sections){$fp=$fs.parameters
   switch($fs.type){
    'filled_deck' {Check ($sap.PropArea.SetDeck_1($fs.id,[ETABSv1.eDeckType]::Filled,$fs.material,$fs.deckMaterial,$fp.topping,$fp.ribDepth,$fp.ribWidthTop,$fp.ribWidthBottom,$fp.ribSpacing,$fp.shearThickness,$fp.deckWeight,$fp.studDiameter,$fp.studHeight,($fp.studFu*1000),-1,'Nexo: piloto ficticio sin diseno','')) 'Floor.SetDeck_1'}
@@ -69,6 +74,13 @@ function Confirm-Floors([bool]$WithLoads){
    foreach($load in $fa.loads){$indices=@(0..($n-1)|Where-Object {$patterns[$_] -ceq ('NX_P_'+$load.pattern)});if($indices.Count -ne 1){throw 'Carga de losa ausente o repetida.'};$i=$indices[0];$value=$values[$i];if($directions[$i] -eq 10){$value=-$value}elseif($directions[$i] -ne 6){throw 'Dirección de carga de losa no compatible.'};Same 'Floor.loadSystem' $csys[$i] 'Global';Near 'Floor.loadValue' $value $load.value;$loads.Add([pscustomobject]@{pattern=$load.pattern;value=$value})}
   }
   $panelRows.Add([pscustomobject]@{id=$fa.id;nodes=$fa.nodes;section=$section;angle=$angle;diaphragm=$fa.diaphragm;modifiers=$mod;loads=$loads.ToArray()})
+ }
+ foreach($row in $sectionRows){
+  $fc=$factor=$e1=$e2=$e3=$e4=0.0
+  $light=$false
+  $curve=$hyst=0
+  Check ($sap.PropMaterial.GetOConcrete($row.material,[ref]$fc,[ref]$light,[ref]$factor,[ref]$curve,[ref]$hyst,[ref]$e1,[ref]$e2,[ref]$e3,[ref]$e4,0.0)) 'Floor.ReadFc'
+  $row | Add-Member -NotePropertyName fc -NotePropertyValue ($fc/1000)
  }
  return [pscustomobject]@{sections=$sectionRows.ToArray();panels=$panelRows.ToArray();diaphragms=$diaphragmRows.ToArray();loadsIncluded=$WithLoads}
 }

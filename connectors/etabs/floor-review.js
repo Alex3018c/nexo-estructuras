@@ -2,13 +2,31 @@
 function verifyFloors(report,plan){
  if(!plan.floorSystem)return;
  const f=plan.floorSystem,near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=Math.max(1e-9,Math.abs(b)*1e-9),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- const extra=report.auxiliaryPoints,seen=new Set();
+ const extra=report.auxiliaryPoints,seen=new Map(),maxCenters=plan.buildingSpectrum?.review?9:1;
  if(!Array.isArray(extra)||report.reopenCheck?.nodes!==plan.nodes.length||report.reopenCheck?.objectNodes!==plan.nodes.length+extra.length||report.reopenCheck?.elements!==plan.elements.length)throw Error('Falta comprobación de puntos reabiertos de los pisos.');
- for(const a of extra){const d=f.diaphragms.find(d=>d.id===a.diaphragm&&d.rigid),nodes=d?.nodes.map(id=>plan.nodes.find(n=>n.id===id));if(!d||seen.has(d.id)||a.special!==true||a.connectivity!==0||a.loadCount!==0||a.position?.length!==3||!a.position.every(Number.isFinite)||!near(a.position[2],d.z)||a.position[0]<Math.min(...nodes.map(n=>n.x))-1e-8||a.position[0]>Math.max(...nodes.map(n=>n.x))+1e-8||a.position[1]<Math.min(...nodes.map(n=>n.y))-1e-8||a.position[1]>Math.max(...nodes.map(n=>n.y))+1e-8||a.restraint?.length!==6||a.restraint.some(v=>v!==false)||a.mass?.length!==6||a.mass.some(v=>v!==0)||!Array.isArray(a.spring)||a.spring.some(v=>v!==0))throw Error('Punto auxiliar de diafragma no compatible.');seen.add(d.id)}
+ for(const a of extra){const d=f.diaphragms.find(d=>d.id===a.diaphragm&&d.rigid),nodes=d?.nodes.map(id=>plan.nodes.find(n=>n.id===id));if(!d||seen.get(d.id)>=maxCenters||a.special!==true||a.connectivity!==0||a.loadCount!==0||a.position?.length!==3||!a.position.every(Number.isFinite)||!near(a.position[2],d.z)||a.position[0]<Math.min(...nodes.map(n=>n.x))-1e-8||a.position[0]>Math.max(...nodes.map(n=>n.x))+1e-8||a.position[1]<Math.min(...nodes.map(n=>n.y))-1e-8||a.position[1]>Math.max(...nodes.map(n=>n.y))+1e-8||a.restraint?.length!==6||a.restraint.some(v=>v!==false)||a.mass?.length!==6||a.mass.some(v=>v!==0)||!Array.isArray(a.spring)||a.spring.some(v=>v!==0))throw Error('Punto auxiliar de diafragma no compatible.');seen.set(d.id,(seen.get(d.id)||0)+1)}
+ if(plan.buildingSpectrum?.review){
+  const details=report.reopenedSpectrum?.details;
+  for(const level of plan.buildingSpectrum.review.levels){
+   const story=plan.stories.levels.find(s=>s.name===level.story);
+   const d=f.diaphragms.find(d=>near(d.z,story.elevation));
+   const basic=details?.variants?.filter(v=>v.story===level.story);
+   const center=basic?.[0]?.center;
+   if(!d||!center||basic.length!==4)throw Error('Faltan centros de diafragma.');
+   const expected=[{dx:0,dy:0},...basic,...(details.ax?.rows||[]).filter(v=>v.story===level.story)];
+   const points=extra.filter(p=>p.diaphragm===d.id);
+   if(new Set(points.map(p=>p.name)).size!==points.length)throw Error('Centro de masa auxiliar repetido.');
+   for(const p of points){
+    const i=expected.findIndex(v=>near(p.position[0],center[0]+v.dx)&&near(p.position[1],center[1]+v.dy));
+    if(i<0)throw Error('Punto auxiliar ajeno a las fuentes sísmicas.');
+    expected.splice(i,1);
+   }
+  }
+ }
  for(const stage of ['floorReadback','reopenedFloors']){
   const r=report[stage];if(!r||r.loadsIncluded!==true)throw Error('Falta lectura completa de losas: '+stage);
   for(const key of ['sections','panels','diaphragms']){if(!Array.isArray(r[key])||r[key].length!==f[key].length||new Set(r[key].map(v=>v.id)).size!==r[key].length)throw Error('Lectura de losas incompleta o duplicada.');}
-  for(const s of f.sections){const a=r.sections.find(v=>v.id===s.id);const solid=s.type!=='filled_deck';const shell=s.type==='solid_two_way'?'ShellThin':'Membrane';if(!a||a.type!==s.type||a.material!==s.material||a.deckMaterial!==s.deckMaterial||solid&&a.shell!==shell||!near(a.thickness,solid?s.parameters.thickness:s.parameters.topping)||Object.entries(s.parameters).some(([k,v])=>!near(a.parameters?.[k],v))||!Array.isArray(a.modifiers)||a.modifiers.length!==10||a.modifiers.some(v=>v!==1))throw Error('Propiedad de losa no coincidente: '+s.id)}
+  for(const s of f.sections){const a=r.sections.find(v=>v.id===s.id);const solid=s.type!=='filled_deck';const shell=s.type==='solid_two_way'?'ShellThin':'Membrane';if(s.fc!=null&&!near(a?.fc,s.fc))throw Error('Resistencia f′c ausente o distinta en '+s.id+'. Repite el análisis de losas en ETABS.');if(!a||a.type!==s.type||a.material!==s.material||a.deckMaterial!==s.deckMaterial||solid&&a.shell!==shell||!near(a.thickness,solid?s.parameters.thickness:s.parameters.topping)||Object.entries(s.parameters).some(([k,v])=>!near(a.parameters?.[k],v))||!Array.isArray(a.modifiers)||a.modifiers.length!==10||a.modifiers.some(v=>v!==1))throw Error('Propiedad de losa no coincidente: '+s.id)}
   for(const p of f.panels){const a=r.panels.find(v=>v.id===p.id);if(!a||!same(a.nodes,p.nodes)||a.section!==p.section||!near(a.angle,p.angle)||a.diaphragm!==p.diaphragm||a.modifiers?.length!==10||a.modifiers.some(v=>v!==1)||a.loads?.length!==p.loads.length||p.loads.some(l=>{const rows=a.loads.filter(v=>v.pattern===l.pattern);return rows.length!==1||!near(rows[0].value,l.value)}))throw Error('Paño o carga de losa no coincidente: '+p.id)}
   for(const d of f.diaphragms){const a=r.diaphragms.find(v=>v.id===d.id);if(!a||a.rigid!==d.rigid||!same(a.nodes,d.nodes))throw Error('Diafragma no coincidente: '+d.id)}
  }
@@ -44,6 +62,23 @@ function verifyShellResults(report,plan,near,same){
    const recalculated=reopened.filter(item=>item.case===output.case&&item.kind===output.kind);
    const recalculatedPanel=recalculated[0]?.shellPanels?.filter(item=>item.panel===panel.id);
    if(recalculated.length!==1||recalculatedPanel?.length!==1)throw Error('Falta el recálculo del paño reabierto: '+panel.id);
+   if(result.moments||recalculatedPanel[0].moments){
+    const samples=items=>{
+     if(!Array.isArray(items)||items.length!==result.momentSamples)throw Error('Campo de momentos incompleto.');
+     const map=new Map();
+     for(const [cell,node,...v] of items){
+      const k=JSON.stringify([cell,node]);
+      if(!Object.hasOwn(row.cells,cell)||!row.cells[cell].includes(node)||map.has(k)||v.length!==3||!v.every(Number.isFinite))
+       throw Error('Muestra de momento de losa inválida.');
+      map.set(k,v);
+     }
+     return map;
+    };
+    const restored=samples(recalculatedPanel[0].moments);
+    for(const [key,values] of samples(result.moments)){
+     if(!values.every((x,i)=>close(x,restored.get(key)?.[i])))throw Error('Campo de momentos distinto al reabrir.');
+    }
+   }
    for(const component of ['UZ','M11','M22','M12']){
     const range=result.extrema?.[component];
     if(!range||![range.min,range.max].every(sample=>sample&&Number.isFinite(sample.value)&&

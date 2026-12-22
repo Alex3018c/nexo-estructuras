@@ -131,6 +131,7 @@ function Read-ShellResults($Mesh,[string]$Case,[string]$Step,[double]$StepNumber
     $name=$areaNames[$panel.panel]
     Check ($sap.Results.AreaForceShell($name,[ETABSv1.eItemTypeElm]::ObjectElm,[ref]$count,[ref]$object,[ref]$elm,[ref]$point,[ref]$lc,[ref]$stepType,[ref]$stepNum,[ref]$f11,[ref]$f22,[ref]$f12,[ref]$fMax,[ref]$fMin,[ref]$fAngle,[ref]$fVM,[ref]$m11,[ref]$m22,[ref]$m12,[ref]$mMax,[ref]$mMin,[ref]$mAngle,[ref]$v13,[ref]$v23,[ref]$vMax,[ref]$vAngle)) 'Shell.AreaForce'
     Near 'Shell.forceSampleCount' $count ($panel.elements*4) 0
+    $moments=[Collections.Generic.List[object]]::new()
     $extrema=[ordered]@{}
     foreach($key in @('M11','M22','M12','UZ')){$extrema[$key]=@{min=$null;max=$null}}
     $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -142,6 +143,7 @@ function Read-ShellResults($Mesh,[string]$Case,[string]$Step,[double]$StepNumber
       if(!$panel.cells.Contains($cell) -or $vertex -cnotin $panel.cells[$cell] -or !$seen.Add($key)){throw "Muestra de losa ambigua o fuera de la malla: $key."}
       $value=@($m11[$i],$m22[$i],$m12[$i]); AssertFinite $value
       $Samples[$key]=$value
+      $moments.Add(@($cell,$vertex,$value[0],$value[1],$value[2]))
       Add-ShellExtrema $extrema 'M11' $value[0] $vertex $panel.points[$vertex] $cell
       Add-ShellExtrema $extrema 'M22' $value[1] $vertex $panel.points[$vertex] $cell
       Add-ShellExtrema $extrema 'M12' $value[2] $vertex $panel.points[$vertex] $cell
@@ -156,7 +158,7 @@ function Read-ShellResults($Mesh,[string]$Case,[string]$Step,[double]$StepNumber
       $Samples["$($panel.panel)||$vertex"]=@($uz[0])
       Add-ShellExtrema $extrema 'UZ' $uz[0] $vertex $panel.points[$vertex]
     }
-    [pscustomobject]@{panel=$panel.panel;momentSamples=$count;displacementSamples=$panel.points.Count;extrema=$extrema}
+    [pscustomobject]@{panel=$panel.panel;moments=$moments.ToArray();momentSamples=$count;displacementSamples=$panel.points.Count;extrema=$extrema}
   }
 }
 

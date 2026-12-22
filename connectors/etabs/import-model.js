@@ -55,7 +55,11 @@ function createImport(s,{editableFrameAssignments=false}={}){
  }
  for(const a of s.materials){
   const type={Steel:'steel',Concrete:'concrete',NoDesign:'etabs_no_design'}[a.type];if(!type){note(a.id,'Material sin equivalencia: '+a.type,true);continue}
-  const properties=type==='steel'?{fy:a.fy}:type==='concrete'?{fc:a.fc}:{poisson:a.poisson,thermal:a.thermal,gamma:a.gamma,massDensity:a.massDensity};
+  const properties=type==='steel'?{fy:a.fy,...(a.fu>0?{fu:a.fu}:{})}:type==='concrete'?{fc:a.fc}:{poisson:a.poisson,thermal:a.thermal,gamma:a.gamma,massDensity:a.massDensity};
+  if(type!=='etabs_no_design'){
+   if(Number.isFinite(a.poisson))properties.poisson=a.poisson;
+   if(Number.isFinite(a.thermal))properties.thermal=a.thermal;
+  }
   m.materials.push({id:id('M',a.id),name:a.id,type,E:a.E,...properties,provenance:provenance('material',a.id)});
   if(type==='etabs_no_design')note(a.id,'Material sin diseño de ETABS; se conservan sus propiedades elásticas y de peso/masa sin asignarle resistencia.');
   if(a.gamma>0)c.densities.push({id:id('M',a.id),gamma:a.gamma,source});
@@ -67,11 +71,17 @@ function createImport(s,{editableFrameAssignments=false}={}){
    note(v.id,v.type==='None'?'ETABS contiene barras sin sección asignada. La captura conserva sus objetos.':`ETABS no pudo leer la sección asignada (código ${v.apiCode}).`,true);
    continue;
   }
-  const shape={I:'I',Box:'RHS',Rectangular:'RECT',ConcreteTee:'CONCRETE_T',Concrete_L:'ETABS_GENERAL',General:'ETABS_GENERAL',SD:'ETABS_SD'}[v.type];if(!shape){note(v.id,'Sección sin equivalencia: '+v.type,true);continue}
+  const shape={Circle:'ROUND',Pipe:'CHS',Channel:'U',Angle:'L',Cold_C:'C',Cold_Z:'Z',I:v.nexoBuilt?'BUILT_I':'I',Box:'RHS',Rectangular:'RECT',ConcreteTee:'CONCRETE_T',Concrete_L:'ETABS_GENERAL',General:'ETABS_GENERAL',SD:'ETABS_SD'}[v.type];if(!shape){note(v.id,'Sección sin equivalencia: '+v.type,true);continue}
   if(v.type==='Concrete_L'&&!v.concreteL){note(v.id,'La captura no incluye la geometría completa de la sección L.',true);continue}
   if(shape==='I'&&(!near(v.width,v.bottomWidth)||!near(v.flangeThickness,v.bottomThickness))||shape==='RHS'&&!near(v.flangeThickness,v.webThickness)){note(v.id,'Sección asimétrica o de espesores distintos sin equivalencia.',true);continue}
+  if(['U','L','C','Z'].includes(shape)&&(v.mirrored!==false||
+     (['U','L'].includes(shape)&&v.cornerRadius!==0)||(shape==='Z'&&!near(v.lipAngle,90)))){
+   note(v.id,'Radio, orientación o ángulo de labio sin equivalencia comprobada.',true);continue;
+  }
   const dimensions=shape==='ETABS_SD'?{depth:null,width:null}:{depth:v.depth,width:v.width};
-  const detail=shape==='I'?{flangeThickness:v.flangeThickness,webThickness:v.webThickness}:shape==='RHS'?{thickness:v.webThickness}:shape==='CONCRETE_T'?{flangeThickness:v.flangeThickness,webWidthAtFlange:v.webWidthAtFlange,webWidthAtTip:v.webWidthAtTip,mirrorAbout3:v.mirrorAbout3}:{};
+  const detail=shape==='BUILT_I'?{webThickness:v.webThickness,flangeThickness:v.flangeThickness,bottomWidth:v.bottomWidth,bottomThickness:v.bottomThickness}:
+   shape==='CHS'?{thickness:v.webThickness}:['Z','C'].includes(shape)?{thickness:v.webThickness,radius:v.cornerRadius,lip:v.lip}:
+   ['L','U','I'].includes(shape)?{flangeThickness:v.flangeThickness,webThickness:v.webThickness}:shape==='RHS'?{thickness:v.webThickness}:shape==='CONCRETE_T'?{flangeThickness:v.flangeThickness,webWidthAtFlange:v.webWidthAtFlange,webWidthAtTip:v.webWidthAtTip,mirrorAbout3:v.mirrorAbout3}:{};
   m.sections.push({id:id('S',v.id),name:v.id,material:id('M',v.material),shape,...dimensions,...detail,...(v.properties?{etabsProperties:v.properties}:{}),...(v.concreteL?{etabsConcreteL:v.concreteL}:{}),...(shape==='ETABS_SD'?{etabsDesigner:v.designer}:{}),provenance:provenance('sección',v.id)});
   if(shape==='ETABS_SD')note(v.id,'Section Designer: se conservan las propiedades de sección y el inventario de componentes. El contorno y el refuerzo requieren el EDB.');
   if(shape==='ETABS_GENERAL')note(v.id,'Sección General: se conservan las propiedades de ETABS. El visor muestra la barra por su eje.');

@@ -18,6 +18,14 @@ const {MODEL,VALIDATION_VERSION,SEALED_VALIDATION,validateCalculation,verifiedMo
 const {buildBaseExport,exportBase,exportBaseBatch,readBaseExport,outputName}=require('../idea/export-base');
 const applicationVersion=require('../../package.json').version;
 const {assertSafePlan,transferSafe,prepareSafe}=require('../safe/transfer');
+function buildingOutput(job){
+ const s=job.report?.reopenedSpectrum,cfg=job.plan?.buildingSpectrum;
+ if(!s||!cfg?.review)return s;
+ const {details,...summary}=s;
+ const resolved=cfg.auto?require('./building-regularity').resolve(cfg,job.report.buildingSpectrum,s):{cfg};
+ if(job.plan.floorMechanics)require('./floor-mechanics').attach(job.plan,job.report,resolved.classification);
+ return {...summary,review:require('./building-review').reviewBuilding(resolved.cfg,details),classification:resolved.classification};
+}
 const run=(exe,args,{timeout=900000}={})=>new Promise((resolve,reject)=>execFile(exe,args,{windowsHide:true,timeout,maxBuffer:2097152},(e,out,err)=>e?reject(new Error((err||e.message).slice(-3000))):resolve(out.replace(/^\uFEFF/,''))));
 
 /** El mismo puerto de exclusión se comparte entre los servidores locales de Nexo. */
@@ -249,18 +257,103 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
   }catch{}
   return null;
  }
- return async(req,res)=>{
+ async function ideaInputs(model,members){
+  const plan=createStaticPlan(model);
+  if(!members?.length)throw Error('Asigna una placa base a cada columna que quieras exportar.');
+  const job=await exportJob(plan,'IDEA');
+  const reportHash=crypto.createHash('sha256').update(await fs.readFile(path.join(job.folder,'report.json'))).digest('hex');
+  return members.map(id=>{
+   try{return {...buildBaseExport(model,plan,job.report,id),reportHash}}
+   catch(error){throw Error(id+' · '+error.message)}
+  });
+ }
+ async function connectionCatalog(model){
+  const inputs=await ideaInputs(model,model.basePlates?.map(a=>a.member));
+  return {revision:model.metadata.revision,entries:inputs.map(require('../idea/catalog').catalogEntry).map(c=>({...c,weldScreen:require('../idea/saved').screen(c)}))};
+ }
+ const handle=async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');if(!url.pathname.startsWith('/api/'))return false;
   if(!origins.has('http://'+req.headers.host)||req.headers.origin&&!origins.has(req.headers.origin)||req.headers['sec-fetch-site']==='cross-site'){send(res,403,{error:'Origen no autorizado.'});return true}
   if(req.method==='GET'&&url.pathname==='/api/session'){send(res,200,{token});return true}
   if(req.headers.authorization!=='Bearer '+token){send(res,403,{error:'Sesión local inválida. Recarga Nexo.'});return true}
   try{
+   if(req.method==='POST'&&['/api/project/rc-slabs','/api/project/rc-slabs/preview','/api/project/rc-slabs/safe'].includes(url.pathname)){
+    const {model,options}=await body(req),plan=createStaticPlan(model);
+    const job=url.pathname.endsWith('/preview')?null:await exportJob(plan,'las losas macizas');
+    const review=require('./rc-slabs').review(model,plan,job,options);
+    if(job&&plan.floorSystem?.meshSize&&review.panels.some(p=>p.cases?.[0]?.strips)){
+     const previous=[...jobs.values()].filter(j=>j.status==='passed'&&j.plan.floorSystem?.meshSize>plan.floorSystem.meshSize&&
+      j.report?.etabsFileVersion===job.report.etabsFileVersion&&sealedPlan(j.plan))
+      .sort((a,b)=>a.plan.floorSystem.meshSize-b.plan.floorSystem.meshSize);
+     for(const old of previous){
+      const size=old.plan.floorSystem.meshSize;
+      const candidate={...model,floorSystem:{...model.floorSystem,meshSize:size}};
+      let other;
+      try{
+       const input=JSON.parse(await fs.readFile(old.folder+'.input.json','utf8'));
+       candidate.metadata=input.metadata;
+       other=createStaticPlan(candidate);
+      }catch{continue}
+      if(other.sourceHash!==old.sourceHash||!old.report.staticResults?.combinations?.some(c=>c.shellPanels?.[0]?.moments)||
+       !(await refreshIntegrity(old)))continue;
+      const coarse=require('./rc-slabs').review(candidate,other,old,options);
+      for(const p of review.panels.filter(p=>p.cases?.[0]?.strips)){
+       const before=coarse.panels.find(t=>t.id===p.id);
+       const count=j=>j.report.shellMesh.find(t=>t.panel===p.id).elements;
+       if(!before?.cases?.[0]?.strips||count(old)>=count(job))continue;
+       p.contrast={old:old.id,hash:old.sourceHash,size,current:plan.floorSystem.meshSize,
+        ...require('./slab-strips').convergence(before,p)};
+       if(!p.contrast.converged)p.notes.push('Variación entre mallas de ETABS por encima de la tolerancia del proyecto.');
+      }
+      if(review.panels.some(p=>p.contrast))break;
+     }
+    }
+    if(!url.pathname.endsWith('/safe')){send(res,200,review);return true}
+    if(exportingSafe)throw Error('Hay una transferencia a SAFE en curso.');
+    exportingSafe=true;
+    try{
+     const result=await require('../safe/slabs').transfer({root,execute,powershell},model,plan,review);
+     send(res,200,result);return true;
+    }finally{exportingSafe=false}
+   }
+   if(req.method==='POST'&&url.pathname==='/api/project/rc-beams/preview'){
+    const {model}=await body(req);
+    send(res,200,require('./rc-beams').compile(model));return true;
+   }
+   if(req.method==='POST'&&url.pathname==='/api/project/rc-beams'){
+    const {model,options}=await body(req),plan=createStaticPlan(model);
+    if(!plan.rcBeams)throw Error('Configura las vigas y recalcula el proyecto.');
+    const job=await exportJob(plan,'las vigas de hormigón');
+    send(res,200,require('./rc-beams').review(plan,job,options,model.site?.seismic?.structure));return true;
+   }
+   if(req.method==='POST'&&url.pathname==='/api/project/steel-sizing'){
+    const {model,options}=await body(req);
+    const plan=createStaticPlan(model),job=await exportJob(plan,'el dimensionamiento de acero');
+    send(res,200,require('./steel-sizing').size(model,plan,job,options));
+    return true;
+   }
+   if(req.method==='POST'&&['/api/project/supports','/api/project/memo','/api/project/drawings'].includes(url.pathname)){
+    const {model,format,standardize}=await body(req);
+    const plan=createStaticPlan(model);
+    const job=await exportJob(plan,'la revisión por apoyo');
+    let review=require('./support-review').supportReview(model,plan,job);
+    await require('./optimized-review').attach(root,model,review);
+    if(standardize===true)review=require('../safe/families').standardize(review,plan);
+    if(url.pathname==='/api/project/drawings'){
+     const drawing=require('./drawings').generate(review,plan,format);
+     send(res,200,{drawing,digest:review.standard?.digest,sourceHash:review.sourceHash,jobId:review.jobId,reportSha256:review.reportSha256});
+    }else if(url.pathname==='/api/project/memo'){
+     const html=require('./project-memo').generate(review,plan);
+     send(res,200,{html,digest:review.standard?.digest,sourceHash:review.sourceHash,jobId:review.jobId,reportSha256:review.reportSha256});
+    }else send(res,200,review);
+    return true;
+   }
    if(req.method==='POST'&&url.pathname==='/api/project/status'){
     const {model}=await body(req);
     send(res,200,await projectStatus(model));return true;
    }
    if(req.method==='POST'&&['/api/safe/reactions','/api/safe/preview','/api/safe/optimize-bases'].includes(url.pathname)){
-    const {model,soil}=await body(req);
+    const {model,soil,compareFamilies}=await body(req);
     if(exportingSafe)throw Error('Hay una transferencia a SAFE en curso.');
     exportingSafe=true;
     try{
@@ -268,32 +361,47 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
      assertSafePlan(plan);
      const job=await exportJob(plan,'SAFE');
      if(url.pathname==='/api/safe/optimize-bases'){
-      send(res,200,require('../safe/optimize-bases').optimizeBases(model,plan,job,soil));
+      send(res,200,require('../safe/optimize-bases').optimizeBases(model,plan,job,soil,compareFamilies===true));
       return true;
      }
      const input=prepareSafe(model,plan,job,soil,url.pathname==='/api/safe/preview');
-     if(url.pathname==='/api/safe/preview')send(res,200,{supports:input.supports,combinations:input.combinations.length,optimization:input.optimization,layout:input.layout});
-     else send(res,200,await transferSafe({root,execute,powershell},model,input));
+     const families=data=>require('../safe/families').projectFamilies(model,plan,data,job.report);
+     if(url.pathname==='/api/safe/preview')send(res,200,{families:families(input),jobId:input.jobId,sourceHash:input.sourceHash,reportSha256:input.reportSha256,supports:input.supports,combinations:input.combinations.length,optimization:input.optimization,layout:input.layout});
+     else {
+      const result=await transferSafe({root,execute,powershell},model,input);
+      send(res,200,{...result,families:families(result)});
+     }
      return true;
     }finally{exportingSafe=false}
    }
-   if(req.method==='POST'&&['/api/idea/base-u1','/api/idea/base-u1/batch'].includes(url.pathname)){
-    const batch=url.pathname.endsWith('/batch');
-    const {model,member}=await body(req);
+   if(req.method==='POST'&&['/api/idea/base-u1','/api/idea/base-u1/batch','/api/idea/catalog','/api/idea/catalog/project','/api/idea/workspace'].includes(url.pathname)){
+    const catalog=url.pathname==='/api/idea/catalog',starter=url.pathname==='/api/idea/catalog/project';
+    const work=url.pathname==='/api/idea/workspace',batch=catalog||work||url.pathname.endsWith('/batch');
+    const {model,member,action}=await body(req);
     if(!batch&&typeof member!=='string')throw Error('Selecciona la columna que quieres exportar.');
+    if(work&&action==='saved'){
+     const inputs=await ideaInputs(model,model.basePlates?.map(item=>item.member));
+     send(res,200,await require('../idea/workspace').workspace({root,execute,powershell},inputs,action));return true;
+    }
     if(exportingBase)throw Error('Nexo ya está generando un archivo de IDEA.');
     exportingBase=true;
     try{
-     const plan=createStaticPlan(model);
-     const members=batch?model.basePlates?.map(item=>item.member):[member];
-     if(!members?.length)throw Error('Asigna una placa base a cada columna que quieras exportar.');
-     const job=await exportJob(plan,'IDEA');
-     const reportHash=crypto.createHash('sha256').update(await fs.readFile(path.join(job.folder,'report.json'))).digest('hex');
-     const inputs=members.map(id=>{
-      try{return {...buildBaseExport(model,plan,job.report,id),reportHash}}
-      catch(error){throw Error(batch?`${id}: ${error.message}`:error.message)}
-     });
+     if(catalog){send(res,200,await connectionCatalog(model));return true}
+     const inputs=await ideaInputs(model,batch?model.basePlates?.map(item=>item.member):[member]);
      const tools={root,execute,powershell};
+     if(work){
+      if(!['prepare','read','sheet','open','bulk','bulkPrepare','bulkRead'].includes(action))throw Error('Acción de carpeta desconocida.');
+      const openDirectory=dir=>new Promise((resolve,reject)=>{
+       const child=require('node:child_process').spawn(path.join(process.env.SystemRoot,'explorer.exe'),[dir],{stdio:'ignore',windowsHide:true});
+       child.once('error',reject);child.once('spawn',()=>{child.unref();resolve()});
+      });
+      send(res,200,await require('../idea/workspace').workspace({...tools,openDirectory},inputs,action,member));return true;
+     }
+     if(starter){
+      const result=await exportBase(tools,require('../idea/catalog').columnProject(inputs[0]));
+      if(result.manual)throw Error('Sin plaza local de IDEA. El catálogo sigue disponible.');
+      send(res,200,result);return true;
+     }
      const result=batch?{exports:await exportBaseBatch(tools,inputs)}:await exportBase(tools,inputs[0]);
      send(res,200,result);return true;
     }finally{exportingBase=false}
@@ -301,7 +409,7 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
    const ideaMatch=url.pathname.match(/^\/api\/idea\/base-u1\/([a-f0-9-]+)$/);
    if(req.method==='GET'&&ideaMatch&&validId(ideaMatch[1])){
     const data=await readBaseExport(root,ideaMatch[1]);
-    res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename="${outputName}"`,'Cache-Control':'no-store'});
+    res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename="Nexo-Connection.ideaCon"`,'Cache-Control':'no-store'});
     res.end(data);return true;
    }
    if(req.method==='GET'&&url.pathname==='/api/etabs/rebuild-projects'){
@@ -554,6 +662,7 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
     const model=input?.model,context=model?.analysis?.etabsRebuild,referenceId=context?.referenceId;
     if(!validId(referenceId))throw Error('Abre un .estruct preparado para el ensayo de reconstrucción.');
     if(dynamic&&(!Number.isInteger(input.modes)||input.modes<1||input.modes>200))throw Error('Solicita entre 1 y 200 modos.');
+    const site=dynamic&&model.project?.site?.seismic?require('./nec-spectrum').checkSite(model.project,input.spectrum,input.necDesign):null;
     const spectrum=dynamic&&input.spectrum!=null?prepareSpectrum(input.spectrum):null;
     const stabilityOnly=dynamic&&input.stabilityOnly===true;
     let necDesign=null;
@@ -573,7 +682,7 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
       const patterns=rows.map(row=>row.tokens).filter(row=>row[0]==='LOADPATTERN').map(row=>({
        id:JSON.parse(row[1]),type:JSON.parse(row[row.indexOf('TYPE')+1]),selfWeight:Number(row[row.indexOf('SELFWEIGHT')+1]??0)
       }));
-      necDesign=prepareNecDesign(input.necDesign,patterns);
+      necDesign=prepareNecDesign(input.necDesign,patterns,site?.importance);
       if(input.necDesign.cracked===true){
        if(!necDesign.applyAx||necDesign.driftClass!=='masonry')throw Error('El ensayo con los muros de ladrillo requiere Ax y el límite de mampostería.');
        necDesign.cracking=prepareEdificioFinalCracking(model);
@@ -706,10 +815,11 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
      else{const current=await find(t.instance.id);if(current.path!==t.instance.path||current.startedAt!==t.instance.startedAt)throw Error('La instancia cambió desde la revisión.');destination=['-UseEmptyInstance','-ProcessId',String(current.id),'-EtabsPath',current.path]}
      t.plan.execution={singleInstance:true,backupRequired:t.backupRequired};
      if(t.plan.static)t.plan.execution.reportIntegrity=SEALED_VALIDATION;
+     if(t.plan.static&&t.plan.floorSystem)t.plan.execution.floorReactions=true;
      const id=crypto.randomUUID(),folder=path.join(jobRoot(root),'ui-'+id),planPath=folder+'.plan.json';await fs.mkdir(path.dirname(folder),{recursive:true});await fs.writeFile(planPath,JSON.stringify(t.plan,null,2),{flag:'wx'});
      if(t.plan.static)await fs.writeFile(folder+'.input.json',JSON.stringify(t.model),{flag:'wx'});
      const job={id,status:'running',target:t.target,folder,sourceHash:t.plan.sourceHash,revision:t.plan.sourceRevision,createdAt:Date.now(),plan:t.plan};jobs.set(id,job);
-     command(['-Action','Transfer',...destination,'-PlanPath',planPath,'-OutputDirectory',folder])
+     command(['-Action','Transfer',...destination,...(t.plan.buildingSpectrum?.auto?['-NodePath',process.execPath]:[]),'-PlanPath',planPath,'-OutputDirectory',folder])
       .then(()=>finishJob(job)).catch(async e=>{if(!job.bridgeReport){try{await readBridgeReport(job)}catch{}}const failure=job.bridgeReport?.status==='failed'&&typeof job.bridgeReport.error==='string'?new Error(job.bridgeReport.error):e;await failJob(job,failure)}).finally(release);
      send(res,202,{id,status:'running'});return true;
     }catch(e){release();throw e}
@@ -722,10 +832,35 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
     if(match[2]==='html'){if(!j.report)throw Error('Informe aún no disponible.');res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Disposition':'attachment; filename="informe-estatico.html"','Cache-Control':'no-store'});res.end(renderReport(j.report));return true}
     if(match[2]==='report'){send(res,200,j.report||{status:j.status,error:j.error});return true}
     if(match[2]==='model'){if(j.status!=='passed'||!modelData)throw Error(j.error||'No hay modelo aprobado con integridad comprobada.');res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="nexo-geometria.edb"','Cache-Control':'no-store'});res.end(modelData);return true}
-    send(res,200,{id:j.id,status:j.status,progress:await progress(j),hasPreviousModel:!!j.report?.previousModelBackup,sourceHash:j.sourceHash,revision:j.revision,error:j.error,checks:j.report?.comparisons?.length,analysis:j.report?.staticResults,review:j.report?.review});return true;
+    send(res,200,{id:j.id,status:j.status,progress:await progress(j),hasPreviousModel:!!j.report?.previousModelBackup,sourceHash:j.sourceHash,revision:j.revision,error:j.error,checks:j.report?.comparisons?.length,analysis:j.report?.staticResults,buildingSpectrum:j.status==='passed'?buildingOutput(j):undefined,review:j.report?.review});return true;
    }
    send(res,404,{error:'Operación no disponible.'});
   }catch(e){send(res,400,{error:e.message})}return true;
  };
+ async function trialConnections(models,preview=false){
+  const trials=[];
+  for(const model of models){
+   const inputs=await ideaInputs(model,model.basePlates?.map(a=>a.member));
+   for(const input of inputs){
+    const candidate=input.preliminary?.family?require('../idea/catalog').reinforcedProject(input):input;
+    trials.push(candidate);
+   }
+  }
+  return require('../idea/trial').trialBatch({root,execute,powershell},trials,preview);
+ }
+ async function optimizeConnections(models,reference,preview=true){
+  const contexts=[];
+  for(const {model,foundation} of models){
+   const plan=createStaticPlan(model), job=await exportJob(plan,'IDEA');
+   const reportHash=crypto.createHash('sha256').update(await fs.readFile(path.join(job.folder,'report.json'))).digest('hex');
+   contexts.push({model,foundation,plan,job,reportHash});
+  }
+  return require('../idea/optimize-trial').optimizeConnections({root,execute,powershell},contexts,reference,preview);
+ }
+ async function integrateR4(model,options){
+  const plan=createStaticPlan(model),job=await exportJob(plan,'R4');
+  return require('./optimized-review').integrate({root,execute,powershell},model,plan,job,options);
+ }
+ return Object.assign(handle,{connectionCatalog,trialConnections,optimizeConnections,integrateR4});
 }
 module.exports={createService};

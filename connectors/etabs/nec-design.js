@@ -1,5 +1,6 @@
 'use strict';
-function prepareNecDesign(input,patterns){
+function prepareNecDesign(input,patterns,importance=1){
+ if(![1,1.3,1.5].includes(importance))throw Error('Importancia fuera de la tabla 6 de NEC-SE-DS.');
  if(!input||!['general','storage'].includes(input.occupancy)||!['regular','irregular'].includes(input.regularity))throw Error('Indica uso y regularidad para el ensayo NEC.');
  const {dead,live,r,phiP,phiE,taX,taY,pDeltaLive,applyAx=false,driftClass}=input;
  const names=new Map(patterns.map(p=>[p.id,p]));
@@ -12,6 +13,6 @@ function prepareNecDesign(input,patterns){
  if(![r,phiP,phiE,taX,taY].every(v=>Number.isFinite(v)&&v>0)||r<1||phiP>1||phiE>1||input.regularity==='regular'&&(phiP!==1||phiE!==1))throw Error('Revisa R, ΦP, ΦE y los períodos estáticos Ta por eje.');
  const weight=[...dead.map(pattern=>({pattern,factor:1})),...(input.occupancy==='storage'?live.map(pattern=>({pattern,factor:.25})):[])];
  const gravity=pDeltaLive===undefined?null:[...dead,...pDeltaLive].map(pattern=>({pattern,factor:1}));
- return {weight,gravity,applyAx,driftClass:driftClass??null,orthogonal:'SRSS',dynamicFactor:1/(r*phiP*phiE),minimumRatio:input.regularity==='regular'?.8:.85,ta:[taX,taY],occupancy:input.occupancy,regularity:input.regularity,r,phiP,phiE};
+ return {weight,gravity,applyAx,driftClass:driftClass??null,orthogonal:'SRSS',importance,dynamicFactor:importance/(r*phiP*phiE),minimumRatio:input.regularity==='regular'?.8:.85,ta:[taX,taY],occupancy:input.occupancy,regularity:input.regularity,r,phiP,phiE};
 }
 module.exports={prepareNecDesign};

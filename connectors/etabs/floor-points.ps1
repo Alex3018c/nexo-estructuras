@@ -2,11 +2,12 @@
 # sin conexión física, cargas, apoyos, masa ni resortes asignados, dentro del piso.
 function Confirm-FloorAuxiliaryPoints([string[]]$AllNames){
  $rows=[Collections.Generic.List[object]]::new();$used=@{}
+ $maxCenters=if($buildingSpectrum -and $plan.buildingSpectrum.PSObject.Properties['review']){9}else{1}
  foreach($node in $plan.nodes){Same 'Reopen.nodeExists' ($AllNames -ccontains $pointNames[$node.id]) $true;$x=0.0;$y=0.0;$z=0.0;Check ($sap.PointObj.GetCoordCartesian($pointNames[$node.id],[ref]$x,[ref]$y,[ref]$z,'Global')) 'Reopen.GetCoord';Near 'Reopen.x' $x $node.x;Near 'Reopen.y' $y $node.y;Near 'Reopen.z' $z $node.z}
  foreach($name in $AllNames){if($name -cin @($pointNames.Values)){continue}
   $special=$false;Check ($sap.PointObj.GetSpecialPoint($name,[ref]$special)) 'Auxiliary.GetSpecial';Same 'Auxiliary.special' $special $true
   $dn='';$option=[ETABSv1.eDiaphragmOption]::Disconnect;Check ($sap.PointObj.GetDiaphragm($name,[ref]$option,[ref]$dn)) 'Auxiliary.GetDiaphragm';Same 'Auxiliary.diaphragmOption' ($option.ToString()) 'DefinedDiaphragm'
-  $matches=@($plan.floorSystem.diaphragms|Where-Object {('NX_D_'+$_.id) -ceq $dn -and $_.rigid});if($matches.Count -ne 1 -or $used.ContainsKey($dn)){throw 'Punto auxiliar no compatible con un único diafragma rígido.'};$d=$matches[0];$used[$dn]=$true
+  $matches=@($plan.floorSystem.diaphragms|Where-Object {('NX_D_'+$_.id) -ceq $dn -and $_.rigid});if($matches.Count -ne 1 -or $used[$dn] -ge $maxCenters){throw 'Punto auxiliar no compatible con un único diafragma rígido.'};$d=$matches[0];$used[$dn]++
   $x=0.0;$y=0.0;$z=0.0;Check ($sap.PointObj.GetCoordCartesian($name,[ref]$x,[ref]$y,[ref]$z,'Global')) 'Auxiliary.GetCoord';Near 'Auxiliary.z' $z $d.z
   $dnodes=@($plan.nodes|Where-Object {$_.id -cin $d.nodes});$xs=@($dnodes|ForEach-Object {$_.x});$ys=@($dnodes|ForEach-Object {$_.y});Same 'Auxiliary.inFloor' ($x -ge (($xs|Measure-Object -Minimum).Minimum-1e-8) -and $x -le (($xs|Measure-Object -Maximum).Maximum+1e-8) -and $y -ge (($ys|Measure-Object -Minimum).Minimum-1e-8) -and $y -le (($ys|Measure-Object -Maximum).Maximum+1e-8)) $true
   $count=0;[int[]]$types=@();[string[]]$objects=@();[int[]]$numbers=@();Check ($sap.PointObj.GetConnectivity($name,[ref]$count,[ref]$types,[ref]$objects,[ref]$numbers)) 'Auxiliary.GetConnectivity';Near 'Auxiliary.connectivity' $count 0 0

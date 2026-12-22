@@ -32,9 +32,9 @@ foreach($l in $static.loads){
 foreach($l in $static.loads){
  $count=0;[string[]]$names=@();[string[]]$patterns=@();[string[]]$csys=@()
  if($l.type -eq 'nodal'){
-  [int[]]$step=@();[double[]]$f1=@();[double[]]$f2=@();[double[]]$f3=@();[double[]]$m1=@();[double[]]$m2=@();[double[]]$m3=@()
-  Check ($sap.PointObj.GetLoadForce($pointNames[$l.target],[ref]$count,[ref]$names,[ref]$patterns,[ref]$step,[ref]$csys,[ref]$f1,[ref]$f2,[ref]$f3,[ref]$m1,[ref]$m2,[ref]$m3,[ETABSv1.eItemType]::Objects)) 'GetLoadForce'
-  $indices=@(0..($count-1) | Where-Object {$patterns[$_] -eq ('NX_P_'+$l.pattern)});if($indices.Count -ne 1){throw 'Asignación nodal no unívoca.'};$i=$indices[0];Same 'nodal.CSys' $csys[$i] 'Global';$actual=@($f1[$i],$f2[$i],$f3[$i],$m1[$i],$m2[$i],$m3[$i]);for($j=0;$j -lt 6;$j++){Near ($l.target+'.load.'+$j) $actual[$j] $l.vector[$j]}
+  [int[]]$step=@();[double[]]$nodalForce1=@();[double[]]$nodalForce2=@();[double[]]$nodalForce3=@();[double[]]$m1=@();[double[]]$m2=@();[double[]]$m3=@()
+  Check ($sap.PointObj.GetLoadForce($pointNames[$l.target],[ref]$count,[ref]$names,[ref]$patterns,[ref]$step,[ref]$csys,[ref]$nodalForce1,[ref]$nodalForce2,[ref]$nodalForce3,[ref]$m1,[ref]$m2,[ref]$m3,[ETABSv1.eItemType]::Objects)) 'GetLoadForce'
+  $indices=@(0..($count-1) | Where-Object {$patterns[$_] -eq ('NX_P_'+$l.pattern)});if($indices.Count -ne 1){throw 'Asignación nodal no unívoca.'};$i=$indices[0];Same 'nodal.CSys' $csys[$i] 'Global';$actual=@($nodalForce1[$i],$nodalForce2[$i],$nodalForce3[$i],$m1[$i],$m2[$i],$m3[$i]);for($j=0;$j -lt 6;$j++){Near ($l.target+'.load.'+$j) $actual[$j] $l.vector[$j]}
  }else{
   [int[]]$types=@();[int[]]$dirs=@();[double[]]$rd1=@();[double[]]$rd2=@();[double[]]$d1=@();[double[]]$d2=@();[double[]]$v1=@();[double[]]$v2=@()
   Check ($sap.FrameObj.GetLoadDistributed($frameNames[$l.target],[ref]$count,[ref]$names,[ref]$patterns,[ref]$types,[ref]$csys,[ref]$dirs,[ref]$rd1,[ref]$rd2,[ref]$d1,[ref]$d2,[ref]$v1,[ref]$v2,[ETABSv1.eItemType]::Objects)) 'GetLoadDistributed'
@@ -45,11 +45,18 @@ foreach($l in $static.loads){
 }
 . (Join-Path $PSScriptRoot 'static-cases.ps1')
 foreach($c in $static.combinations){$name='NX_B_'+$c.id;Check ($sap.RespCombo.Add($name,0)) 'RespCombo.Add';foreach($t in $c.terms){$kind=[ETABSv1.eCNameType]::LoadCase;Check ($sap.RespCombo.SetCaseList($name,[ref]$kind,('NX_C_'+$t.case),$t.factor)) 'RespCombo.SetCaseList'}}
+$buildingSpectrum=$null -ne $plan.PSObject.Properties['buildingSpectrum']
+if($buildingSpectrum){
+ . (Join-Path $PSScriptRoot 'building-spectrum.ps1')
+ Set-BuildingSpectrum $plan.buildingSpectrum
+}
 Check ($sap.File.Save($report.modelFile)) 'SaveBeforeAnalysis'
 foreach($combo in $static.combinations){$comboCount=0;[ETABSv1.eCNameType[]]$comboTypes=@();[string[]]$comboNames=@();[double[]]$comboFactors=@();Check ($sap.RespCombo.GetCaseList(('NX_B_'+$combo.id),[ref]$comboCount,[ref]$comboTypes,[ref]$comboNames,[ref]$comboFactors)) 'RespCombo.GetCaseList';Near 'combo.termCount' $comboCount $combo.terms.Count 0;for($ci=0;$ci -lt $comboCount;$ci++){Same 'combo.type' ($comboTypes[$ci].ToString()) 'LoadCase';Same 'combo.case' $comboNames[$ci] ('NX_C_'+$combo.terms[$ci].case);Near 'combo.factor' $comboFactors[$ci] $combo.terms[$ci].factor}}
 Check ($sap.Analyze.SetRunCaseFlag('', $false,$true)) 'DisableAllCases'
 foreach($c in $static.cases){Check ($sap.Analyze.SetRunCaseFlag(('NX_C_'+$c.id),$true,$false)) 'SelectStaticCase'}
+if($buildingSpectrum){Enable-BuildingSpectrum $plan.buildingSpectrum}
 Check ($sap.Analyze.RunAnalysis()) 'RunAnalysis'
+if($buildingSpectrum){$report.buildingSpectrum=Invoke-BuildingScaling $plan.buildingSpectrum $report.modelFile}
 $n=0;[string[]]$caseNames=@();[int[]]$caseStatuses=@();Check ($sap.Analyze.GetCaseStatus([ref]$n,[ref]$caseNames,[ref]$caseStatuses)) 'GetCaseStatus'
 foreach($finishedCase in $static.cases){Assert-CaseFinished ('NX_C_'+$finishedCase.id) $caseNames $caseStatuses}
 if($nlReadback.Count){$logPath=[IO.Path]::ChangeExtension($report.modelFile,'LOG');if(!(Test-Path -LiteralPath $logPath -PathType Leaf)){throw 'No hay registro del solver para verificar la rigidez tangente final.'};$pdNames=@($nlReadback | ForEach-Object {'NX_C_'+$_.case});$stabilityRows=@(Read-BasicStability (Get-Content -LiteralPath $logPath -Raw) $pdNames);$report.stabilityScreen=[ordered]@{scope='solver_negative_tangent_stiffness_check_only';source='ETABS LOG';cases=$stabilityRows;designReady=$false};if(@($stabilityRows | Where-Object {$_.negativeStiffnessEigenvalues -gt 0}).Count){throw 'ETABS detectó rigidez tangente negativa. Se rechaza el resultado de segundo orden.'}}

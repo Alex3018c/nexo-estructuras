@@ -10,6 +10,7 @@ param(
   [int]$ProcessId=0,
   [switch]$UseEmptyInstance,
   [switch]$UseExistingInstance,
+  [string]$NodePath,
   [string]$PlanPath,
   [string]$OutputDirectory,
   [string]$ExpectedInstallationIdentity,
@@ -128,6 +129,10 @@ try{
   $report.originalProcessIds=$before
   $sap=$api.SapModel;$version='';$vn=0.0;Check ($sap.GetVersion([ref]$version,[ref]$vn)) 'GetVersion';$report.apiVersion=$version
   if($version -ne '23.3.2'){throw 'Esta prueba solo fue preparada para ETABS 23.3.2.'}
+  if($plan.PSObject.Properties['floorMechanics']){
+    . (Join-Path $PSScriptRoot 'floor-coupons.ps1')
+    $report.floorCoupons=@(Invoke-FloorCoupons $sap $plan.floorMechanics.coupons $out)
+  }
   Check ($sap.InitializeNewModel([ETABSv1.eUnits]::kN_m_C)) 'InitializeNewModel'
   Check ($sap.File.NewBlank()) 'NewBlank'
   Check ($sap.SetPresentUnits([ETABSv1.eUnits]::kN_m_C)) 'SetPresentUnits'
@@ -139,14 +144,36 @@ try{
     $kind=if($m.type -eq 'steel'){[ETABSv1.eMatType]::Steel}else{[ETABSv1.eMatType]::Concrete}
     Check ($sap.PropMaterial.SetMaterial($m.id,$kind,-1,'Nexo: prueba geometrica sin diseno','')) "SetMaterial $($m.id)"
     Check ($sap.PropMaterial.SetMPIsotropic($m.id,[double]$m.E,[double]$m.poisson,[double]$m.thermal,0.0)) "SetMPIsotropic $($m.id)"
+    if($m.type -eq 'steel' -and $m.PSObject.Properties['fu']){
+      # Solo análisis elástico. Los campos esperados no representan factores sísmicos.
+      $fy=[double]$m.fy;$fu=[double]$m.fu
+      Check ($sap.PropMaterial.SetOSteel_1($m.id,$fy,$fu,$fy,$fu,0,0,.02,.1,.2,-.1,0.0)) 'SetOSteel_1'
+    }
     Check ($sap.PropMaterial.SetWeightAndMass($m.id,1,[double]$m.weight,0.0)) "SetWeightAndMass $($m.id)"
   }
   foreach($s in $plan.sections){
     switch($s.shape){
       'I' {Check ($sap.PropFrame.SetISection($s.id,$s.material,$s.depth,$s.width,$s.flangeThickness,$s.webThickness,$s.width,$s.flangeThickness,-1,'Nexo: geometria de prueba','')) "SetISection $($s.id)"}
       'RHS' {Check ($sap.PropFrame.SetTube_1($s.id,$s.material,$s.depth,$s.width,$s.thickness,$s.thickness,$s.cornerRadius,-1,'Nexo: radio ilustrativo 2t; sin diseno','')) "SetTube_1 $($s.id)"}
+      'ROUND' {Check ($sap.PropFrame.SetCircle($s.id,$s.material,$s.depth,-1,'Nexo','')) "SetCircle $($s.id)"}
+      'CHS' {Check ($sap.PropFrame.SetPipe($s.id,$s.material,$s.depth,$s.thickness,-1,'Nexo','')) "SetPipe $($s.id)"}
+      'U' {Check ($sap.PropFrame.SetChannel($s.id,$s.material,$s.depth,$s.width,$s.flangeThickness,$s.webThickness,-1,'Nexo','')) "SetChannel $($s.id)"}
+      'L' {Check ($sap.PropFrame.SetAngle($s.id,$s.material,$s.depth,$s.width,$s.flangeThickness,$s.webThickness,-1,'Nexo','')) "SetAngle $($s.id)"}
+      'C' {Check ($sap.PropFrame.SetColdC($s.id,$s.material,$s.depth,$s.width,$s.thickness,$s.radius,$s.lip,-1,'Nexo','')) "SetColdC $($s.id)"}
+      'Z' {Check ($sap.PropFrame.SetColdZ($s.id,$s.material,$s.depth,$s.width,$s.thickness,$s.radius,$s.lip,90.0,-1,'Nexo','')) "SetColdZ $($s.id)"}
+      'BUILT_I' {Check ($sap.PropFrame.SetISection($s.id,$s.material,$s.depth,$s.width,$s.flangeThickness,$s.webThickness,$s.bottomWidth,$s.bottomThickness,-1,'Nexo','')) "SetISection $($s.id)"}
       'RECT' {Check ($sap.PropFrame.SetRectangle($s.id,$s.material,$s.depth,$s.width,-1,'Nexo: geometria de prueba','')) "SetRectangle $($s.id)"}
       default {throw "Sección no soportada: $($s.shape)"}
+    }
+  }
+  if($plan.PSObject.Properties['rcBeams']){
+    $rc=$plan.rcBeams
+    Check ($sap.PropMaterial.SetMaterial($rc.steel,[ETABSv1.eMatType]::Rebar,-1,'Nexo','')) Rebar
+    Check ($sap.PropMaterial.SetMPIsotropic($rc.steel,($rc.Es*1000),0.3,0.000012,0.0)) RebarE
+    Check ($sap.PropMaterial.SetORebar($rc.steel,($rc.fy*1000),($rc.fu*1000),($rc.fy*1000),($rc.fu*1000),1,1,0.01,0.1,$false,0.0)) RebarFy
+    foreach($v in $rc.sections){
+      Check ($sap.PropMaterial.SetOConcrete($v.material,($v.fc*1000),$false,1.0,1,1,0.002,0.003,0.0,0.0,0.0)) ConcreteFc
+      Check ($sap.PropFrame.SetRebarBeam($v.id,$rc.steel,$rc.steel,($v.ct/1000),($v.cb/1000),0,0,0,0)) BeamCover
     }
   }
   $pointNames=@{};$frameNames=@{}
@@ -176,7 +203,7 @@ try{
   $count=0;[string[]]$names=@();Check ($sap.FrameObj.GetNameList([ref]$count,[ref]$names)) 'FrameObj.GetNameList';Near 'elementCount' $count $plan.elements.Count 0
   foreach($n in $plan.nodes){$x=0.0;$y=0.0;$z=0.0;$name=$pointNames[$n.id];Check ($sap.PointObj.GetCoordCartesian($name,[ref]$x,[ref]$y,[ref]$z,'Global')) 'GetCoordCartesian';Near ($n.id+'.x') $x $n.x;Near ($n.id+'.y') $y $n.y;Near ($n.id+'.z') $z $n.z;[bool[]]$r=@();Check ($sap.PointObj.GetRestraint($name,[ref]$r)) 'GetRestraint';Same ($n.id+'.restraint') ($r -join ',') ($n.restraint -join ',')}
   foreach($e in $plan.elements){$p1='';$p2='';$section='';$auto='';$name=$frameNames[$e.id];Check ($sap.FrameObj.GetPoints($name,[ref]$p1,[ref]$p2)) 'GetPoints';Check ($sap.FrameObj.GetSection($name,[ref]$section,[ref]$auto)) 'GetSection';Same ($e.id+'.start') $p1 $pointNames[$e.start];Same ($e.id+'.end') $p2 $pointNames[$e.end];Same ($e.id+'.section') $section $e.section}
-  foreach($m in $plan.materials){$elastic=0.0;$nu=0.0;$alpha=0.0;$g=0.0;Check ($sap.PropMaterial.GetMPIsotropic($m.id,[ref]$elastic,[ref]$nu,[ref]$alpha,[ref]$g,0.0)) 'GetMPIsotropic';Near ($m.id+'.E') $elastic $m.E 0.01;Near ($m.id+'.poisson') $nu $m.poisson}
+  foreach($m in $plan.materials){$elastic=0.0;$nu=0.0;$alpha=0.0;$g=0.0;Check ($sap.PropMaterial.GetMPIsotropic($m.id,[ref]$elastic,[ref]$nu,[ref]$alpha,[ref]$g,0.0)) 'GetMPIsotropic';Near ($m.id+'.E') $elastic $m.E 0.01;Near ($m.id+'.poisson') $nu $m.poisson;Near ($m.id+'.thermal') $alpha $m.thermal 1e-10}
   foreach($s in $plan.sections){
     $material='';$file='';$t3=0.0;$t2=0.0;$tf=0.0;$tw=0.0;$t2b=0.0;$tfb=0.0;$radius=0.0;$color=0;$notes='';$guid=''
     switch($s.shape){
@@ -184,11 +211,106 @@ try{
       'RHS' {Check ($sap.PropFrame.GetTube_1($s.id,[ref]$file,[ref]$material,[ref]$t3,[ref]$t2,[ref]$tf,[ref]$tw,[ref]$radius,[ref]$color,[ref]$notes,[ref]$guid)) 'GetTube_1';Near ($s.id+'.wall1') $tf $s.thickness;Near ($s.id+'.wall2') $tw $s.thickness;Near ($s.id+'.radius') $radius $s.cornerRadius}
       'RECT' {Check ($sap.PropFrame.GetRectangle($s.id,[ref]$file,[ref]$material,[ref]$t3,[ref]$t2,[ref]$color,[ref]$notes,[ref]$guid)) 'GetRectangle'}
     }
+    if($s.shape -in @('ROUND','CHS','L','U','C','Z','BUILT_I')){continue}
     Same ($s.id+'.material') $material $s.material;Near ($s.id+'.depth') $t3 $s.depth;Near ($s.id+'.width') $t2 $s.width
   }
   if($plan.PSObject.Properties.Name -contains 'static'){. (Join-Path $PSScriptRoot 'static-run.ps1')}
   Check ($sap.File.Save($report.modelFile)) 'File.Save'
   Check ($sap.File.OpenFile($report.modelFile)) 'File.OpenFile'
+  if($plan.PSObject.Properties['rcBeams']){
+    Check ($sap.SetPresentUnits([ETABSv1.eUnits]::kN_m_C)) BeamUnits
+    $f1=$f2=$f3=$f4=$f5=$f6=0.0;$ii=$jj=0;$flag=$false
+    Check ($sap.PropMaterial.GetORebar($rc.steel,[ref]$f1,[ref]$f2,[ref]$f3,[ref]$f4,[ref]$ii,[ref]$jj,[ref]$f5,[ref]$f6,[ref]$flag,0.0)) ReadRebar
+    Near 'beam.fy' $f1 ($rc.fy*1000);Near 'beam.fu' $f2 ($rc.fu*1000)
+    Check ($sap.PropMaterial.GetMPIsotropic($rc.steel,[ref]$f1,[ref]$f2,[ref]$f3,[ref]$f4,0.0)) ReadEs
+    Near 'beam.Es' $f1 ($rc.Es*1000) 0.001
+    foreach($v in $rc.sections){
+      $n1=$n2=''
+      Check ($sap.PropMaterial.GetOConcrete($v.material,[ref]$f1,[ref]$flag,[ref]$f2,[ref]$ii,[ref]$jj,[ref]$f3,[ref]$f4,[ref]$f5,[ref]$f6,0.0)) ReadFc
+      Near ($v.id+'.fc') $f1 ($v.fc*1000)
+      Check ($sap.PropFrame.GetRebarBeam($v.id,[ref]$n1,[ref]$n2,[ref]$f1,[ref]$f2,[ref]$f3,[ref]$f4,[ref]$f5,[ref]$f6)) ReadBeamCover
+      Same ($v.id+'.longitudinal') $n1 $rc.steel;Same ($v.id+'.tie') $n2 $rc.steel
+      Near ($v.id+'.ct') $f1 ($v.ct/1000);Near ($v.id+'.cb') $f2 ($v.cb/1000)
+    }
+    $report.rcBeams=$rc
+  }
+  if($plan.PSObject.Properties['static'] -and $readFloorSupports){
+    Check ($sap.SetPresentUnits([ETABSv1.eUnits]::kN_m_C)) 'Reopen.Units'
+    Check ($sap.Analyze.RunAnalysis()) 'Reopen.RunAnalysis'
+    if($buildingSpectrum -and !$hasSolidSlabs){$report.reopenedSpectrum=Read-BuildingSpectrum $plan.buildingSpectrum $report.buildingSpectrum.adjustments}
+    Confirm-ReopenedFloorSupports $srOutputs $srSupports
+  }
+  foreach($m in $plan.materials){
+    if($m.type -ne 'steel' -or !$m.PSObject.Properties['fu']){continue}
+    $yf=$uf=$ey=$eu=$a1=$a2=$a3=$slope=0.0;$curve=$hyst=0
+    Check ($sap.PropMaterial.GetOSteel_1($m.id,[ref]$yf,[ref]$uf,[ref]$ey,[ref]$eu,[ref]$curve,[ref]$hyst,[ref]$a1,[ref]$a2,[ref]$a3,[ref]$slope,0.0)) 'Reopen.GetOSteel_1'
+    Near ($m.id+'.Fy') $yf $m.fy 0.001
+    Near ($m.id+'.Fu') $uf $m.fu 0.001
+  }
+  # Verificar contra el EDB reabierto, no solo contra la definición en memoria.
+  foreach($s in $plan.sections){
+    $vdepth=$vwidth=$vwebThickness=$vflangeThickness=$vbottomWidth=$vbottomThickness=$vthickness=$vradius=$vlip=$vangle=0.0
+    $material='';$file='';$color=0;$notes='';$guid=''
+    switch($s.shape){
+      'ROUND' {
+        Check ($sap.PropFrame.GetCircle($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$color,[ref]$notes,[ref]$guid)) 'GetCircle'
+        Near ($s.id+'.depth') $vdepth $s.depth
+      }
+      'CHS' {
+        Check ($sap.PropFrame.GetPipe($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$vthickness,[ref]$color,[ref]$notes,[ref]$guid)) 'GetPipe'
+        Near ($s.id+'.depth') $vdepth $s.depth
+        Near ($s.id+'.thickness') $vthickness $s.thickness
+      }
+      'U' {
+        Check ($sap.PropFrame.GetChannel($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$vwidth,[ref]$vflangeThickness,[ref]$vwebThickness,[ref]$color,[ref]$notes,[ref]$guid)) 'GetChannel'
+        Near ($s.id+'.depth') $vdepth $s.depth
+        Near ($s.id+'.width') $vwidth $s.width
+        Near ($s.id+'.flangeThickness') $vflangeThickness $s.flangeThickness
+        Near ($s.id+'.webThickness') $vwebThickness $s.webThickness
+      }
+      'L' {
+        Check ($sap.PropFrame.GetAngle($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$vwidth,[ref]$vflangeThickness,[ref]$vwebThickness,[ref]$color,[ref]$notes,[ref]$guid)) 'GetAngle'
+        Near ($s.id+'.depth') $vdepth $s.depth
+        Near ($s.id+'.width') $vwidth $s.width
+        Near ($s.id+'.flangeThickness') $vflangeThickness $s.flangeThickness
+        Near ($s.id+'.webThickness') $vwebThickness $s.webThickness
+      }
+      'C' {
+        Check ($sap.PropFrame.GetColdC($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$vwidth,[ref]$vthickness,[ref]$vradius,[ref]$vlip,[ref]$color,[ref]$notes,[ref]$guid)) 'GetColdC'
+        Near ($s.id+'.depth') $vdepth $s.depth
+        Near ($s.id+'.width') $vwidth $s.width
+        Near ($s.id+'.thickness') $vthickness $s.thickness
+        Near ($s.id+'.radius') $vradius $s.radius
+        Near ($s.id+'.lip') $vlip $s.lip
+      }
+      'Z' {
+        Check ($sap.PropFrame.GetColdZ($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$vwidth,[ref]$vthickness,[ref]$vradius,[ref]$vlip,[ref]$vangle,[ref]$color,[ref]$notes,[ref]$guid)) 'GetColdZ'
+        Near ($s.id+'.depth') $vdepth $s.depth
+        Near ($s.id+'.width') $vwidth $s.width
+        Near ($s.id+'.thickness') $vthickness $s.thickness
+        Near ($s.id+'.radius') $vradius $s.radius
+        Near ($s.id+'.lip') $vlip $s.lip
+        Near ($s.id+'.angle') $vangle 90.0
+      }
+      'BUILT_I' {
+        Check ($sap.PropFrame.GetISection($s.id,[ref]$file,[ref]$material,[ref]$vdepth,[ref]$vwidth,[ref]$vflangeThickness,[ref]$vwebThickness,[ref]$vbottomWidth,[ref]$vbottomThickness,[ref]$color,[ref]$notes,[ref]$guid)) 'GetISection'
+        Near ($s.id+'.depth') $vdepth $s.depth
+        Near ($s.id+'.width') $vwidth $s.width
+        Near ($s.id+'.flangeThickness') $vflangeThickness $s.flangeThickness
+        Near ($s.id+'.webThickness') $vwebThickness $s.webThickness
+        Near ($s.id+'.bottomWidth') $vbottomWidth $s.bottomWidth
+        Near ($s.id+'.bottomThickness') $vbottomThickness $s.bottomThickness
+      }
+      default {continue}
+    }
+    if($s.shape -notin @('ROUND','CHS','L','U','C','Z','BUILT_I')){continue}
+    Same ($s.id+'.material') $material $s.material
+    $area=$as2=$as3=$torsion=$i22=$i33=$s22=$s33=$z22=$z33=$r22=$r33=0.0
+    Check ($sap.PropFrame.GetSectProps($s.id,[ref]$area,[ref]$as2,[ref]$as3,[ref]$torsion,[ref]$i22,[ref]$i33,[ref]$s22,[ref]$s33,[ref]$z22,[ref]$z33,[ref]$r22,[ref]$r33)) 'Reopen.GetSectProps'
+    if(!$report.Contains('profileAreas')){$report.profileAreas=@{}}
+    $report.profileAreas[$s.id]=$area
+    Near ($s.id+'.reopenedArea') $area $s.expectedArea ([Math]::Max(1e-10,1e-6*$s.expectedArea))
+  }
   $pointCount=0;[string[]]$pointList=@();Check ($sap.PointObj.GetNameList([ref]$pointCount,[ref]$pointList)) 'Reopen.PointObj.GetNameList'
   $frameCount=0;[string[]]$frameList=@();Check ($sap.FrameObj.GetNameList([ref]$frameCount,[ref]$frameList)) 'Reopen.FrameObj.GetNameList'
   if($plan.PSObject.Properties.Name -contains 'floorSystem'){. (Join-Path $PSScriptRoot 'floor-points.ps1');$report.auxiliaryPoints=Confirm-FloorAuxiliaryPoints $pointList;$expectedPointCount=$plan.nodes.Count+$report.auxiliaryPoints.Count}else{$expectedPointCount=$plan.nodes.Count}

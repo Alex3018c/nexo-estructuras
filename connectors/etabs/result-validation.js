@@ -6,12 +6,13 @@ const {cross}=require('./static-plan');
 const MODEL='nexo-geometria.edb',VALIDATION_VERSION='0.1',SEALED_VALIDATION='0.2';
 const sha256=data=>crypto.createHash('sha256').update(data).digest('hex');
 const sealedPlan=plan=>plan.execution?.reportIntegrity===SEALED_VALIDATION;
-const supportNodes=plan=>plan.floorSystem?[]:plan.nodes.filter(n=>n.restraint.includes(true)||n.springs?.some(v=>v>0));
+const supportNodes=plan=>plan.floorSystem&&!plan.execution?.floorReactions?[]:plan.nodes.filter(n=>n.restraint.includes(true)||n.springs?.some(v=>v>0));
 const vector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 
 function verifySupportReactions(report,plan){
  const nodes=supportNodes(plan),byId=new Map(nodes.map(n=>[n.id,n]));
  if(!nodes.length)return;
+ if(byId.size!==nodes.length)throw Error('Identificador de apoyo ambiguo.');
  const groups=[['case',report.staticResults.cases],['combination',report.staticResults.combinations]];
  for(const [kind,rows] of groups){
   const expected=plan.static.outputRequests.filter(r=>r.kind===kind);
@@ -27,6 +28,17 @@ function verifySupportReactions(report,plan){
    if(!Array.isArray(reactions)||reactions.length!==nodes.length||new Set(reactions.map(r=>r.node)).size!==nodes.length||
     ![row.reference,row.reaction,row.reactionMoment].every(vector)){
     throw Error('Reacciones por apoyo incompletas o repetidas: '+request.id);
+   }
+   if(plan.floorSystem){
+    const reopened=row.reopenedSupportReactions;
+    if(!Array.isArray(reopened)||reopened.length!==nodes.length)throw Error('Faltan reacciones al reabrir el EDB.');
+    const after=new Map(reopened.map(r=>[r.node,r]));
+    for(const before of reactions){
+     const other=after.get(before.node);
+     if(!other||!['force','moment'].every(field=>vector(before[field])&&vector(other[field])&&
+       before[field].every((v,i)=>Math.abs(v-other[field][i])<=1e-6)))
+      throw Error('Reacción ambigua o distinta al reabrir el EDB en '+before.node+' · '+request.id);
+    }
    }
    const force=[0,0,0],moment=[0,0,0];
    for(const reaction of reactions){
@@ -77,6 +89,8 @@ async function verifyStaticSeal(folder,report,plan){
 }
 
 function validateCalculation(report,plan){
+ if(plan.floorMechanics)require('./floor-mechanics').check(plan,report);
+ if(plan.buildingSpectrum)require('./building-spectrum').verifyBuildingSpectrum(report,plan);
  if(report?.status!=='passed'||report.sourceHash!==plan.sourceHash||!/^[a-f0-9]{64}$/.test(report.sourceHash)||plan.static&&report.staticResults?.status!=='passed')throw Error('Informe de cálculo incompatible.');
  if(!Array.isArray(report.comparisons)||!report.comparisons.length||!report.comparisons.every(c=>c.pass===true))throw Error('Hay controles de cálculo ausentes o no coincidentes.');
 }

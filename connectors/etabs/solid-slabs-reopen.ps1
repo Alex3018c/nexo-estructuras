@@ -5,7 +5,9 @@ $originalResults=$report.staticResults
 if($sap.GetModelIsLocked()){Check ($sap.SetModelIsLocked($false)) 'Shell.ReopenUnlock'}
 Check ($sap.Analyze.SetRunCaseFlag('',$false,$true)) 'Shell.ReopenDisableCases'
 foreach($analysis in $static.cases){Check ($sap.Analyze.SetRunCaseFlag(('NX_C_'+$analysis.id),$true,$false)) 'Shell.ReopenEnableCase'}
+if($buildingSpectrum){Enable-BuildingSpectrum $plan.buildingSpectrum -Reopen}
 Check ($sap.Analyze.RunAnalysis()) 'Shell.ReopenRunAnalysis'
+if($buildingSpectrum){$report.reopenedSpectrum=Read-BuildingSpectrum $plan.buildingSpectrum $report.buildingSpectrum.adjustments}
 $n=0;[string[]]$caseNames=@();[int[]]$caseStatuses=@()
 Check ($sap.Analyze.GetCaseStatus([ref]$n,[ref]$caseNames,[ref]$caseStatuses)) 'Shell.ReopenCaseStatus'
 foreach($analysis in $static.cases){Assert-CaseFinished ('NX_C_'+$analysis.id) $caseNames $caseStatuses}
