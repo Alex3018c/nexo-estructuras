@@ -20,11 +20,21 @@
   }
 
   /** Una modificación se aplica a una copia; si falla la validación, nada cambia. */
+  // Las opciones de revisión viajan con el archivo, fuera de las entradas de ETABS.
+  function unpack(input){
+    const m=migrate(input),inputs=m.reviewInputs??{};
+    if(typeof inputs!=='object'||Array.isArray(inputs)||Object.values(inputs).some(group=>
+      !group||typeof group!=='object'||Array.isArray(group)||Object.values(group).some(v=>!['string','boolean'].includes(typeof v))))
+      throw Error('Parámetros de revisión inválidos.');
+    delete m.reviewInputs;
+    return {m,inputs};
+  }
   class Session{
-    constructor(input){this.current=migrate(input);this.past=[];this.future=[];this.counter=this.current.metadata.revision;this.saved=JSON.stringify(this.current);this.generation=0;}
-    get dirty(){return JSON.stringify(this.current)!==this.saved}
-    reset(input,{unsaved=false}={}){const m=migrate(input);this.current=m;this.past=[];this.future=[];this.counter=m.metadata.revision;this.saved=unsaved?'':JSON.stringify(m);this.generation++;return m}
-    markSaved(){this.saved=JSON.stringify(this.current)}
+    constructor(input){const {m,inputs}=unpack(input);this.inputs=inputs;this.savedInputs=JSON.stringify(inputs);this.current=m;this.past=[];this.future=[];this.counter=this.current.metadata.revision;this.saved=JSON.stringify(this.current);this.generation=0;}
+    fileModel(){return Object.keys(this.inputs).length?{...this.current,reviewInputs:clone(this.inputs)}:this.current}
+    get dirty(){return JSON.stringify(this.current)!==this.saved||JSON.stringify(this.inputs)!==this.savedInputs}
+    reset(input,{unsaved=false}={}){const {m,inputs}=unpack(input);this.inputs=inputs;this.savedInputs=JSON.stringify(inputs);this.current=m;this.past=[];this.future=[];this.counter=m.metadata.revision;this.saved=unsaved?'':JSON.stringify(m);this.generation++;return m}
+    markSaved(){this.savedInputs=JSON.stringify(this.inputs);this.saved=JSON.stringify(this.current)}
     revise(m){this.counter++;m.metadata={...m.metadata,revision:this.counter,updatedAt:stamp(),resultsValid:false};m.review={...m.review,status:'draft'};return M.assertModel(m)}
     change(label,fn){const next=clone(this.current);fn(next);M.assertModel(next);if(JSON.stringify(next)===JSON.stringify(this.current))return false;const revised=this.revise(next);this.past.push({label,model:clone(this.current)});if(this.past.length>60)this.past.shift();this.future=[];this.current=revised;return true}
     undo(){if(!this.past.length)return false;const entry=this.past.pop();this.future.push({label:entry.label,model:clone(this.current)});this.current=this.revise(entry.model);return true}
@@ -52,7 +62,7 @@
       list[i]=clone(value);
     }else list.push(clone(value));
   }
-  const APP_VERSION='0.27.0';
+  const APP_VERSION='0.28.0';
   function projectFilename(model,suffix='.estruct'){
     const clean=model.project.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
     let name=Array.from(clean).slice(0,84).join('').replace(/[ .]+$/,'')||'Proyecto';
@@ -60,7 +70,7 @@
     return name+'-r'+model.metadata.revision+suffix;
   }
   const RECOVERY_KEY='nexo.recovery.v1';
-  /** La recuperación contiene solo el modelo, nunca la cámara o el historial. Errores visibles al llamador. */
+  /** La recuperación contiene el archivo de proyecto con sus parámetros, sin cámara ni historial. Errores visibles al llamador. */
   function persist(storage,model,dirty){M.assertModel(model);storage.setItem(RECOVERY_KEY,JSON.stringify({application:APP_VERSION,savedAt:stamp(),dirty,model}))}
   function recover(storage){const raw=storage.getItem(RECOVERY_KEY);if(raw===null)return null;const item=JSON.parse(raw);if(!item||typeof item.dirty!=='boolean'||typeof item.savedAt!=='string')throw new Error('La copia local no tiene un formato válido.');return {...item,model:migrate(item.model)}}
   const api={Session,migrate,remove,upsert,projectFilename,persist,recover,RECOVERY_KEY,clone};if(typeof module!=='undefined')module.exports=api;else root.NexoSession=api;

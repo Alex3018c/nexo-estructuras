@@ -102,7 +102,7 @@ function healthRow(key,title,state,detail,action,stage,target,ready=false){
 function soilProgress(){
  const current=soilGeneration===session.generation;
  const key=JSON.stringify(model);
- const draft=current||soilModel===key?$('#sizeFootings').checked:soilDrafts.get(key)?.get('sizeFootings');
+ const draft=current||soilModel===key||session.inputs?$('#sizeFootings').checked:soilDrafts.get(key)?.get('sizeFootings');
  if(current&&soilModel===key){
   if($('#safeRun').dataset.busy)return 'Operación en curso.';
   if(safeResultKey)return $('#safeComparison').hidden?'Transferencia verificada en esta pestaña.':'Análisis en esta pestaña. Consulta las comprobaciones.';
@@ -186,8 +186,8 @@ function selectSoilDraft(){
  if(soilGeneration!==session.generation){
   const fields=Array.from(form.elements).filter(el=>el.id&&['INPUT','SELECT'].includes(el.tagName));
   const prop=el=>el.type==='checkbox'?'checked':'value';
-  if(soilModel)soilDrafts.set(soilModel,new Map(fields.map(el=>[el.id,el[prop(el)]])));
-  const draft=soilDrafts.get(key);
+  if(!session.inputs&&soilModel)soilDrafts.set(soilModel,new Map(fields.map(el=>[el.id,el[prop(el)]])));
+  const draft=session.inputs?new Map(Object.entries(session.inputs.safe||{})):soilDrafts.get(key);
   form.reset();
   for(const el of fields)if(draft?.has(el.id))el[prop(el)]=draft.get(el.id);
   soilDrafts.delete(key);
@@ -203,10 +203,13 @@ function safeInput(){
  if(!$('#sizeFootings').checked)return {model};
  const read=k=>Number($('#soil_'+k).value);
  return {model,soil:{source:$('#soilSource').value,
-  ...($('#safeReinforce').checked?{design:{aggregate:read('aggregate'),divisor:read('divisor')||1000,
+  ...($('#safeFixedPedestal').checked?{fixedPedestal:true}:{}),
+  ...($('#soil_side').value?{fixedSide:read('side')}:{}),
+  ...($('#safeReinforce').checked&&$('#safeFixed').checked?{fixedThickness:true}:{}),
+  ...($('#safeReinforce').checked?{design:{aggregate:read('aggregate'),...($('#soil_divisor').value==='manual'?{manualDivisor:true,divisor:read('customDivisor')}:{divisor:read('divisor')||1000}),
    ...($('#soil_ultimate').value||$('#soil_removed').value?{bearing:{ultimate:read('ultimate'),
     removed:$('#soil_removed').value===''?null:read('removed')}}:{}),
-   ...($('#safeUnitWeight').checked?{weightFactor:1}:{deadCase:$('#safeDead').value.trim()})}}:{}),
+   ...($('#safeUnitWeight').checked?{weightFactor:read('weightFactor')}:{deadCase:$('#safeDead').value.trim()})}}:{}),
   ...($('#soil_settlementLimit').value?{settlementLimit:read('settlementLimit')}:{}),allowable:read('allowable'),modulus:read('modulus'),
   gamma:read('gamma'),thickness:read('thickness'),fallback:{width:read('width'),depth:read('depth'),height:read('height')}}};
 }
@@ -293,7 +296,7 @@ function renderFootingSketch(design){
      Array.isArray(t.schedule)&&t.schedule.length
       ?'Estribos '+t.schedule.map(v=>'Ø'+v.diameter+' a '+v.z).join(', ')+' desde la junta · paso máximo '+t.pitch+' · grapas por nivel '+(t.xs.length+t.ys.length)
       :'Detalle de estribos no disponible en esta versión del resultado. Vuelve a generar el armado antes de usarlo.',
-     'Cortante combinado / capacidad de estribos '+t.shear.toFixed(2)+' / '+t.capacity.toFixed(2)+' kN · libre a pernos '+(t.clearance==null?'sin verificar':t.clearance.toFixed(2)),
+     'Cortante combinado / capacidad de estribos '+t.shear.toFixed(2)+' / '+t.capacity.toFixed(2)+' kN · libre a pernos tras reserva de '+(t.reserve||0)+' mm · '+(t.clearance==null?'sin verificar':t.clearance.toFixed(2)),
      'Flexocompresión biaxial · '+pm.checks.length+' comprobaciones · '+w.id+' · '+w.location+' · D/C '+(w.ratio==null?'fuera de rango':w.ratio.toFixed(3)),
      'P '+w.P.toFixed(2)+' kN · Mx '+w.mx.toFixed(2)+' · My '+w.my.toFixed(2)+' kN·m'
     ]:['Empalme en contacto · clase B '+l.tension+' · compresión '+l.compression+' · adoptar '+l.required+' de '+l.available+' disponibles']),
@@ -336,7 +339,9 @@ function renderSafeDesign(design){
   const alt=s.native.alternatives;
   for(const r of alt.cases){
    const status=r.ratio===null?'Sin cálculo':!r.ok?'Revisar':alt.matches.includes(r.mode)?'Coincide con automático':'Calculado';
-   add(perimeters,[s.base,'SAFE · '+label(r.mode),r.perimeter?.toFixed(4)??'—',r.ratio?.toFixed(4)??'—',r.id||'—',status]);
+   const delta=s.sensitivity.perimeters?.find(c=>c.mode===r.mode);
+   const change=Number.isFinite(delta?.change)?' · Δ tras ajuste local '+(100*delta.change).toFixed(2)+' %':'';
+   add(perimeters,[s.base,'SAFE · '+label(r.mode),r.perimeter?.toFixed(4)??'—',r.ratio?.toFixed(4)??'—',r.id||'—',status+change]);
   }
   for(const r of s.open)add(perimeters,[s.base,'Nexo · '+label(r.location),r.perimeter.toFixed(4),r.ratio.toFixed(4),r.id,
    r.ratio>1?'Revisar':'Máximo de cuatro orientaciones']);
@@ -364,6 +369,16 @@ function showMaterials(result){
  const opt=result.optimization;
  $('#safeMaterials').hidden=!opt;
  if(!opt)return;
+ const familyRows=$('#safeFamilyRows');
+ familyRows.replaceChildren();
+ $('#safeFamilyPanel').hidden=!result.families?.length;
+ for(const item of result.families||[]){
+  const row=familyRows.insertRow();
+  const cells=[item.base,...['Z','P','B','M','J'].map(k=>item.codes[k]||'—'),
+   item.side?item.side+' × '+item.thickness:'—',item.bars?item.bars+' Ø'+item.diameter:'—',
+   item.assumed?'Pedestal supuesto':item.review?'Revisar':result.design?'Con análisis SAFE':'Preliminar'];
+  for(const value of cells)row.insertCell().textContent=value;
+ }
  const {baseline,selected,candidates,actual}=opt,values=actual||selected;
  const saving=key=>(100*(1-values[key]/baseline[key])).toFixed(1)+' %';
  $('#safeSavings').textContent=(actual?'Tras el análisis de SAFE':'Estimación previa')+' · '+values.concrete.toFixed(2)+' m³ y '+values.steel.toFixed(1)+' kg. Ahorro frente a '+baseline.cm+' cm · hormigón '+saving('concrete')+' · acero '+saving('steel');
@@ -377,9 +392,39 @@ function showMaterials(result){
  for(const [i,c] of candidates.entries())add((i?'Recta':'Referencia')+(c.cm===selected.cm&&c.straight===selected.straight?' · elegida':''),c.cm,c);
  if(actual)add('Final',Math.round(result.soil.thickness*100),actual);
  const d=result.differential,w=d?.worst;
- $('#safeDifferential').textContent=w?'Asiento diferencial inmediato · '+w.bases.join(' / ')+' · '+w.id+' · '+w.delta.toFixed(3)+' de '+w.limit.toFixed(3)+' mm (L/'+d.divisor+') · '+(d.ok?'Dentro del límite':'Revisar'):'El asiento diferencial inmediato se compara entre centros de apoyos bajo la misma combinación.';
+ $('#safeDifferential').textContent=w?'Asiento diferencial inmediato · '+w.bases.join(' / ')+' · '+w.id+' · '+w.delta.toFixed(3)+' de '+w.limit.toFixed(3)+' mm (L/'+d.divisor+(d.manual?' manual':'')+') · '+(d.ok?'Dentro del límite':'Revisar'):'El asiento diferencial inmediato se compara entre centros de apoyos bajo la misma combinación.';
+}
+function showIntegral(result){
+ const report=result.integral,button=$('#safeReport');
+ $('#safeIntegral').hidden=!report;
+ button.onclick=null;
+ if(!report)return;
+ const {meshes,limit,rows,pending,grids}=report;
+ const gridLabel=grids?grids.map(g=>g.base+' '+g.initial+' → '+g.divisions+' divisiones por lado ('+g.stepMM.toFixed(2)+' mm)').join(' · '):
+  meshes.map(m=>Math.round(m*1000)).join(' → ')+' mm';
+ const peak=key=>Math.max(...result.balances.map(r=>Math.abs(r[key]))).toFixed(5);
+ $('#safeBalance').textContent=(result.converged?'Cotejos dentro de los límites del ensayo. ':'Revisión pendiente. ')+
+  'Geometría cotejada en ambas mallas · '+gridLabel+' · Umbral de servicio '+(limit*100)+' %. '+
+  'Residuos máximos finales en '+result.balances.length+' combinaciones · FZ '+peak('FZ')+' kN · MX '+peak('MX')+' · MY '+peak('MY')+' kN·m.';
+ $('#safePending').textContent=pending.map(v=>v.base+' · '+v.warnings.join(' ')).join(' ');
+ const body=$('#safeSensitivity');
+ body.replaceChildren();
+ for(const r of rows){
+  const tr=body.insertRow();
+  for(const value of [r.base,r.id,...[r.pressure,r.settlement].map(v=>(v*100).toFixed(2)+' %'),r.stable?'Estable':'Revisar']){
+   tr.insertCell().textContent=value;
+  }
+ }
+ const generation=session.generation;
+ button.onclick=()=>{
+  const payload=safeInput();
+  if(generation!==session.generation||safeResultKey!==JSON.stringify(payload))return;
+  const json=JSON.stringify(result,(k,v)=>['file','proof','fdb'].includes(k)?undefined:v,2);
+  download(NexoSession.projectFilename(payload.model,'-Validacion-SAFE.json'),json,'application/json');
+ };
 }
 function showAnalysis(result){
+ showIntegral(result);
  showMaterials(result);
  const incomplete=result.design?.some(s=>!s.detail?.layers||!s.native?.alternatives||!s.sensitivity);
  renderSafeDesign(!incomplete&&result.design?.length?result.design:null);
@@ -390,9 +435,9 @@ function showAnalysis(result){
  const first=result.iterations[0].rows;
  const body=$('#safeComparisonRows');
  body.replaceChildren();
- const meshes=result.iterations.map(i=>Number.isFinite(i.mesh)?Math.round(i.mesh*1000):'—');
+ const meshes=result.iterations.map(i=>i.localMesh?'local':Number.isFinite(i.mesh)?Math.round(i.mesh*1000):'—');
  const changes=result.iterations.flatMap((step,index)=>step.punchChanges?.length&&index?
-  [meshes[index-1]+' → '+meshes[index]+' mm ('+step.punchChanges.map(p=>p.base+' '+(p.change*100).toFixed(2)+' %').join(', ')+')']:[]);
+  [(step.localMesh?'Comparación por apoyo':meshes[index-1]+' → '+meshes[index]+' mm')+' ('+step.punchChanges.map(p=>p.base+' '+(p.change*100).toFixed(2)+' %').join(', ')+')']:[]);
  $('#safeIterations').textContent=result.iterations.length+' análisis · Mallas en mm '+meshes.join(' → ')+
   ' · Límite de asiento '+result.soil.settlementLimit+' mm · '+result.soil.source+
   (changes.length?' · Variación de punzonamiento entre mallas · '+changes.join(' · '):'');
@@ -406,6 +451,7 @@ function showAnalysis(result){
  }
 }
 function invalidateSoil(){
+ globalThis.supportCenter?.invalidateSafe();
  $('#baseProposal').hidden=true;
  globalThis.foundationViewer?.invalidate();
  $('#safeMaterials').hidden=true;
@@ -421,11 +467,13 @@ function toggleDesign(){
  const enable=$('#safeReinforce').checked;
  $('#safeStrengthFields').hidden=!enable;
  $('#weightNotice').hidden=enable;
- $('#soil_thickness').disabled=enable;
+ $('#soil_thickness').disabled=enable&&!$('#safeFixed').checked;
+ $('#soil_customDivisor').hidden=$('#soil_divisor').value!=='manual';
  $('#soil_aggregate').disabled=!enable;
  $('#safeDead').disabled=$('#safeUnitWeight').checked;
+ $('#safeWeightRow').hidden=!$('#safeUnitWeight').checked;
 }
-$('#safeReinforce').onchange=toggleDesign;
+$('#soil_divisor').onchange=$('#safeFixed').onchange=$('#safeReinforce').onchange=toggleDesign;
 $('#safeUnitWeight').onchange=toggleDesign;
 $('#safeSoil').oninput=invalidateSoil;
 $('#soilReset').onclick=()=>{
@@ -494,6 +542,7 @@ async function previewSafe(){
   showFootings(preview.supports);
   showMaterials(preview);
   safePreviewKey=snapshot;
+  globalThis.supportCenter?.receive(preview,false,snapshot,generation);
   globalThis.foundationViewer?.receive(preview,false);
   if(payload.soil)globalThis.designDesk?.go('safe','proposal');
   status.textContent=preview.combinations+' combinaciones disponibles.'+(payload.soil?.design?' Espesor preliminar de '+Math.round(preview.supports[0].footing.thickness*100)+' cm. Se verificará con SAFE.':'');
@@ -502,15 +551,16 @@ async function previewSafe(){
  finally{delete button.dataset.busy;$('#soilFields').disabled=false;$('#sizeFootings').disabled=false}
 };
 $('#optimizeBases').onclick=async()=>{
+ const compareFamilies=$('#compareBaseFamilies').checked;
  const payload=safeInput(),key=JSON.stringify(payload),generation=session.generation;
  const status=$('#safeStatus'),button=$('#optimizeBases'),apply=$('#applyBases');
  if($('#safeRun').dataset.busy||button.disabled)return;
  invalidateSoil();
  button.disabled=true;
  status.textContent='Comparando placas, anclajes y armado con las reacciones verificadas…';
- const stale=()=>generation!==session.generation||key!==JSON.stringify(safeInput());
+ const stale=()=>compareFamilies!==$('#compareBaseFamilies').checked||generation!==session.generation||key!==JSON.stringify(safeInput());
  try{
-  const data=await requestEtabs('/api/safe/optimize-bases',payload);
+  const data=await requestEtabs('/api/safe/optimize-bases',{...payload,compareFamilies});
   if(stale())throw Error('Entradas modificadas. Repite la comparación.');
   const r=data.selected;
   const summary=r.basePlates.filter(a=>a.baseSeries).map(a=>a.member+' · '+a.family+' '+a.baseSeries+' · '+
@@ -524,8 +574,13 @@ $('#optimizeBases').onclick=async()=>{
   $('#baseQuantities').textContent='Pedestales reforzados · '+original.pedestal.toFixed(3)+' → '+r.pedestal.toFixed(3)+' m³. '+
    (original.plateSteel!=null?'Placas, pernos y rigidizadores · '+original.plateSteel.toFixed(1)+' → '+r.plateSteel.toFixed(1)+' kg. ':'')+
    (original.reason?'Sin comparación global porque la referencia no superó el cálculo previo.':'Se limita cada material al consumo inicial.')+
-   ' Orden de las series · '+data.members.join(', ')+(data.scope==='niveles'?' · Búsqueda limitada por niveles.':'');
-  $('#baseAlternatives').replaceChildren(...data.layouts.map(v=>{
+   ' Orden de las series · '+data.members.join(', ')+(data.scope==='acotada'?' · Búsqueda parcial de combinaciones, sin garantía de mínimo global.':'')+
+   ' '+data.pending.join(' ');
+  $('#baseAlternatives').replaceChildren(...data.trials.filter(t=>t.reason).map(t=>{
+   const li=document.createElement('li');
+   li.textContent=t.member+' · '+t.family+' '+t.baseSeries+' descartada · '+t.reason;
+   return li;
+  }),...data.layouts.map(v=>{
    const li=document.createElement('li');
    li.textContent=v.key+' · '+(v.reason||v.cm+' cm · '+v.concrete.toFixed(2)+' m³ · '+v.steel.toFixed(1)+' kg');
    return li;
@@ -551,6 +606,7 @@ $('#safeRun').onclick=async()=>{
  $('#sizeFootings').disabled=true;
  button.dataset.busy='true';
  button.disabled=true;
+ globalThis.supportCenter?.invalidateSafe();
  safeResultKey='';
  table.hidden=true;
  $('#safeComparison').hidden=true;
@@ -571,6 +627,7 @@ $('#safeRun').onclick=async()=>{
   }
   table.hidden=false;
   safeResultKey=snapshot;
+  globalThis.supportCenter?.receive(result,true,snapshot,generation);
   globalThis.foundationViewer?.receive(result,true);
   globalThis.designDesk?.completed(result);
   status.textContent=(result.reviewRequired?'Armado preliminar pendiente de revisión. ':result.analysis?'Análisis vertical completado. ':'')+result.count+' componentes verificadas. Informe local en '+result.proof;
@@ -578,4 +635,4 @@ $('#safeRun').onclick=async()=>{
  }catch(error){status.textContent=error.message}
  finally{delete button.dataset.busy;button.disabled=generation!==session.generation||safePreviewKey!==JSON.stringify(safeInput());$('#soilFields').disabled=false;$('#sizeFootings').disabled=false}
 };
-for(const id of ['import','openSlabs','openNewNode','openNewBar','openNodeConnections','openSectionLibrary','openLoading','openEtabs','openEtabsImport','openDynamic','openStrengthReview','openServiceReview','openSelectedReview','toggleSteelReview','ideaBaseAssignments','ideaBaseReview','houseDemo','solidHouseDemo','mixedHouseDemo','placementDemo','demo','galponDemo','galponNecWindDemo','galponFullWindDemo','galponBasesDemo'])$('#'+id).addEventListener('click',closeWorkspacePanels);
+for(const id of ['import','openSlabs','openNewNode','openNewBar','openNodeConnections','openSectionLibrary','openLoading','openEtabs','openEtabsImport','openSite','openDynamic','openStrengthReview','openSizing','openRcBeams','openServiceReview','openSelectedReview','toggleSteelReview','ideaBaseAssignments','ideaBaseReview','houseDemo','solidHouseDemo','mixedHouseDemo','placementDemo','demo','galponDemo','galponNecWindDemo','galponFullWindDemo','galponBasesDemo'])$('#'+id).addEventListener('click',closeWorkspacePanels);

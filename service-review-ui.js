@@ -30,6 +30,7 @@ function renderServiceReview(){
  const kind=$('#serviceReviewKind').value,id=$('#serviceReviewItem').value;
  $('#serviceReviewLimit').hidden=true;
  $('#serviceReviewLimitValue').value='';$('#serviceReviewLimitSource').value='';
+ globalThis.projectInputs?.service();
  serviceMovementReview=null;
  table.replaceChildren();summary.textContent='';status.textContent='';
  if(!hasCurrentResults()){content.hidden=true;status.textContent='El modelo cambió. Vuelve a consultar los resultados.';return}

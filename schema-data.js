@@ -24,6 +24,66 @@ window.NexoSchema = {
     "format": {
       "const": "nexo-structural"
     },
+    "rcBeams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fy",
+        "fu",
+        "Es",
+        "cover",
+        "top",
+        "bottom",
+        "tie",
+        "exposure"
+      ],
+      "properties": {
+        "fy": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 420
+        },
+        "fu": {
+          "type": "number",
+          "minimum": 1
+        },
+        "Es": {
+          "type": "number",
+          "minimum": 1
+        },
+        "cover": {
+          "type": "number",
+          "minimum": 1
+        },
+        "manualMin": {
+          "type": "number",
+          "minimum": 1
+        },
+        "top": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 36
+        },
+        "bottom": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 36
+        },
+        "tie": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 16
+        },
+        "exposure": {
+          "enum": [
+            "interior",
+            "weather",
+            "ground",
+            "manual"
+          ]
+        }
+      }
+    },
     "basePlates": {
       "type": "array",
       "minItems": 1,
@@ -51,9 +111,105 @@ window.NexoSchema = {
           "baseSeries": {
             "enum": [
               "C",
+              "D",
+              "E",
               "M",
               "L"
             ]
+          },
+          "plateThickness_mm": {
+            "type": "number",
+            "minimum": 12,
+            "maximum": 100
+          },
+          "fillet_mm": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 14
+          },
+          "projection_mm": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 200
+          },
+          "requiredBaseActions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "source",
+                "values"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "maxLength": 60
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 250
+                },
+                "values": {
+                  "type": "array",
+                  "minItems": 6,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "castInHead": {
+            "type": "object",
+            "required": [
+              "diameter_mm",
+              "thickness_mm",
+              "cover_mm",
+              "torqued",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "diameter_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 250
+              },
+              "thickness_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 150
+              },
+              "cover_mm": {
+                "type": "number",
+                "minimum": 40,
+                "maximum": 300
+              },
+              "torqued": {
+                "type": "boolean"
+              },
+              "rodTolerance_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 50
+              },
+              "cageTolerance_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 50
+              },
+              "source": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
           },
           "pedestalWidth": {
             "type": "number",
@@ -285,6 +441,197 @@ window.NexoSchema = {
                 "string",
                 "null"
               ]
+            },
+            "seismic": {
+              "type": "object",
+              "required": [
+                "edition",
+                "province",
+                "method",
+                "zone",
+                "z",
+                "category",
+                "reference"
+              ],
+              "properties": {
+                "edition": {
+                  "const": "NEC-SE-DS 2015"
+                },
+                "province": {
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "table",
+                    "manual"
+                  ]
+                },
+                "zone": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": 0.15
+                },
+                "category": {
+                  "enum": [
+                    "ordinary",
+                    "special",
+                    "essential"
+                  ]
+                },
+                "manualImportance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "reference": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "analysis": {
+                  "type": "object",
+                  "required": [
+                    "occupancy",
+                    "modes"
+                  ],
+                  "properties": {
+                    "occupancy": {
+                      "enum": [
+                        "general",
+                        "storage"
+                      ]
+                    },
+                    "livePercent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "driftPct": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
+                    },
+                    "timeX": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "timeY": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "modes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 200
+                    },
+                    "floorMechanics": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "section",
+                          "bar",
+                          "tie",
+                          "spacing",
+                          "cover",
+                          "fy"
+                        ]
+                      }
+                    },
+                    "floorChecks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "values"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "values": {
+                            "type": "array",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "exclusiveMinimum": 0
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "autoRegularity": {
+                      "enum": [
+                        "roof",
+                        "floor"
+                      ]
+                    },
+                    "driftMaterial": {
+                      "enum": [
+                        "frame",
+                        "masonry"
+                      ]
+                    },
+                    "periodSystems": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "enum": [
+                          "steelFrame",
+                          "steelBraced",
+                          "rcFrame",
+                          "walls"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "structure": {
+                  "type": "object",
+                  "required": [
+                    "system",
+                    "regularity",
+                    "r",
+                    "phiP",
+                    "phiE"
+                  ],
+                  "properties": {
+                    "system": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "regularity": {
+                      "enum": [
+                        "regular",
+                        "irregular"
+                      ]
+                    },
+                    "r": {
+                      "type": "number",
+                      "minimum": 1
+                    },
+                    "phiP": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    },
+                    "phiE": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
             },
             "soilProfile": {
               "type": [
@@ -595,6 +942,15 @@ window.NexoSchema = {
           "E": {
             "$ref": "#/$defs/positive"
           },
+          "poisson": {
+            "type": "number"
+          },
+          "thermal": {
+            "type": "number"
+          },
+          "fu": {
+            "$ref": "#/$defs/positive"
+          },
           "fy": {
             "$ref": "#/$defs/positive"
           },
@@ -658,6 +1014,13 @@ window.NexoSchema = {
           "shape": {
             "enum": [
               "I",
+              "ROUND",
+              "CHS",
+              "U",
+              "L",
+              "C",
+              "Z",
+              "BUILT_I",
               "RHS",
               "RECT",
               "CONCRETE_T",
@@ -690,6 +1053,18 @@ window.NexoSchema = {
           "thickness": {
             "$ref": "#/$defs/positive"
           },
+          "radius": {
+            "$ref": "#/$defs/positive"
+          },
+          "lip": {
+            "$ref": "#/$defs/positive"
+          },
+          "bottomWidth": {
+            "$ref": "#/$defs/positive"
+          },
+          "bottomThickness": {
+            "$ref": "#/$defs/positive"
+          },
           "webWidthAtFlange": {
             "$ref": "#/$defs/positive"
           },
@@ -704,6 +1079,99 @@ window.NexoSchema = {
           }
         },
         "allOf": [
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "CHS"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "thickness"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "U"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "webThickness",
+                "flangeThickness"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "L"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "webThickness",
+                "flangeThickness"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "C"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "thickness",
+                "radius",
+                "lip"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "Z"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "thickness",
+                "radius",
+                "lip"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "BUILT_I"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "webThickness",
+                "flangeThickness",
+                "bottomWidth",
+                "bottomThickness"
+              ]
+            }
+          },
           {
             "if": {
               "properties": {

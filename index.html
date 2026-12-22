@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexo · Espacio estructural</title><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="etabs.css"><link rel="stylesheet" href="element-ui.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="bar-edit.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="design-desk.css"><link rel="stylesheet" href="foundation-view.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexo · Espacio estructural</title><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="etabs.css"><link rel="stylesheet" href="element-ui.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="bar-edit.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="design-desk.css"><link rel="stylesheet" href="foundation-view.css"><link rel="stylesheet" href="support-review.css"></head>
 <body>
-<header class="app-header"><button id="toggleProject" class="icon-button mobile-toggle" aria-label="Abrir herramientas y explorador" aria-controls="explorer" aria-expanded="false">☰</button><a class="brand" href="#"><span class="brand-mark">N</span><b>NEXO<small>ESTRUCTURAS</small></b></a><div class="project"><span class="project-kicker">PROYECTO ACTIVO</span><span id="projectName"></span></div><span class="version-tag">0.27.0</span><div class="header-actions"><button id="undo" class="icon-button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="redo" class="icon-button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button><span class="toolbar-divider"></span><button id="editModel">Editar modelo</button><button id="save" class="primary">Guardar proyecto</button></div></header>
+<header class="app-header"><button id="toggleProject" class="icon-button mobile-toggle" aria-label="Abrir herramientas y explorador" aria-controls="explorer" aria-expanded="false">☰</button><a class="brand" href="#"><span class="brand-mark">N</span><b>NEXO<small>ESTRUCTURAS</small></b></a><div class="project"><span class="project-kicker">PROYECTO ACTIVO</span><span id="projectName"></span></div><span class="version-tag">0.28.0</span><div class="header-actions"><button id="undo" class="icon-button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button><button id="redo" class="icon-button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷</button><span class="toolbar-divider"></span><button id="editModel">Editar modelo</button><button id="save" class="primary">Guardar proyecto</button></div></header>
 <div class="stage-bar">
   <nav id="workspaceStages" aria-label="Etapas de trabajo">
     <button data-stage="project" aria-controls="stageProject" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 3h9v11z M3 11h18"/></svg>Proyecto</button>
@@ -51,6 +51,7 @@
     <label class="field" id="windViewFilter" hidden>Viento en el visor<select id="windViewPattern"></select></label>
     <h2 class="workspace-tool-group">ETABS</h2>
     <button id="openEtabs"><span class="nav-icon">↗</span>Transferencia y análisis estático</button>
+    <button id="openSite">Parámetros sísmicos · Ecuador</button>
     <button id="openDynamic">Análisis dinámico</button>
   </div>
   <div class="sidebar-tools" id="stageReview" data-stage-panel="review" hidden>
@@ -58,9 +59,12 @@
     <button id="openServiceReview">Reacciones y flechas</button>
     <button id="openSelectedReview">Resultados de la selección</button>
     <h2 class="workspace-tool-group">Comprobaciones</h2>
+    <button id="openRcBeams">Vigas y columnas de hormigón</button>
+    <button id="openSizing">Dimensionar barras de acero</button>
     <button id="openStrengthReview">Comprobaciones de acero</button>
     <button id="toggleSteelReview" aria-pressed="false" hidden>Mapa de cumplimiento</button>
     <h2 class="workspace-tool-group">Conexiones y cimentaciones</h2>
+    <button id="supportOpen" type="button">Revisión por apoyo</button>
     <button id="ideaBaseReview" type="button">IDEA · Placas base</button>
     <button id="safeReview" type="button">SAFE · Apoyos y zapatas</button>
   </div>
@@ -93,6 +97,15 @@
  <output title="Dimensiones X × Y × Z. La cara superior del pedestal coincide con la cota del apoyo. La placa se dibuja encima." id="foundationNote" aria-live="polite"></output>
 </div>
 <section class="viewer"><div class="viewer-toolbar"><div class="segmented" id="views"><button data-view="3d" class="active">3D</button><button data-view="plan">Planta</button><button data-view="front">Elevación</button></div><select id="levelFilter" aria-label="Filtrar por cota"></select><button id="viewerPan" class="viewer-pan" aria-pressed="false" title="Arrastra para desplazar el encuadre">Desplazar</button><button id="fit" title="Restablecer vista">Encuadrar ⌖</button></div><canvas id="canvas" tabindex="0" role="img" aria-describedby="viewerSelection viewerResultStatus" aria-label="Vista interactiva del modelo estructural"></canvas><p id="windPickStatus" class="wind-pick-status" role="status" hidden></p><div id="barSelectionBox" hidden></div><div id="viewerFieldLegend" class="viewer-field-legend" hidden></div><div class="viewer-label"><span id="viewLabel">Modelo 3D</span> <small id="viewUnits">m · kN · MPa</small></div><div id="foundationLegend"><span style="color:#007e75">X</span><span style="color:#b65127">Y</span><span style="color:#6239a0">Verticales</span><span style="color:#074fa6">Estribos</span><span style="color:#976505">Pernos</span></div><div class="legend" id="materialLegend"><span class="steel">●</span>Acero <span class="concrete">●</span>Hormigón <span class="selected">●</span>Selección</div><div class="viewer-help">Arrastra para orbitar · Botón central para desplazar · Rueda para acercar · Mayús + arrastre selecciona</div></section><section class="bottom"><button id="foundationToggle" aria-pressed="false" aria-controls="foundationTools">Cimentaciones 3D</button><button id="findSelection" title="Localizar la selección en el explorador"></button><div class="model-scope">Geometría y análisis elástico <span>Sin dimensionamiento normativo</span></div><div><button id="dxf">Exportar DXF <span id="dxfMode">3D</span> ↗</button></div></section></main>
+<dialog id="supportDialog" aria-labelledby="supportTitle">
+ <div class="dialog-heading"><h2 id="supportTitle">Revisión integral por apoyo</h2><button id="supportClose" aria-label="Cerrar">✕</button></div>
+ <div class="sr-bar"><span id="supportStatus" role="status"></span><select id="supportVariant" aria-label="Propuesta de fabricación"><option value="original">Proyecto y R4</option><option value="families">Familias 2.7</option></select><button id="supportRefresh">Actualizar</button><button id="supportDrawings" disabled>Planos A3</button><button id="supportDxf" disabled>DXF</button><button id="supportProjectMemo" disabled>Memoria integral</button><button id="supportMemo" disabled>Memoria del apoyo</button><button id="supportSave" disabled>Descargar ficha</button></div>
+ <div class="sr-grid">
+  <nav aria-label="Apoyos del proyecto"><label>Buscar apoyo o columna<input type="search" id="supportFind" placeholder="Ej. BASE2"></label><div id="supportList"></div></nav>
+  <section id="supportBody" aria-label="Detalle del apoyo"></section>
+ </div>
+ <div class="sr-bar"><span>Revisión preliminar · no acredita diseño ni montaje</span><button id="supportEtabs">ETABS</button><button id="supportIdea">Placas en IDEA</button><button id="supportSafe">Cimentaciones en SAFE</button></div>
+</dialog>
 <dialog id="healthDialog" aria-labelledby="healthTitle">
  <div class="dialog-heading"><h2 id="healthTitle">Estado del proyecto</h2><button id="healthClose" aria-label="Cerrar">✕</button></div>
  <p id="healthProject"></p>
@@ -144,32 +157,37 @@
     <label class="field">Presión admisible bruta (kPa)<input type="number" step="any" min="0" id="soil_allowable"></label>
     <label class="field">Balasto vertical (kN/m³)<input type="number" step="any" min="0" id="soil_modulus"></label>
     <label class="field">Peso del hormigón (kN/m³)<input type="number" step="any" min="0" id="soil_gamma"></label>
+    <label class="field">Lado común de zapata (m)<input type="number" step="any" min="0" id="soil_side" placeholder="Automático"></label>
     <label class="field">Espesor propuesto (m)<input type="number" step="any" min="0" id="soil_thickness"></label>
     <label class="field">Asiento límite de servicio (mm)<input type="number" step="any" min="0" id="soil_settlementLimit" placeholder="Vacío para solo exportar"></label>
     <label class="field">Ancho auxiliar Y (m)<input type="number" step="any" min="0" id="soil_width"></label>
     <label class="field">Fondo auxiliar X (m)<input type="number" step="any" min="0" id="soil_depth"></label>
     <label class="field">Altura auxiliar (m)<input type="number" step="any" min="0" id="soil_height"></label>
    </div>
+   <label><input type="checkbox" id="safeFixedPedestal"> Mantener las dimensiones manuales del pedestal auxiliar</label>
    <p>Solo se usa el pedestal auxiliar si falta placa. Las zapatas son cuadradas, con contacto completo y presión lineal de servicio. El balasto se asigna en SAFE. Sin verificación de deslizamiento.</p>
    <p>Introduce un límite de asiento para analizar en SAFE y ampliar los lados que incumplan en servicio. Hasta seis análisis verticales con balasto lineal y malla de hasta 20 cm. El asiento es un desplazamiento elástico. El ejemplo de 1,4 mm es ficticio.</p>
    <p>Deja el límite vacío para generar el FDB sin análisis.</p>
    <label><input type="checkbox" id="safeReinforce"> Dimensionar zapatas y pedestales · modelo B con franjas y dos mallas · piloto ACI 318-19</label>
    <div id="safeStrengthFields" hidden>
-    <p>Se elige un espesor común entre 30 y 80 cm. El espesor propuesto se ignora. Indica el límite de asiento y el caso cuyo factor multiplica el peso propio de cimentación en cada combinación de resistencia.</p>
+    <p>El espesor automático varía entre 30 y 80 cm. El valor manual admite centímetros enteros en ese intervalo. Para fijarlo activa el ingreso manual. Indica el límite de asiento y el caso cuyo factor multiplica el peso propio de cimentación en cada combinación de resistencia.</p>
+    <label><input type="checkbox" id="safeFixed"> Usar el espesor propuesto · manual</label>
     <label class="field">Caso permanente<input id="safeDead" placeholder="Ej. D"></label>
-    <label><input id="safeUnitWeight" type="checkbox"> Ensayo sin caso permanente · aplicar factor ficticio 1,0 a todas las combinaciones de resistencia</label>
+    <label><input id="safeUnitWeight" type="checkbox"> Ensayo sin caso permanente · factor común de peso de cimentación para resistencia</label>
+    <label class="field" id="safeWeightRow" hidden>Factor manual de ensayo<input id="soil_weightFactor" type="number" min="0" step="any" value="1"></label>
     <label class="field">Tamaño máximo nominal del árido (mm)<input type="number" step="any" min="0" id="soil_aggregate" value="19"></label>
     <details><summary>Capacidad neta del estudio · NEC-SE-GC §7.2.1</summary>
      <p>Opcional. Introduce ambos valores para limitar la presión bruta a q última neta / 3 + esfuerzo retirado. Se aplica el factor 3 a todas las combinaciones de servicio. Si no hay excavación, indica 0 en esfuerzo retirado.</p>
      <label class="field">Capacidad última neta (kPa)<input id="soil_ultimate" type="number" min="0" step="any"></label>
      <label class="field">Esfuerzo geoestático retirado (kPa)<input id="soil_removed" type="number" min="0" step="any"></label>
     </details>
-    <label class="field">Asiento diferencial · NEC-SE-GC, tabla 7
-     <select id="soil_divisor"><option value="1000">L/1000 · acabados sensibles o filtro conservador</option><option value="500">L/500 · muros de carga de hormigón o mampostería</option><option value="300">L/300 · pórticos de hormigón sin acabados sensibles</option><option value="160">L/160 · estructura metálica sin acabados sensibles</option></select>
+    <label class="field">Asiento diferencial · categorías NEC-SE-GC o ensayo manual
+     <select id="soil_divisor"><option value="1000">L/1000 · acabados sensibles o filtro conservador</option><option value="500">L/500 · muros de carga de hormigón o mampostería</option><option value="300">L/300 · pórticos de hormigón sin acabados sensibles</option><option value="160">L/160 · estructura metálica sin acabados sensibles</option><option value="manual">Manual · L/n</option></select><input id="soil_customDivisor" hidden type="number" min="1" step="any" placeholder="Divisor n" aria-label="Divisor manual del asiento">
     </label>
     <p>Hormigón 4000Psi y parrillas Ø16 A615 Gr60 sin epoxi con 80 mm de recubrimiento. El árido de 19 mm es un supuesto de ensayo. Nexo conserva los pedestales asignados, puede ampliar los auxiliares y calcula el armado localmente.</p>
    </div>
    <p id="weightNotice">Sin dimensionamiento, el peso de la cimentación se añade solo en servicio.</p>
+   <label><input type="checkbox" id="compareBaseFamilies"> Comparar BP4R y BP8R por columna (4 u 8 anclajes)</label>
    <div class="form-actions"><button id="soilExample" type="button">Usar datos ficticios de ensayo</button>
    <button id="soilReset" type="button">Restablecer parámetros</button>
    <button type="submit" class="primary">Calcular zapatas</button>
@@ -190,6 +208,16 @@
   <tbody></tbody>
  </table></div>
   <section id="safeMaterials" hidden>
+    <details id="safeFamilyPanel" hidden>
+     <summary>Familias del proyecto por apoyo</summary>
+     <p>Las marcas agrupan detalles iguales en esta consulta. Cada apoyo conserva sus esfuerzos. Una marca no certifica el diseño.</p>
+     <div class="table-scroll" role="region" tabindex="0" aria-label="Familias del proyecto">
+      <table><caption>Geometría y armado de la alternativa actual</caption>
+       <thead><tr><th scope="col">Apoyo</th><th scope="col">Zapata</th><th scope="col">Pedestal</th><th scope="col">Placa</th><th scope="col">Parrilla</th><th scope="col">Jaula</th><th scope="col">Lado × espesor (m)</th><th scope="col">Verticales</th><th scope="col">Revisión</th></tr></thead>
+       <tbody id="safeFamilyRows"></tbody>
+      </table>
+     </div>
+    </details>
    <h4>Consumo estimado de zapatas y pedestales</h4>
    <p id="safeSavings"></p>
    <details><summary>Comparar espesores y materiales</summary>
@@ -249,6 +277,17 @@
    </details>
   </section>
   </section><section data-page="service"><h3 class="desk-title">Presiones y asientos · Nexo y SAFE</h3>
+  <section id="safeIntegral" hidden>
+   <h4>2.3 · Validación integral con SAFE</h4>
+   <p id="safeBalance"></p>
+   <p id="safePending" role="status"></p>
+   <div class="table-scroll" role="region" tabindex="0" aria-label="Sensibilidad de servicio"><table>
+    <caption>Variación absoluta de máximos entre mallas distintas por apoyo</caption>
+    <thead><tr><th scope="col">Apoyo</th><th scope="col">Comb.</th><th scope="col">Presión</th><th scope="col">Asiento</th><th scope="col">Servicio</th></tr></thead>
+    <tbody id="safeSensitivity"></tbody>
+   </table></div>
+   <button type="button" id="safeReport">Descargar validación integral (JSON)</button>
+  </section>
   <p id="safeLegacyNotice" role="status"></p><p id="safeIterations"></p>
   <div class="table-scroll" role="region" tabindex="0" aria-label="Presiones en kPa y asientos máximos en mm · compresión positiva"><table>
    <caption>Presiones en kPa y asientos máximos en mm · compresión positiva</caption>
@@ -276,6 +315,7 @@
   <button type="button" data-go="assign"><span>01</span>Placas y pedestales</button>
   <button type="button" data-go="export"><span>02</span>Exportar placas / U1</button>
   <button type="button" data-go="reports"><span>03</span>Informes por columna</button>
+  <button type="button" data-go="catalog"><span>04</span>Catálogo de conexiones</button>
  </nav>
  <aside class="desk-context">
   <label class="field">Columna activa<select class="desk-pick"></select></label>
@@ -302,10 +342,16 @@
     <option value="BP8R">BP8R · 8 pernos de 1¼″ y 8 rigidizadores</option>
    </select></label>
    <label class="field" id="ideaSeriesField" hidden>Serie de geometría<select id="ideaSeries">
-    <option value="">Original</option><option value="C">C · compacta</option>
+    <option value="">Original</option><option value="C">C · compacta</option><option value="D">D · separación ampliada</option><option value="E">E · montaje con reserva</option>
     <option value="M">M · intermedia</option><option value="L">L · amplia</option>
    </select></label>
-   <p id="ideaFamilyNote" class="idea-base-note" hidden>Ensayo F1554 Gr.105. Se entrega JSON para modelar en Connection. Verifica el grupo de anclajes y las soldaduras antes de adoptar el detalle.</p>
+   <details><summary>Dimensiones manuales de placa y soldadura</summary>
+   <p>Deja vacío para selección automática. BP1 admite espesor de 12 a 50 y filete de 5 a 8 mm. BP4R y BP8R admiten espesor de 19 a 100 mm. El filete depende del ala y de las cartelas.</p>
+   <label class="field">Espesor de placa (mm)<input id="ideaPlateManual" type="number" step="any" min="12" max="100" placeholder="Automático"></label>
+   <label class="field">Cateto de filete (mm)<input id="ideaLegManual" type="number" step="any" min="3" max="14" placeholder="Automático"></label>
+   <label class="field" id="ideaProjectionField">Vuelo simétrico BP1 (mm)<input id="ideaProjectionManual" type="number" step="any" min="100" max="200" placeholder="Automático"></label>
+   </details>
+   <p id="ideaFamilyNote" class="idea-base-note" hidden>Ensayo F1554 Gr.105. Consulta el catálogo para transferir perfil, efectos y contornos. Verifica el grupo de anclajes y las soldaduras antes de adoptar el detalle.</p>
    <p id="ideaBaseMemberInfo" class="idea-base-note"></p>
    <fieldset id="ideaBaseFields">
     <legend>Pedestal disponible</legend>
@@ -321,7 +367,18 @@
    </fieldset>
    <details id="ideaConcreteDetails" class="idea-base-details">
     <summary id="ideaConcreteSummary">Anclaje al hormigón</summary>
-    <p>Ingresa las resistencias de diseño φNₙ y φVₙ, con bordes, grupo y empotramiento ya considerados.</p>
+    <p>NEC-SE-AC · ACI 318M-11 D. Para calcular bordes y grupo, especifica la cabeza circular rígida preinstalada. Hormigón normal fisurado de 27,58 MPa, sin refuerzo suplementario. La plantilla de IDEA conserva sus anclajes.</p>
+    <div class="idea-base-capacities">
+     <label class="field">Diámetro de cabeza (mm)<input id="ideaHeadDiameter" type="number" min="19.06" max="250" step="any"></label>
+     <label class="field">Espesor de cabeza (mm)<input id="ideaHeadThickness" type="number" min="0.01" max="150" step="any"></label>
+     <label class="field">Recubrimiento requerido (mm)<input id="ideaHeadCover" type="number" min="40" max="300" step="any"></label>
+     <label class="field">Desvío radial del perno (mm)<input id="ideaRodTolerance" type="number" min="0.01" max="50" step="any" placeholder="Según plantilla"></label>
+     <label class="field">Desvío radial del armado (mm)<input id="ideaCageTolerance" type="number" min="0.01" max="50" step="any" placeholder="Según replanteo"></label>
+     <label class="field">Montaje<select id="ideaHeadTorque"><option value="">Sin definir</option><option value="no">Sin torque</option><option value="si">Con torque</option></select></label>
+    </div>
+    <p>Introduce ambos desvíos como máximos radiales, incluyendo fabricación y colocación. Se suman para comprobar la separación al armado. Si se omiten, el montaje queda pendiente.</p>
+    <label class="field">Referencia de la cabeza y montaje<input id="ideaHeadSource" type="text"></label>
+    <p>Límites adicionales opcionales. Ingresa las resistencias de diseño φNₙ y φVₙ con bordes, grupo y empotramiento ya considerados.</p>
     <div class="idea-base-capacities">
      <label class="field">Tracción por anclaje (kN)<input id="ideaConcreteAnchorTension" type="number" min="0.000001" step="any"></label>
      <label class="field">Cortante por anclaje (kN)<input id="ideaConcreteAnchorShear" type="number" min="0.000001" step="any"></label>
@@ -329,6 +386,12 @@
      <label class="field">Cortante del grupo (kN)<input id="ideaConcreteGroupShear" type="number" min="0.000001" step="any"></label>
     </div>
     <label class="field">Referencia del cálculo de anclaje<input id="ideaConcreteSource" type="text"></label>
+   </details>
+   <details class="idea-base-details">
+    <summary>Acciones requeridas adicionales · NEC-SE-AC</summary>
+    <p>Una fila por estado simultáneo en ejes locales de IDEA. Escribe el identificador, N Vy Vz Mx My Mz (kN y kN·m) y la fuente, separados por espacios. Usa punto decimal. Introduce la resultante completa, incluyendo el sistema sismorresistente cuando corresponda.</p>
+    <label class="field">Estados documentados<textarea id="ideaRequired" rows="3" placeholder="ID N Vy Vz Mx My Mz referencia"></textarea></label>
+    <p>Se comprueban en la base por separado. No se añaden a la estática, al archivo U1 ni a las cargas de SAFE.</p>
    </details>
    <div class="idea-base-actions">
     <button class="primary" type="submit">Asignar BP1</button>
@@ -348,6 +411,23 @@
    </div>
 
   </section></section>
+ <section data-page="catalog" hidden><h3 class="desk-title">Catálogo de conexiones · Revisión local</h3>
+  <details class="idea-base-card" id="weldLine">
+   <summary>Control general de filetes · otras uniones</summary>
+   <p>Ensayo independiente para filetes continuos a 90° con reparto uniforme. Introduce la demanda lineal de cálculo conjunta de ambas caras si corresponde. No se guarda ni modifica el modelo.</p>
+   <div class="idea-base-actions">
+    <label>Espesor de pieza (mm) <input type="number" data-line="thickness" step="any" min="0"></label>
+    <label>Fy (MPa) <input type="number" data-line="fy" step="any" min="0" value="345"></label>
+    <label>FEXX (MPa) <input type="number" data-line="fexx" step="any" min="0" value="490"></label>
+    <label>Caras <select data-line="sides"><option>2</option><option>1</option></select></label>
+    <label>Cateto (mm) <input type="number" data-line="leg" step="any" min="0"></label>
+    <label>Demanda opcional (N/mm) <input type="number" data-line="demand" step="any" min="0"></label>
+   </div>
+   <p role="status">Introduce el espesor y el cateto.</p>
+   <p>LRFD · sin incremento direccional. Contrasta la fluencia de la pieza con el metal de aporte por mm. Revisa excentricidad, bordes, longitudes, metal base y requisitos sísmicos antes de elegir el detalle.</p>
+  </details>
+  <div id="ideaCatalog" class="idea-base-card"></div>
+ </section>
  <section data-page="reports"><h3 class="desk-title">Informes por columna</h3><ul id="ideaBaseBatchResults" class="idea-base-results" aria-label="Resultados por columna" hidden></ul>
 </section></div>
  <div class="desk-foot"><span id="ideaProgress"></span><p id="ideaBaseBatchStatus" role="status"></p></div>
@@ -360,15 +440,158 @@
 <section id="properties"></section><section id="alerts" hidden></section></aside>
 </div><button id="workspaceScrim" class="workspace-scrim" aria-label="Cerrar paneles" hidden></button><footer class="workspace-footer"><span id="recoveryStatus" role="status">Proyecto local</span><button id="workspaceAlerts">Alertas del modelo <b id="workspaceAlertCount"></b></button><span>Trabajo local · m · kN · MPa</span></footer><div id="toast" role="status" aria-live="polite"></div><dialog id="editorDialog" aria-labelledby="editorTitle"><div class="dialog-heading"><div><div class="eyebrow">PREPARACIÓN DEL MODELO</div><h2 id="editorTitle">Editar modelo</h2></div><button id="closeEditor" aria-label="Cerrar editor">✕</button></div><div class="editor-layout"><nav id="editorNav" aria-label="Datos del modelo"></nav><section class="editor-content"><p id="editorHint" class="muted"></p><div class="record-toolbar"><label>Registro<select id="recordSelect"></select></label><button id="newRecord">＋ Añadir</button><button id="deleteRecord">Eliminar</button></div><form id="editForm"><div id="editorFields" class="field-grid"></div><p id="editorError" role="alert"></p><div class="editor-actions"><small>Solo los cambios aplicados entran al historial y a la copia local.</small><button class="primary" type="submit">Aplicar cambios</button></div></form></section></div></dialog>
 <dialog id="recoveryDialog" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">Continuar el trabajo anterior</h2><p id="recoveryDescription"></p><p class="muted">La copia pertenece a este navegador y dirección. Descarga archivos para conservar un respaldo independiente.</p><div class="editor-actions"><button id="skipRecovery">Usar ejemplo actual</button><button class="primary" id="restoreRecovery">Recuperar proyecto</button></div></dialog>
-<dialog id="etabsDialog" aria-labelledby="etabsTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA Y ANÁLISIS ESTÁTICO</div><h2 id="etabsTitle">Conectar con ETABS</h2></div><button id="closeEtabs" aria-label="Cerrar conexión ETABS">✕</button></div><p>Nexo usa una sesión de ETABS. Si hay un modelo abierto, guarda un respaldo y reinicia ETABS para transferir el nuevo. Si aparece un aviso de inicio, ciérralo con X u OK; Nexo continuará cuando ETABS esté disponible. Solo ejemplos ilustrativos. El modo estático admite cargas explícitas, con peso propio opcional verificado y sin dinámica. Con losas, esta entrega admite solo casos lineales. P-Delta elástico disponible para modelos de barras con fuerzas nodales, uniformes globales y peso propio explícito. No realiza diseño.</p><label class="field">Operación<select id="etabsMode"><option value="geometry">Solo geometría</option><option value="static">Transferir y ejecutar estática experimental</option></select></label><label class="field">Destino<select id="etabsTarget"><option value="new">Usar ETABS automáticamente (una instancia)</option><option value="existing">Usar una ventana vacía existente</option></select></label><div id="etabsManual" hidden><label class="field">Ventana de destino<select id="etabsInstance"></select></label><div class="etabs-actions"><button id="etabsDetect">Buscar ventanas</button><button id="etabsReview" disabled>Revisar antes de transferir</button></div></div><p id="etabsStatus" role="status" aria-live="polite"></p><pre id="etabsPreview"></pre><label id="etabsManualConfirm" class="etabs-check" hidden><input type="checkbox" id="etabsConfirm" disabled> He guardado mi trabajo y autorizo usar la ventana vacía y ejecutar la operación seleccionada para este ejemplo.</label><button id="etabsTransfer" class="primary">Pasar modelo a ETABS</button><div id="etabsResult" hidden><button id="etabsDownloadModel">Descargar modelo EDB</button><button id="etabsDownloadPrevious" hidden>Descargar respaldo anterior</button><button id="etabsDownloadReport">Descargar datos JSON</button><button id="etabsDownloadHtml">Informe legible HTML</button></div><p class="muted">Un fallo puede dejar el ejemplo parcialmente creado en ETABS. Los resultados se guardan localmente; el análisis solo se ejecuta al seleccionar el modo estático.</p></dialog><dialog id="slabDialog" aria-labelledby="slabTitle"><div class="dialog-heading"><h2 id="slabTitle">Biblioteca y configuración de losas</h2><button id="closeSlabs" aria-label="Cerrar losas">✕</button></div><p>Selecciona el tipo según el sistema del proyecto. La geometría de paños y diafragmas se importa con el archivo. Los tipos sin cálculo comprobado pueden prepararse, pero su transferencia se bloquea. Las dimensiones de chapa requieren ficha técnica. Los conectores de referencia no dimensionan uniones ni activan sección compuesta de vigas.</p><form id="slabForm"><label class="field">Paño que se va a editar<select id="slabPanel"></select></label><label class="field">Ámbito del cambio de tipo<select id="slabScope"><option value="panel">Solo este paño</option><option value="shared">Definición compartida</option></select></label><p id="slabScopeNote" class="bar-scope-note"></p><div class="field-grid"><label class="field">Sección existente<select id="slabSection"></select></label><label class="field">Tipo de losa<select id="slabType"></select></label><label class="field">Material principal<select id="slabMaterial"></select></label><label class="field">Material de chapa (solo deck)<select id="slabDeckMaterial"></select></label><label class="field">Fuente o supuesto<input id="slabSource" required></label></div><p id="slabCapability" role="status"></p><label class="field">Tamaño objetivo de malla ShellThin (m)<input id="floorMeshSize" name="floorMeshSize" type="number" step="any" placeholder="Automático de ETABS"></label><p class="muted">La configuración se aplica a los paños ShellThin del modelo.</p><label class="field">Nombre de la sección de losa<input id="slabName"></label><label class="field">Direcciones resistentes<select id="slabDirections"><option value="1">Unidireccional</option><option value="2">Bidireccional</option></select></label><p id="slabDirectionNote" class="bar-scope-note"></p><div id="slabParameters" class="field-grid"></div><h3>Paños y cargas</h3><div id="slabPanelFields" class="field-grid"></div><p id="slabError" role="status"></p><button id="slabApply" class="primary" type="submit">Aplicar configuración de losa</button></form></dialog><dialog id="loadDialog" aria-labelledby="loadingTitle"><div class="dialog-heading"><div><div class="eyebrow">PREPARACIÓN · SIN EJECUTAR CÁLCULO</div><h2 id="loadingTitle">Cargas y análisis</h2></div><button id="closeLoading" aria-label="Cerrar cargas">✕</button></div><p class="muted">Ejes globales. Z positivo hacia arriba. Los datos aplicados se guardan con el proyecto y permiten deshacer. Los factores requieren revisión de ingeniería.</p><div class="editor-layout"><nav id="loadingNav" aria-label="Configuración de cargas"></nav><section><div id="loadingRecords" class="record-toolbar"><label>Registro<select id="loadingRecord"></select></label><button id="loadingNew">＋ Añadir</button><button id="loadingDelete">Eliminar</button></div><form id="loadingForm"><div id="loadingFields" class="field-grid"></div><p id="loadingError" role="alert"></p><button class="primary" type="submit">Aplicar configuración</button></form><pre id="loadingSummary"></pre></section></div></dialog><dialog id="etabsImportDialog" aria-labelledby="etabsImportTitle"><div class="dialog-heading"><div><div class="eyebrow">ETABS → NEXO · BORRADOR</div><h2 id="etabsImportTitle">Importar desde ETABS</h2></div><button id="closeEtabsImport" aria-label="Cerrar importación ETABS">✕</button></div><p>Trae el modelo de una única sesión abierta de ETABS. Revisa la vista previa antes de incorporarlo a Nexo; podrás deshacer la importación. No se guarda ni se analiza el modelo de ETABS.</p><details><summary>Tipos compatibles y límites</summary><p>Admite hasta 2000 puntos, 2000 barras y 1000 áreas. Lee perfiles I, tubos uniformes, rectángulos y secciones T de hormigón. Conserva las propiedades de las secciones General y Section Designer; consulta el EDB para el contorno y el refuerzo. Para áreas rectangulares horizontales se leen deck relleno, maciza unidireccional de tipo SolidSlab y maciza ShellThin. Las asignaciones sin equivalencia quedan pendientes. El borrador bloquea cálculo y reenvío.</p></details><button id="etabsRebuildStatic" hidden>Reconstruir .estruct y comparar</button><p id="etabsRebuildStatus" role="status"></p><button id="etabsImportRead" class="primary">Leer modelo abierto</button><p id="etabsImportStatus" role="status" aria-live="polite"></p><div id="etabsImportPreview" hidden><pre id="etabsImportSummary"></pre><canvas id="etabsImportCanvas" width="720" height="340" role="img" aria-label="Vista previa del modelo leído de ETABS"></canvas><h3>Equivalencias y pendientes</h3><p id="etabsIssueCount"></p><ul id="etabsImportIssues"></ul><div class="etabs-actions"><button id="etabsImportDownloadSnapshot">Descargar captura de lectura</button><button id="etabsImportDownloadModel" disabled>Descargar borrador .estruct</button><button id="etabsImportRecoverInputs" class="primary" hidden>Recuperar entradas para recalcular</button><button id="etabsNativeTest" hidden>Recalcular copia y comparar</button><p id="etabsNativeResult" role="status"></p><button id="etabsSemirigidImport" hidden>Cotejar Aₓ del EDB importado</button><button id="etabsSemirigidDownload" hidden>Descargar cotejo Aₓ</button><p id="etabsSemirigidResult" role="status"></p><button id="etabsImportApply" class="primary" disabled>Usar borrador en Nexo</button></div></div><p class="muted">Masas, dinámica, mallado, detalles de diseño y resultados no se convierten. La captura conserva los datos consultados y un inventario de tablas; no sustituye el EDB. Ecuador/NEC queda pendiente de confirmar.</p></dialog><div id="elementMenu" role="menu" aria-label="Opciones del elemento" hidden><strong id="elementMenuTitle"></strong><button id="elementMenuEdit" role="menuitem">Editar sección y material</button><button id="elementMenuSameProfile" role="menuitem">Seleccionar mismo perfil</button><button id="elementMenuProperties" role="menuitem">Propiedades del elemento</button><button id="elementMenuResults" role="menuitem">Resultados del elemento</button><button id="elementMenuDeformed" role="menuitem">Mostrar u ocultar deformada global</button></div>
-<dialog id="geometryDialog" aria-labelledby="geometryTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA · NODOS Y BARRAS</div><h2 id="geometryTitle">Geometría</h2></div><button id="closeGeometry" aria-label="Cerrar geometría">✕</button></div><form id="geometryForm"><div id="geometryNodeFields"><button id="geometryPickNode" type="button">Situar nodo en el modelo</button><div class="field-grid"><label class="field">Identificador del nodo<input id="geometryNodeId"></label><label class="field">X del nodo (m)<input id="geometryNodeX" type="number" step="any"></label><label class="field">Y del nodo (m)<input id="geometryNodeY" type="number" step="any"></label><label class="field">Z del nodo (m)<input id="geometryNodeZ" type="number" step="any"></label><label class="field">Apoyo del nuevo nodo<select id="geometryNewSupport"><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label></div><p class="bar-scope-note">Un nodo nuevo es libre por defecto. Para conectar barras reutiliza el mismo identificador; no se fusionan puntos coincidentes ni se dividen automáticamente barras que crucen el nuevo nodo.</p></div><div id="geometryBarFields" hidden><button id="geometryPickBar" type="button">Elegir nodos inicial y final en el modelo</button><div class="field-grid"><label class="field">Identificador de barra<input id="geometryBarId"></label><label class="field">Tipo de barra<select id="geometryBarType"><option value="beam">Viga</option><option value="column">Columna</option><option value="brace">Arriostramiento</option></select></label><label class="field">Nodo inicial I<select id="geometryBarStart"></select></label><label class="field">Nodo final J<select id="geometryBarEnd"></select></label><label class="field">Sección de la nueva barra<select id="geometryBarSection"></select></label><label class="field">Extremo I · flexión M2/M3<select id="geometryBarReleaseI"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label><label class="field">Extremo J · flexión M2/M3<select id="geometryBarReleaseJ"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label></div><p class="bar-scope-note">Las articulaciones son liberaciones de flexión M2/M3. No representan el diseño de tornillos, placas o soldaduras.</p></div><div id="geometryConnectionFields" hidden><button id="geometryPickConnection" type="button">Elegir nodo en el modelo</button><label class="field">Nodo existente<select id="geometryExistingNode"></select></label><p id="geometryNodeCoordinates" class="muted"></p><label class="field">Apoyo exterior del nodo<select id="geometrySupport"><option value="custom">Personalizado · restricciones y resortes</option><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label><fieldset id="geometrySupportDofs" hidden><legend>Grados de libertad globales</legend><p class="muted">Rigidez en kN/m para traslaciones y kN·m/rad para giros. Cero deja libre el grado.</p><div class="field-grid" id="geometrySupportGrid"></div></fieldset><h3>Conexión de cada barra en este nodo</h3><p class="bar-scope-note">El apoyo actúa respecto al exterior. Las liberaciones siguientes solo afectan al extremo de cada barra, en sus ejes locales. No son una conexión constructiva dimensionada.</p><div class="bar-change-table" tabindex="0" role="region" aria-label="Conexiones por extremo"><table><thead><tr><th scope="col">Barra / extremo</th><th scope="col">M2 local</th><th scope="col">M3 local</th></tr></thead><tbody id="geometryConnections"></tbody></table></div></div><p id="geometryError" role="alert"></p><div class="editor-actions"><span>Revisión e historial · requiere recalcular</span><button type="submit" class="primary">Aplicar geometría</button></div></form></dialog><dialog id="barEditDialog" aria-labelledby="barEditTitle">
+<dialog id="etabsDialog" aria-labelledby="etabsTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA Y ANÁLISIS ESTÁTICO</div><h2 id="etabsTitle">Conectar con ETABS</h2></div><button id="closeEtabs" aria-label="Cerrar conexión ETABS">✕</button></div><p>Nexo usa una sesión de ETABS. Si hay un modelo abierto, guarda un respaldo y reinicia ETABS para transferir el nuevo. Si aparece un aviso de inicio, ciérralo con X u OK; Nexo continuará cuando ETABS esté disponible. Solo ejemplos ilustrativos. El modo estático admite cargas explícitas, con peso propio opcional verificado y sin dinámica. Con losas, esta entrega admite solo casos lineales. P-Delta elástico disponible para modelos de barras con fuerzas nodales, uniformes globales y peso propio explícito. No realiza diseño.</p><label class="field">Operación<select id="etabsMode"><option value="geometry">Solo geometría</option><option value="static">Ejecutar estática y espectro si está configurado</option></select></label><label class="field">Destino<select id="etabsTarget"><option value="new">Usar ETABS automáticamente (una instancia)</option><option value="existing">Usar una ventana vacía existente</option></select></label><div id="etabsManual" hidden><label class="field">Ventana de destino<select id="etabsInstance"></select></label><div class="etabs-actions"><button id="etabsDetect">Buscar ventanas</button><button id="etabsReview" disabled>Revisar antes de transferir</button></div></div><p id="etabsStatus" role="status" aria-live="polite"></p><pre id="etabsPreview"></pre><label id="etabsManualConfirm" class="etabs-check" hidden><input type="checkbox" id="etabsConfirm" disabled> He guardado mi trabajo y autorizo usar la ventana vacía y ejecutar la operación seleccionada para este ejemplo.</label><button id="etabsTransfer" class="primary">Pasar modelo a ETABS</button><div id="etabsResult" hidden><button id="etabsDownloadModel">Descargar modelo EDB</button><button id="etabsDownloadPrevious" hidden>Descargar respaldo anterior</button><button id="etabsDownloadReport">Descargar datos JSON</button><button id="etabsDownloadHtml">Informe legible HTML</button></div><p class="muted">Un fallo puede dejar el ejemplo parcialmente creado en ETABS. Los resultados se guardan localmente; el análisis solo se ejecuta al seleccionar el modo estático.</p></dialog><dialog id="slabDialog" aria-labelledby="slabTitle"><div class="dialog-heading"><h2 id="slabTitle">Biblioteca y configuración de losas</h2><button id="closeSlabs" aria-label="Cerrar losas">✕</button></div><p>Selecciona el tipo según el sistema del proyecto. La geometría de paños y diafragmas se importa con el archivo. Los tipos sin cálculo comprobado pueden prepararse, pero su transferencia se bloquea. Las dimensiones de chapa requieren ficha técnica. Los conectores de referencia no dimensionan uniones ni activan sección compuesta de vigas.</p><form id="slabForm"><label class="field">Paño que se va a editar<select id="slabPanel"></select></label><label class="field">Ámbito del cambio de tipo<select id="slabScope"><option value="panel">Solo este paño</option><option value="shared">Definición compartida</option></select></label><p id="slabScopeNote" class="bar-scope-note"></p><div class="field-grid"><label class="field">Sección existente<select id="slabSection"></select></label><label class="field">Tipo de losa<select id="slabType"></select></label><label class="field">Material principal<select id="slabMaterial"></select></label><label class="field">Material de chapa (solo deck)<select id="slabDeckMaterial"></select></label><label class="field">Fuente o supuesto<input id="slabSource" required></label></div><p id="slabCapability" role="status"></p><label class="field">Tamaño objetivo de malla ShellThin (m)<input id="floorMeshSize" name="floorMeshSize" type="number" step="any" placeholder="Automático de ETABS"></label><p class="muted">La configuración se aplica a los paños ShellThin del modelo.</p><label class="field">Nombre de la sección de losa<input id="slabName"></label><label class="field">Direcciones resistentes<select id="slabDirections"><option value="1">Unidireccional</option><option value="2">Bidireccional</option></select></label><p id="slabDirectionNote" class="bar-scope-note"></p><div id="slabParameters" class="field-grid"></div><h3>Paños y cargas</h3><section id="slabReview" aria-live="polite"></section><div id="slabPanelFields" class="field-grid"></div><p id="slabError" role="status"></p><button id="slabApply" class="primary" type="submit">Aplicar configuración de losa</button></form><section id="slabDesign">
+ <h3>Macizas · espesor y flexión</h3>
+ <p>Usa los paños aplicados. Hormigón normal en interior y barras corrugadas de 420 MPa. El armado corresponde al espesor actual. Verifica flechas, cortante, fisuración y anclajes por separado.</p>
+ <div class="field-grid">
+ <label class="field">Recubrimiento (mm)<input id="solidCover" type="number" min="20" value="25"></label>
+ <label class="field">Diámetros (mm)<input id="solidSizes" value="10 12 14 16"></label>
+ <label class="field">Paso fijo (mm)<input id="solidStep" type="number" min="75" max="450" placeholder="Automático"></label>
+ </div>
+ <label class="field">Momentos externos mínimos (kN·m/m). Indica paño, eje, cara y magnitud positiva<input id="solidExternal" type="text" placeholder="P2 Y INF 29 | P1 X SUP 12"></label>
+ <p class="muted">Separa entradas con |. Confirma que proceden de la misma revisión. Solo aumentan la demanda. Mu y φMn en kN·m/m, Ø y paso en mm, As en mm²/m.</p>
+ <button id="solidPreview" type="button">Predimensionar</button>
+ <button id="solidCalculate" type="button" class="primary">Calcular armado con ETABS</button>
+ <button id="solidSafe" type="button">Contrastar franjas en SAFE</button>
+ <p class="muted">SAFE analiza cada paño macizo con vigas y tramos de columna hasta los niveles vecinos. Se idealizan los extremos lejanos. El deck aporta carga tributaria. Se comprueban dos mallas con ACI 318-19.</p>
+ <div id="solidReview" aria-live="polite"></div>
+</section></dialog><dialog id="loadDialog" aria-labelledby="loadingTitle"><div class="dialog-heading"><div><div class="eyebrow">PREPARACIÓN · SIN EJECUTAR CÁLCULO</div><h2 id="loadingTitle">Cargas y análisis</h2></div><button id="closeLoading" aria-label="Cerrar cargas">✕</button></div><p class="muted">Ejes globales. Z positivo hacia arriba. Los datos aplicados se guardan con el proyecto y permiten deshacer. Los factores requieren revisión de ingeniería.</p><div class="editor-layout"><nav id="loadingNav" aria-label="Configuración de cargas"></nav><section><div id="loadingRecords" class="record-toolbar"><label>Registro<select id="loadingRecord"></select></label><button id="loadingNew">＋ Añadir</button><button id="loadingDelete">Eliminar</button></div><form id="loadingForm"><div id="loadingFields" class="field-grid"></div><p id="loadingError" role="alert"></p><button class="primary" type="submit">Aplicar configuración</button></form><pre id="loadingSummary"></pre></section></div></dialog><dialog id="etabsImportDialog" aria-labelledby="etabsImportTitle"><div class="dialog-heading"><div><div class="eyebrow">ETABS → NEXO · BORRADOR</div><h2 id="etabsImportTitle">Importar desde ETABS</h2></div><button id="closeEtabsImport" aria-label="Cerrar importación ETABS">✕</button></div><p>Trae el modelo de una única sesión abierta de ETABS. Revisa la vista previa antes de incorporarlo a Nexo; podrás deshacer la importación. No se guarda ni se analiza el modelo de ETABS.</p><details><summary>Tipos compatibles y límites</summary><p>Admite hasta 2000 puntos, 2000 barras y 1000 áreas. Lee perfiles I, tubos uniformes, rectángulos y secciones T de hormigón. Conserva las propiedades de las secciones General y Section Designer; consulta el EDB para el contorno y el refuerzo. Para áreas rectangulares horizontales se leen deck relleno, maciza unidireccional de tipo SolidSlab y maciza ShellThin. Las asignaciones sin equivalencia quedan pendientes. El borrador bloquea cálculo y reenvío.</p></details><button id="etabsRebuildStatic" hidden>Reconstruir .estruct y comparar</button><p id="etabsRebuildStatus" role="status"></p><button id="etabsImportRead" class="primary">Leer modelo abierto</button><p id="etabsImportStatus" role="status" aria-live="polite"></p><div id="etabsImportPreview" hidden><pre id="etabsImportSummary"></pre><canvas id="etabsImportCanvas" width="720" height="340" role="img" aria-label="Vista previa del modelo leído de ETABS"></canvas><h3>Equivalencias y pendientes</h3><p id="etabsIssueCount"></p><ul id="etabsImportIssues"></ul><div class="etabs-actions"><button id="etabsImportDownloadSnapshot">Descargar captura de lectura</button><button id="etabsImportDownloadModel" disabled>Descargar borrador .estruct</button><button id="etabsImportRecoverInputs" class="primary" hidden>Recuperar entradas para recalcular</button><button id="etabsNativeTest" hidden>Recalcular copia y comparar</button><p id="etabsNativeResult" role="status"></p><button id="etabsSemirigidImport" hidden>Cotejar Aₓ del EDB importado</button><button id="etabsSemirigidDownload" hidden>Descargar cotejo Aₓ</button><p id="etabsSemirigidResult" role="status"></p><button id="etabsImportApply" class="primary" disabled>Usar borrador en Nexo</button></div></div><p class="muted">Masas, dinámica, mallado, detalles de diseño y resultados no se convierten. La captura conserva los datos consultados y un inventario de tablas; no sustituye el EDB. Ecuador/NEC queda pendiente de confirmar.</p></dialog><div id="elementMenu" role="menu" aria-label="Opciones del elemento" hidden><strong id="elementMenuTitle"></strong><button id="elementMenuEdit" role="menuitem">Editar sección y material</button><button id="elementMenuSameProfile" role="menuitem">Seleccionar mismo perfil</button><button id="elementMenuProperties" role="menuitem">Propiedades del elemento</button><button id="elementMenuResults" role="menuitem">Resultados del elemento</button><button id="elementMenuDeformed" role="menuitem">Mostrar u ocultar deformada global</button></div>
+<dialog id="geometryDialog" aria-labelledby="geometryTitle"><div class="dialog-heading"><div><div class="eyebrow">GEOMETRÍA · NODOS Y BARRAS</div><h2 id="geometryTitle">Geometría</h2></div><button id="closeGeometry" aria-label="Cerrar geometría">✕</button></div><form id="geometryForm"><div id="geometryNodeFields"><button id="geometryPickNode" type="button">Situar nodo en el modelo</button><div class="field-grid"><label class="field">Identificador del nodo<input id="geometryNodeId"></label><label class="field">X del nodo (m)<input id="geometryNodeX" type="number" step="any"></label><label class="field">Y del nodo (m)<input id="geometryNodeY" type="number" step="any"></label><label class="field">Z del nodo (m)<input id="geometryNodeZ" type="number" step="any"></label><label class="field">Apoyo del nuevo nodo<select id="geometryNewSupport"><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label></div><p class="bar-scope-note">Un nodo nuevo es libre por defecto. Para conectar barras reutiliza el mismo identificador; no se fusionan puntos coincidentes ni se dividen automáticamente barras que crucen el nuevo nodo.</p></div><div id="geometryBarFields" hidden><button id="geometryPickBar" type="button">Elegir nodos inicial y final en el modelo</button><div class="field-grid"><label class="field">Identificador de barra<input id="geometryBarId"></label><label class="field">Tipo de barra<select id="geometryBarType"><option value="beam">Viga</option><option value="column">Columna</option><option value="brace">Arriostramiento</option></select></label><label class="field">Nodo inicial I<select id="geometryBarStart"></select></label><label class="field">Nodo final J<select id="geometryBarEnd"></select></label><label class="field">Sección de la nueva barra<select id="geometryBarSection"></select></label><label class="field">Extremo I · flexión M2/M3<select id="geometryBarReleaseI"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label><label class="field">Extremo J · flexión M2/M3<select id="geometryBarReleaseJ"><option value="continuous">Continuo</option><option value="released">Articulado en flexión</option></select></label></div><p class="bar-scope-note">Las articulaciones son liberaciones de flexión M2/M3. No representan el diseño de tornillos, placas o soldaduras.</p></div><div id="geometryConnectionFields" hidden><button id="geometryPickConnection" type="button">Elegir nodo en el modelo</button><label class="field">Nodo existente<select id="geometryExistingNode"></select></label><p id="geometryNodeCoordinates" class="muted"></p><label class="field">Apoyo exterior del nodo<select id="geometrySupport"><option value="custom">Personalizado · restricciones y resortes</option><option value="free">Libre · desplazamientos y giros libres</option><option value="pinned">Articulado · desplazamientos fijos, giros libres</option><option value="fixed">Empotrado · desplazamientos y giros fijos</option></select></label><fieldset id="geometrySupportDofs" hidden><legend>Grados de libertad globales</legend><p class="muted">Rigidez en kN/m para traslaciones y kN·m/rad para giros. Cero deja libre el grado.</p><div class="field-grid" id="geometrySupportGrid"></div></fieldset><h3>Conexión de cada barra en este nodo</h3><p class="bar-scope-note">El apoyo actúa respecto al exterior. Las liberaciones siguientes solo afectan al extremo de cada barra, en sus ejes locales. No son una conexión constructiva dimensionada.</p><div class="bar-change-table" tabindex="0" role="region" aria-label="Conexiones por extremo"><table><thead><tr><th scope="col">Barra / extremo</th><th scope="col">M2 local</th><th scope="col">M3 local</th></tr></thead><tbody id="geometryConnections"></tbody></table></div></div><p id="geometryError" role="alert"></p><div class="editor-actions"><span>Revisión e historial · requiere recalcular</span><button type="submit" class="primary">Aplicar geometría</button></div></form></dialog><dialog id="rcDialog" aria-labelledby="rcTitle" style="width:min(940px,95vw)">
+ <div class="dialog-heading"><div><div class="eyebrow">HORMIGÓN ARMADO · NEC-SE-HM</div><h2 id="rcTitle">Vigas, columnas y nudos</h2></div><button id="rcClose" aria-label="Cerrar">×</button></div>
+ <p>Vigas rectangulares horizontales · una capa por cara. Define f′c y E en Secciones y materiales. Los parámetros siguientes son comunes al proyecto.</p>
+ <form id="rcForm"><fieldset><legend>Acero de refuerzo · MPa</legend><div class="field-grid">
+ <label>fy<input name="fy" required type="number" step="any" value="420" min="1" max="420"></label>
+ <label>fu<input name="fu" required type="number" step="any" value="630" min="1"></label>
+ <label>Es<input name="Es" required type="number" step="any" value="200000" min="1"></label></div></fieldset>
+ <fieldset><legend>Recubrimiento libre y diámetros · mm</legend><div class="field-grid">
+ <label>Exposición<select name="exposure"><option value="interior">Interior · 40</option><option value="weather">Intemperie · 50</option><option value="ground">Contra terreno · 75</option><option value="manual">Manual · mínimo propio</option></select></label>
+ <label id="rcMinimum" hidden>Mínimo manual (mm)<input name="manualMin" type="number" min="1" step="any" required disabled></label>
+ <label>Hasta el estribo<input name="cover" required type="number" value="40" min="1" step="any"></label>
+ <label>Ø estribo<input name="tie" required type="number" step="any" value="10" min="10" max="16"></label>
+ <label>Ø superior<input name="top" required type="number" step="any" value="20" min="8" max="36"></label>
+ <label>Ø inferior<input name="bottom" required type="number" step="any" value="16" min="8" max="36"></label></div></fieldset>
+ <p>Valores iniciales de ensayo. Confirma exposición, durabilidad, fuego, tamaño del agregado y certificados. Cambiar datos exige repetir la estática.</p>
+ <div class="editor-actions"><button type="submit">Aplicar al proyecto</button><button type="button" id="rcRemove">Desactivar</button></div></form>
+ <form id="rcFlex">
+ <fieldset><legend>Flexión, cortante y torsión · selección automática o manual</legend>
+ <div class="field-grid"><label>Agregado máximo (mm)<input name="aggregate" type="number" required min="0.01" step="any" value="19"></label>
+ <label>Diámetros a comparar (mm)<input name="sizes" required value="12 14 16 18 20 22 25 28 32"></label></div>
+ <label>Contraste opcional de áreas ETABS · archivo .flex.json, .shear.json o .torsion.json (mm² y mm²/m)<input type="file" accept=".json" name="contrast"></label>
+ <details><summary>Columnas y nudos · parámetros y contraste</summary>
+ <p>Sección rectangular. Se usan el acero y el catálogo de diámetros anteriores. En blanco se adopta el recubrimiento y estribo del proyecto, K = 1 y distribución automática.</p>
+ <div class="field-grid">
+ <label>R sísmico · DBF<input name="seismicR" type="number" min="1" placeholder="Del proyecto" step="any"></label>
+ <label>μ sísmica · DBD<input name="seismicMu" type="number" min="0.001" placeholder="Alternativa a R" step="any"></label>
+ <label>Paso de redimensionamiento (mm)<input name="resizeStep" type="number" min="10" max="200" placeholder="50"></label>
+ <label>Límite por lado (mm)<input name="resizeLimit" type="number" min="300" max="2000" placeholder="900"></label>
+ <label>Franja monolítica por lado fuera del alma (mm)<input name="slabWidth" type="number" min="1" step="any"></label>
+ <label>As superior desarrollado (mm²/m)<input name="slabTop" type="number" min="0" step="any"></label>
+ <label>As inferior desarrollado (mm²/m)<input name="slabBottom" type="number" min="0" step="any"></label>
+ <label>Centro de barras desde cada cara de losa (mm)<input name="slabCenter" type="number" min="1" step="any"></label>
+ </div><p>Completa los cuatro datos solo si todas las losas macizas adyacentes son monolíticas, enrasadas arriba y tienen el mismo acero paralelo desarrollado en ambas direcciones. En blanco se omite su aporte. Para deck enrasado completa los datos por franja lateral solo si son comunes y están documentados para inversión cíclica. En blanco se omite. Chapa a tracción paralela a los nervios.</p><div class="field-grid">
+ <label>Ancho efectivo (mm)<input name="deckwidth" type="number" min="0" step="any"></label>
+ <label>As superior desarrollado (mm²/m)<input name="decktop" type="number" min="0" step="any"></label>
+ <label>Centro de barras desde arriba (mm)<input name="deckcenter" type="number" min="0" step="any"></label>
+ <label>Área de chapa efectiva (mm²/m)<input name="deckarea" type="number" min="0" step="any"></label>
+ <label>Centro de chapa desde arriba (mm)<input name="deckdepth" type="number" min="0" step="any"></label>
+ <label>fy chapa (MPa)<input name="deckfy" type="number" min="0" step="any"></label>
+ <label>Fluencia esperada (MPa)<input name="deckexpected" type="number" min="0" step="any"></label>
+ <label>Adherencia chapa–hormigón (kN)<input name="deckbond" type="number" min="0" step="any"></label>
+ <label>Transferencia losa–viga (kN)<input name="decktransfer" type="number" min="0" step="any"></label>
+ </div><p>La transferencia disponible por franja debe cubrir la inversión.</p><div class="field-grid">
+ <label>Recubrimiento (mm)<input name="colCover" type="number" min="1" step="any"></label>
+ <label>Ø estribo (mm)<input name="colTie" type="number" min="10" max="16" step="any"></label>
+ <label>Paso máximo (mm)<input name="colSpacing" type="number" min="35" step="any"></label>
+ <label>Ø longitudinal (mm)<input name="colDia" type="number" min="12" max="36" step="any"></label>
+ <label>Barras por columna<input name="colCount" type="number" min="4" max="60" step="2"></label>
+ <label>Factor K<input name="colK" type="number" min="0.01" max="10" step="any"></label>
+ <label><input type="checkbox" name="colShort"> Aplicar límites de columna corta</label>
+ <label>Contraste de columnas ETABS (.json)<input type="file" accept=".json" name="columnContrast"></label>
+ </div></details>
+ <details><summary>Probar valores manuales</summary>
+ <p>Deja vacíos los campos que quieras calcular automáticamente. Los momentos son magnitudes en kN·m. Los límites manuales se comprueban junto con los del motor. La propuesta se compara también con ETABS.</p>
+ <label>Aplicar propuesta a<select name="beam"><option value="">Todas las vigas</option></select></label>
+ <fieldset><legend>Superior · M−</legend><div class="field-grid">
+ <label>Barras<input name="topCount" placeholder="Automático" type="number" min="1"></label>
+ <label>Ø (mm)<input name="topDiameter" placeholder="Automático" type="number" min="8" max="36" step="any"></label>
+ <label>ρ mínima (%)<input name="topMinPct" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>ρ máxima (%)<input name="topMaxPct" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>As mínima adicional (mm²)<input name="topMinArea" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>As máxima adicional (mm²)<input name="topMaxArea" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>|M| (kN·m)<input name="topMoment" placeholder="ETABS" type="number" min="0" step="any"></label></div></fieldset>
+<fieldset><legend>Inferior · M+</legend><div class="field-grid">
+ <label>Barras<input name="bottomCount" placeholder="Automático" type="number" min="1"></label>
+ <label>Ø (mm)<input name="bottomDiameter" placeholder="Automático" type="number" min="8" max="36" step="any"></label>
+ <label>ρ mínima (%)<input name="bottomMinPct" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>ρ máxima (%)<input name="bottomMaxPct" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>As mínima adicional (mm²)<input name="bottomMinArea" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>As máxima adicional (mm²)<input name="bottomMaxArea" type="number" placeholder="Automático" min="0" step="any"></label>
+ <label>|M| (kN·m)<input name="bottomMoment" placeholder="ETABS" type="number" min="0" step="any"></label></div></fieldset>
+ <fieldset><legend>Cortante, torsión y estribos · dos ramas</legend>
+ <p>El diámetro se define en Ø estribo. La luz y el cortante de carga muerta Vug se admiten para una sola viga. Para ensayar Tu indica su Vu simultáneo, incluso si es cero. El ensayo se añade a los cortes de ETABS.</p>
+ <div class="field-grid">
+ <label>|Vu| adicional (kN)<input name="vu" type="number" min="0" step="any" placeholder="Automático"></label>
+ <label>Barra comercial (m)<input name="stock" type="number" min="1" max="30" step="any" placeholder="12"></label>
+ <label>Desplazar rótula desde cara I (m, una viga)<input name="shiftI" type="number" min="0" step="any"></label>
+ <label>Desplazar rótula desde cara J (m, una viga)<input name="shiftJ" type="number" min="0" step="any"></label>
+ <label>Rótulas interiores (m desde cara inicial)<input name="hinges" placeholder="Ej. 1.5 3.2 · una viga"></label>
+ <label>|Tu| adicional (kN·m)<input name="tu" type="number" min="0" step="any" placeholder="Automático"></label>
+ <label>Paso en extremos (mm)<input name="end" type="number" min="1" step="any" placeholder="Automático"></label>
+ <label>Paso central (mm)<input name="middle" type="number" min="1" step="any" placeholder="Automático"></label>
+ <label>Luz entre caras (m)<input name="span" type="number" min="0.001" step="any" placeholder="Según apoyos"></label>
+ <label>|Vug| a d/2, máximo (kN)<input name="vug" type="number" min="0" step="any" placeholder="Según carga muerta"></label>
+ </div></fieldset>
+ </details>
+ <p>Estas opciones se guardan en el proyecto y en el informe JSON. Vuelve a seleccionar el archivo de contraste al abrir. No cambian la estática. Usa punto decimal y separa los diámetros con espacios.</p>
+ <div class="editor-actions"><button type="submit" class="primary">Leer ETABS y dimensionar</button><button type="reset">Restaurar automático</button></div>
+ </fieldset></form>
+ <p id="rcStatus" role="status"></p><div id="rcResult"></div>
+</dialog><dialog id="sizingDialog" aria-labelledby="sizingTitle">
+ <div class="dialog-heading"><div><div class="eyebrow">ACERO · ETABS</div><h2 id="sizingTitle">Dimensionar barras</h2></div><button id="sizeClose" aria-label="Cerrar dimensionamiento">✕</button></div>
+ <p>Menor área por barra para las combinaciones de resistencia analizadas. Conserva el material del proyecto. El índice preliminar no acredita cumplimiento NEC.</p>
+ <form id="sizeForm">
+  <label>Alcance<select id="sizeMember"></select></label>
+  <label>Familia<select id="sizeFamily"><option value="same">Conservar cada familia</option></select></label>
+  <label>Factor K de ensayo<input type="number" id="sizeK" min="0.01" step="any" required value="1"></label>
+  <label><input type="checkbox" id="sizeStability" checked> Estabilidad de perfiles I simétricos, RHS y CHS · AISC 360-10</label>
+  <label>Alternancia de carga viva (0–1)<input type="number" id="sizePattern" min="0" max="1" step="any" required value="0.75"></label>
+  <small>Ensayo con el factor de diseño de ETABS para vigas horizontales con D y L uniforme. Confirma la preferencia del modelo. Usa 0 para conservar solo los esfuerzos del análisis.</small>
+  <label><input type="checkbox" id="sizeWarp"> Confirmo tramos I prismáticos independientes, par uniforme y restricciones ideales de alabeo para ensayar perfiles</label>
+  <label>Longitudes por barra en m (opcional)<textarea id="sizeLengths" rows="2" placeholder="Barra K2 K3 L2 L3 Lb Lt"></textarea></label>
+  <small>Una línea por barra con ID, K2, K3, L2, L3, Lb y Lt efectiva. Sin línea se usa la distancia entre nudos para L2, L3 y Lb, y K × distancia para Lt. Confirma los arriostramientos y el espesor de cálculo. Desactiva estabilidad para usar fichas.</small>
+  <label>Índice objetivo<input type="number" id="sizeTarget" min="0.01" max="1" step="any" required value="1"></label>
+  <label><input type="checkbox" id="sizeCold"> Tratar también las demás como conformadas en frío</label>
+  <button type="submit" class="primary">Comparar perfiles</button>
+ </form>
+ <details><summary>Hipótesis y fichas de capacidad LRFD</summary>
+ <p>K multiplica la longitud entre nodos. Sin fichas ni estabilidad automática se usa sección bruta, fluencia elástica y una estimación de pandeo por flexión. C, U y Z se tratan como conformados en frío. Confirma fabricación, radio, grado y disponibilidad con el proveedor.</p>
+ <p>Revisa el alcance de NEC-SE-AC y NEC-SE-VIVIENDA, las combinaciones, estabilidad global, arriostramientos, ductilidad y conexiones. Para frío se usan interacciones de referencia AISI S100 sin rigidizadores de cortante. Comprueba pandeo local, distorsional y global.</p>
+ <p>Descarga la plantilla tras comparar. Incluye solo filas completas y documentadas para esta revisión. Pt, Pc, V2 y V3 en kN. M2 y M3 por signo (p/n), T y momentos para tracción (t) y pandeo local sin lateral (o) en kN·m. T es obligatorio si hay torsión. Consulta en el README la opción DSM para C y Z sin perforaciones. Con fichas solo se elige entre filas documentadas.</p>
+ <label>Fichas JSON <input id="sizeCards" type="file" accept=".json"></label><button id="sizeClear">Quitar fichas</button>
+ </details>
+ <p id="sizeStatus" role="status"></p><div id="sizeOutput"></div>
+</dialog>
+<dialog id="barEditDialog" aria-labelledby="barEditTitle">
 <div class="dialog-heading"><div><div class="eyebrow">PROPIEDADES DE BARRAS</div><h2 id="barEditTitle">Sección y material</h2><p id="barEditCount"></p></div><button id="closeBarEdit" aria-label="Cerrar edición de barras">✕</button></div>
 <form id="barEditForm"><div class="bar-edit-layout">
-<aside class="bar-profile-library"><h3>Perfiles del proyecto</h3><input id="barProfileSearch" aria-label="Buscar perfil del proyecto" placeholder="Buscar perfil o material"><div id="barUsedProfiles"></div><p class="muted">Definiciones utilizadas y disponibles en este proyecto. Sin catálogo comercial incorporado.</p></aside>
+<aside class="bar-profile-library"><h3>Perfiles del proyecto</h3><input id="barProfileSearch" aria-label="Buscar perfil del proyecto" placeholder="Buscar perfil o material"><div id="barUsedProfiles"></div><button type="button" id="saveProfileCard">Descargar ficha JSON</button>
+<button type="button" id="loadProfileCard">Importar ficha JSON</button>
+<input type="file" id="profileFile" accept=".json" hidden>
+<p class="muted">Reutiliza un perfil con su material. Revisa los datos antes de aplicar.</p></aside>
 <section class="bar-edit-fields"><div class="bar-form-heading">SECCIÓN</div><label class="field">Asignación de sección<select id="barSectionMode"><option value="keep">Conservar la sección de cada barra</option><option value="existing">Usar sección del proyecto</option><option value="new">Nueva sección paramétrica</option></select></label><label class="field">Perfil del proyecto<select id="barSection"></select></label><button id="barDuplicateProfile" type="button">Duplicar y editar perfil</button>
-<div id="barSectionFields" hidden><div class="field-grid"><label class="field">Identificador de sección<input id="barNewSectionId"></label><label class="field">Nombre de sección<input id="barNewSectionName"></label><label class="field">Familia de sección<select id="barShape"><option value="I">Doble T / I simétrica</option><option value="RHS">Tubo rectangular / cuadrado</option><option value="RECT">Rectángulo macizo</option></select></label><label class="field">Peralte h (mm)<input id="barDepth" type="number" step="any" min="0"></label><label class="field">Ancho b (mm)<input id="barWidth" type="number" step="any" min="0"></label></div><div id="barIFields" class="field-grid"><label class="field">Espesor de alma tw (mm)<input id="barWeb" type="number" step="any" min="0"></label><label class="field">Espesor de ala tf (mm)<input id="barFlange" type="number" step="any" min="0"></label></div><div id="barRHSFields"><label class="field">Espesor de pared t (mm)<input id="barWall" type="number" step="any" min="0"></label></div></div>
+<div id="barSectionFields" hidden>
+<label class="field">Referencias comerciales de Ecuador · mm<select id="ecProfile"><option value="">Dimensiones propias</option></select></label>
+<p class="bar-scope-note" id="ecProfileInfo" hidden>Referencia dimensional. Confirma suministro, grado, tolerancias y radios. El material se elige aparte. <a id="ecProfileSource" target="_blank" rel="noopener noreferrer">Consultar fuente</a></p><div class="field-grid"><label class="field">Identificador de sección<input id="barNewSectionId"></label><label class="field">Nombre de sección<input id="barNewSectionName"></label><label class="field">Familia de sección<select id="barShape"><option value="I">Doble T / I simétrica</option><option value="RHS">Tubo rectangular / cuadrado</option><option value="RECT">Rectángulo macizo</option><option value="ROUND">Circular macizo</option><option value="CHS">Tubo circular</option><option value="U">Canal U sin labios</option><option value="C">Canal C con labios (G)</option><option value="L">Ángulo L</option><option value="Z">Correa Z con labios</option><option value="BUILT_I">I armada de tres placas</option></select></label><label class="field"><span id="barDepthTitle">Peralte h (mm)</span><input id="barDepth" type="number" step="any" min="0"></label><label class="field" id="barWidthField"><span id="barWidthTitle">Ancho b (mm)</span><input id="barWidth" type="number" step="any" min="0"></label></div><div id="barIFields" class="field-grid"><label class="field">Espesor de alma tw (mm)<input id="barWeb" type="number" step="any" min="0"></label><label class="field">Espesor de ala tf (mm)<input id="barFlange" type="number" step="any" min="0"></label></div><div id="barBuilt" class="field-grid"><label class="field">Ancho de ala inferior (mm)<input id="bottomWidth" type="number" step="any" min="0"></label><label class="field">Espesor de ala inferior (mm)<input id="bottomThickness" type="number" step="any" min="0"></label></div>
+<div id="barFold" class="field-grid"><label class="field">Radio interior (mm)<input id="radius" type="number" step="any" min="0"></label><label class="field">Labio a 90° (mm)<input id="lip" type="number" step="any" min="0"></label></div>
+<div id="barRHSFields"><label class="field">Espesor de pared t (mm)<input id="barWall" type="number" step="any" min="0"></label></div></div>
 <div class="bar-form-heading">MATERIAL</div><label class="field">Definición de material<select id="barMaterialMode"><option value="existing">Material del proyecto</option><option value="new">Crear material independiente</option></select></label><label class="field">Material para la selección<select id="barMaterial"></select></label><p class="bar-scope-note">Cambiar el material crea variantes de sección para estas barras. Las definiciones compartidas se conservan.</p>
-<div id="barMaterialFields" hidden><div class="field-grid"><label class="field">Identificador del material<input id="barNewMaterialId"></label><label class="field">Nombre del material<input id="barNewMaterialName"></label><label class="field">Tipo de material<select id="barNewMaterialType"><option value="steel">Acero</option><option value="concrete">Hormigón</option></select></label><label class="field">Módulo E (MPa)<input id="barNewE" type="number" step="any" min="0"></label><label class="field"><span id="barNewStrengthLabel">fy (MPa)</span><input id="barNewStrength" type="number" step="any" min="0"></label><label class="field" id="barNewGammaField">Peso específico γ (kN/m³)<input id="barNewGamma" type="number" step="any" min="0"></label></div><p class="bar-scope-note">Verifica las propiedades del material y su fuente. Se copia la definición de partida; no se asigna una calidad normativa automáticamente.</p></div>
+<div id="barMaterialFields" hidden>
+<label class="field">Punto de partida<select id="barMaterialPreset"><option value="">Propiedades personalizadas</option><option value="A36">ASTM A36 · Fy 248 / Fu 400 MPa</option><option value="normal">Hormigón normal · definir f′c y E</option></select></label>
+<div class="field-grid"><label class="field">Identificador del material<input id="barNewMaterialId"></label><label class="field">Nombre del material<input id="barNewMaterialName"></label><label class="field">Tipo de material<select id="barNewMaterialType"><option value="steel">Acero</option><option value="concrete">Hormigón</option></select></label><label class="field">Módulo E (MPa)<input id="barNewE" type="number" step="any" min="0"></label><label class="field"><span id="barNewStrengthLabel">fy (MPa)</span><input id="barNewStrength" type="number" step="any" min="0"></label><label class="field" id="barFuField">Fu (MPa) · opcional<input id="barFu" type="number" min="0" step="any"></label>
+<label class="field">Poisson ν<input id="barPoisson" type="number" min="0" step="any"></label>
+<label class="field">Dilatación α (µ/°C)<input id="barThermal" type="number" min="0" step="any"></label>
+<label class="field" id="barNewGammaField">Peso específico γ (kN/m³)<input id="barNewGamma" type="number" step="any" min="0"></label></div><p class="bar-scope-note">Confirma los valores con la ficha o ensayo. Si omites ν se utiliza 0,30 en acero y 0,20 en hormigón. Para α se utiliza 12 µ/°C. Registrar γ inicia la configuración de cargas si falta.</p></div>
+<p class="bar-scope-note" id="profileReview" role="status"></p>
 <details id="barPlacementGroup" class="bar-advanced"><summary>Disposición, enrase y excentricidad</summary><label class="field">Disposición de la selección<select id="barPlacementMode"><option value="keep">Conservar la de cada barra</option><option value="reset">Centrar sobre la línea de nodos</option><option value="new">Definir disposición</option></select></label><div id="barPlacementFields" hidden><label class="field">Punto de enrase del perfil<select id="barInsertionPoint"><option value="top_left">Superior izquierda</option><option value="top">Superior centrado</option><option value="top_right">Superior derecha</option><option value="left">Centro izquierda</option><option value="center">Centro del perfil</option><option value="right">Centro derecha</option><option value="bottom_left">Inferior izquierda</option><option value="bottom">Inferior centrado</option><option value="bottom_right">Inferior derecha</option></select></label><label class="field">Giro de sección (grados)<input id="barPlacementAngle" type="number" min="-360" max="360" step="any" value="0"></label><div class="field-grid"><label class="field">Extremo I · local 2 (mm)<input id="barOffsetI2" type="number" step="any" value="0"></label><label class="field">Extremo I · local 3 (mm)<input id="barOffsetI3" type="number" step="any" value="0"></label><label class="field">Extremo J · local 2 (mm)<input id="barOffsetJ2" type="number" step="any" value="0"></label><label class="field">Extremo J · local 3 (mm)<input id="barOffsetJ3" type="number" step="any" value="0"></label></div><label class="field">Fuente de disposición<input id="barPlacementSource"></label><p class="bar-scope-note">Superior/inferior se refiere al eje local 2 del perfil. Para una correa sobre una viga puedes enrasar la viga por arriba y la correa por abajo en la misma línea de referencia. El visor distingue línea de nodos y eje desplazado. ETABS admite enrase superior, inferior o centrado en vigas de acero rectangulares, I simétricas o tubulares rectangulares en +X, con desplazamiento vertical igual en ambos extremos. La revisión previa verifica si el modelo cumple el alcance estático lineal.</p></div></details><details id="barAdvancedProperties" class="bar-advanced"><summary>Tipo de barra, extremos y rigidez</summary><label class="field">Tipo de barra<select id="barType"><option value="">Conservar cada tipo</option><option value="column">Columna</option><option value="beam">Viga</option><option value="brace">Arriostramiento</option></select></label><div class="field-grid">
 <label class="field">I · M2<select id="barRel_i_m2"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label><label class="field">I · M3<select id="barRel_i_m3"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label><label class="field">J · M2<select id="barRel_j_m2"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label><label class="field">J · M3<select id="barRel_j_m3"><option value="">Conservar</option><option value="continuous">Continuo</option><option value="released">Liberado</option></select></label></div><label class="field">Modificadores de rigidez<select id="barModifiersMode"><option value="keep">Conservar los de cada barra</option><option value="reset">Retirar reducciones declaradas</option><option value="new">Asignar factores explícitos</option></select></label><div id="barModifierFields" hidden><div class="field-grid"><label class="field">Factor A<input id="barMod_area" type="number" min="0" max="1" step="any"></label><label class="field">Factor As2<input id="barMod_shear2" type="number" min="0" max="1" step="any"></label><label class="field">Factor As3<input id="barMod_shear3" type="number" min="0" max="1" step="any"></label><label class="field">Factor J<input id="barMod_torsion" type="number" min="0" max="1" step="any"></label><label class="field">Factor I2<input id="barMod_i2" type="number" min="0" max="1" step="any"></label><label class="field">Factor I3<input id="barMod_i3" type="number" min="0" max="1" step="any"></label></div><label class="field">Fuente de modificadores<input id="barModifiersSource"></label></div><p class="bar-scope-note">Ejes locales. No cambia masa ni peso. La clasificación no libera extremos automáticamente.</p></details>
 <details class="bar-advanced"><summary>Responsable y fuente</summary><label class="field">Responsable del dato<input id="barAuthor"></label><label class="field">Fuente de las propiedades<input id="barReference"></label></details></section>
@@ -379,6 +602,88 @@
   <div id="projectDrop"><p>Arrastra un archivo .estruct desde el explorador o elígelo en tu equipo.</p><button id="chooseProject">Elegir archivo…</button></div>
   <div id="preparedProjectSection" hidden><label class="field">Proyecto de ensayo local<select id="preparedProject"></select></label><button class="primary" id="loadPreparedProject">Abrir ensayo</button></div>
   <p id="openProjectStatus" role="status"></p>
+</dialog>
+<dialog id="siteDialog" aria-labelledby="siteTitle">
+ <div class="dialog-heading"><div><div class="eyebrow">ECUADOR · NEC-SE-DS 2015</div><h2 id="siteTitle">Parámetros sísmicos</h2></div><button id="closeSite" aria-label="Cerrar parámetros sísmicos">✕</button></div>
+ <form id="siteForm">
+  <p id="siteProject"></p>
+  <fieldset><legend>Ubicación y suelo</legend>
+   <div class="field-grid">
+    <label class="field">Provincia<select id="siteProvince" required></select></label>
+    <label class="field">Población · §10.2<select id="siteTown" required></select></label>
+    <label class="field" id="siteManualField" hidden>Localidad o sector<input id="siteManual"></label>
+    <label class="field">Zona sísmica<select id="siteZone" required></select></label>
+    <label class="field">Z (fracción de g)<input id="siteZ" type="number" min=".15" step="any" required></label>
+    <label class="field">Suelo del estudio<select id="siteProfile" required><option value="">Seleccionar</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option value="F">F · Estudio especial</option></select></label>
+    <label class="field">Uso e importancia · tabla 6<select id="siteCategory" required><option value="">Seleccionar</option><option value="ordinary">Otras estructuras · I = 1,0</option><option value="special">Ocupación especial · I = 1,3</option><option value="essential">Esencial · I = 1,5</option></select></label>
+   </div>
+   <label class="field">Importancia I · ensayo manual<input id="siteOwnI" type="number" min="0" step="any" placeholder="Usar categoría"></label>
+    <label class="field">Fuente del suelo y de la zonificación manual<input id="siteReference" placeholder="Informe, fecha o hipótesis explícita de ensayo" required></label>
+   <small>Confirma la población y el sitio exacto. Para otra localidad o un Z específico de zona VI, elige ingreso manual. Revisa si corresponde microzonificación local.</small>
+  </fieldset>
+  <label><input id="siteHasStructure" type="checkbox"> Definir sistema estructural y factores de diseño</label>
+  <fieldset id="siteStructure" hidden><legend>Sistema y regularidad</legend>
+   <label class="field">Sistema y justificación de R<input id="siteSystem" required></label>
+   <div class="field-grid">
+    <label class="field">Regularidad<select id="siteRegular" required><option value="">Seleccionar</option><option value="regular">Regular</option><option value="irregular">Irregular</option></select></label>
+    <label class="field">Reducción R<input id="siteR" type="number" min="1" step="any" required></label>
+    <label class="field">Planta ΦP<input id="sitePhiP" type="number" min=".0001" max="1" step="any" required></label>
+    <label class="field">Elevación ΦE<input id="sitePhiE" type="number" min=".0001" max="1" step="any" required></label>
+   </div>
+   <small>Valores declarados por el proyectista. Revisa el sistema, la ductilidad y las irregularidades en ambas direcciones.</small>
+  </fieldset>
+  <label><input id="siteRun" type="checkbox"> Incluir análisis espectral al transferir el edificio a ETABS</label>
+  <fieldset id="siteAnalysis" hidden><legend>Masa y casos horizontales · NEC §6.1.7</legend>
+   <div class="field-grid">
+    <label class="field">Uso para la fuente de masas<select id="siteUse" required><option value="">Seleccionar</option><option value="general">General · permanentes</option><option value="storage">Almacenaje · permanentes + 25 % de carga viva</option></select></label>
+    <label class="field">Máximo de modos propios<input id="siteModes" type="number" min="1" max="200" step="1" required></label>
+    <label class="field">Cortante X · sistema NEC, método 1<select id="sitePeriodX">
+     <option value="">Sin ajuste</option>
+     <option value="steelFrame">Acero sin arriostramientos</option>
+     <option value="steelBraced">Acero con arriostramientos</option>
+     <option value="rcFrame">Pórtico especial de hormigón sin muros ni diagonales</option>
+     <option value="walls">Pórtico especial con muros o diagonales, muros o mampostería estructural</option>
+    </select></label>
+    <label class="field">Cortante Y · sistema NEC, método 1<select id="sitePeriodY">
+     <option value="">Sin ajuste</option>
+     <option value="steelFrame">Acero sin arriostramientos</option>
+     <option value="steelBraced">Acero con arriostramientos</option>
+     <option value="rcFrame">Pórtico especial de hormigón sin muros ni diagonales</option>
+     <option value="walls">Pórtico especial con muros o diagonales, muros o mampostería estructural</option>
+    </select></label>
+    <label class="field">Revisión por piso · NEC, tabla 7<select id="siteDriftMaterial">
+     <option value="">Sin revisión por piso</option>
+     <option value="frame">Hormigón armado, acero o madera · 2 %</option>
+     <option value="masonry">Mampostería · 1 %</option>
+    </select></label>
+    <label class="field">Carga viva para masa (%)<input id="siteLivePercent" type="number" min="0" max="100" step="any" placeholder="Según uso"></label>
+    <label class="field">Período de referencia X (s)<input id="siteTimeX" type="number" min="0" step="any" placeholder="Según sistema X"></label>
+    <label class="field">Período de referencia Y (s)<input id="siteTimeY" type="number" min="0" step="any" placeholder="Según sistema Y"></label>
+    <label class="field">Deriva límite (%)<input id="siteDriftPct" type="number" min="0" max="100" step="any" placeholder="Según material"></label>
+    <small>Los valores propios sustituyen los de referencia en este ensayo. Documenta la fuente. Deja vacío para volver al cálculo automático.</small>
+    <label class="field">Regularidad y convergencia NEC<select id="siteAutoRegularity">
+     <option value="">Conservar ΦP y ΦE declarados</option>
+     <option value="roof">Automática · último nivel de cubierta</option>
+     <option value="floor">Automática · último nivel de piso</option>
+    </select></label>
+   </div>
+   <fieldset id="siteMechanicsRow" hidden>
+    <legend>Resistencia y rigidez de piso</legend>
+    <label><input id="siteMechanics" type="checkbox"> Estimar con armado de columnas y membranas de hormigón</label>
+    <label class="field" id="siteBarsRow" hidden>Armado simétrico de ocho barras por sección
+     <small>Una línea por sección. Escribe el ID, diámetro longitudinal, diámetro de estribo de dos ramas, separación, recubrimiento exterior (mm) y fy (MPa). Se usa D + L y doble curvatura. En deck solo se considera la capa continua.</small>
+     <textarea id="siteBars" rows="3" placeholder="ID Øbarra Øestribo separación recubrimiento fy"></textarea>
+    </label>
+   </fieldset>
+   <label class="field" id="siteChecksRow" hidden>Datos complementarios por diafragma (opcionales)
+    <small>Una línea por nivel. Separa con espacios el ID, la rigidez en el plano (kN/m) y las resistencias laterales X e Y (kN). Usa un guion si falta un valor.</small>
+    <textarea id="siteChecks" rows="3" placeholder="D1 - - -"></textarea>
+   </label>
+   <small>Usa los diafragmas declarados en Losas y los patrones clasificados en Cargas. Verifica que las cargas vivas de almacenaje correspondan al piso. CQC y 5 % de amortiguamiento. La revisión añade masas desplazadas ±5 %, Ax, P-Δ con D + L y método 2. Revisa las inercias de cada barra antes de analizar. Selecciona ambos sistemas para ajustar el cortante. R y los factores de irregularidad son comunes a ambos ejes.</small>
+  </fieldset>
+  <output id="sitePreview" aria-live="polite"></output>
+  <div><button type="submit" id="siteSave" class="primary">Asignar al proyecto</button> <button type="button" id="siteCancel">Cancelar</button></div>
+ </form>
 </dialog>
 <dialog id="dynamicDialog" aria-labelledby="dynamicTitle">
   <div class="dialog-heading"><h2 id="dynamicTitle">Análisis dinámico con ETABS</h2><button id="closeDynamic" aria-label="Cerrar análisis dinámico">✕</button></div>
@@ -396,6 +701,7 @@
     <label class="field">Período (s) y Sa (g), dos valores por línea separados por espacios<textarea id="dynamicPoints" rows="4" placeholder="0 0.25&#10;0.5 0.8&#10;2 0.2"></textarea></label>
   </div>
   <p id="dynamicParameters" class="muted"></p>
+  <button id="buildingTransfer" type="button" hidden>Revisar transferencia del edificio a ETABS</button>
   <div class="dynamic-preview" id="dynamicCurvePreview" hidden><canvas id="dynamicCurve" aria-label="Curva del espectro horizontal elástico" role="img" width="560" height="158"></canvas></div>
   <fieldset id="necDesignPanel" class="dynamic-input">
     <legend>Comprobaciones NEC</legend>
@@ -417,7 +723,7 @@
         <label class="field">Ta estático X (s)<input id="necTaX" type="number" step="any"></label>
         <label class="field">Ta estático Y (s)<input id="necTaY" type="number" step="any"></label>
       </div>
-      <p class="muted">Ensayo de ocupación normal, I = 1. Ingresa R, coeficientes de configuración y Ta del proyecto. Selecciona el patrón que incluye el peso propio junto con las demás cargas muertas.</p>
+      <p class="muted">El diseño usa la importancia del proyecto. Sin categoría configurada, el ensayo histórico conserva I = 1. Ingresa R, coeficientes de configuración y Ta del proyecto. Selecciona el patrón que incluye el peso propio junto con las demás cargas muertas.</p>
     </div>
   </fieldset>
   <label class="field">Máximo de modos de vibración<input id="dynamicModes" type="number" min="1" max="200" value="30"></label>
@@ -433,21 +739,24 @@
     <div class="modal-controls">
       <label class="field">Modo<select id="modalSelection"></select></label>
       <label class="field">Vista<select id="modalProjection"><option value="3d">3D</option><option value="xy">Planta XY</option><option value="xz">Elevación XZ</option><option value="yz">Elevación YZ</option></select></label>
-      <label class="field">Amplitud visual<input type="range" id="modalAmplitude" min="1" max="15" value="6"></label>
-      <label class="field">Velocidad visual<select id="modalSpeed"><option value=".5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></label>
+      <label class="field">Amplitud visual<input type="range" id="modalAmplitude" min="1" max="15" value="6" step="any"></label>
+      <label class="field">Amplitud manual (%)<input type="number" min="1" max="15" step="any" id="modalAmplitudeValue" value="6"></label>
+      <label class="field">Velocidad visual<select id="modalSpeed"><option value=".5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option><option value="manual">Manual</option></select></label>
+      <label class="field" id="speedField" hidden>Velocidad (×)<input id="modalCustomSpeed" type="number" min="0.01" step="any" value="1"></label>
     </div>
     <p id="modalSummary" class="muted"></p>
     <canvas id="modalCanvas" role="img" aria-label="Forma modal calculada por ETABS"></canvas>
     <div class="modal-playback">
       <button id="modalPlay">Reproducir</button>
-      <label class="field">Fase<input type="range" id="modalPhase" min="0" max="360" value="90"></label>
+      <label class="field">Fase<input type="range" id="modalPhase" min="0" max="360" value="90" step="any"></label>
+      <label class="field">Fase manual (°)<input type="number" min="0" max="360" step="any" id="modalPhaseValue" value="90"></label>
       <label><input type="checkbox" id="modalOriginal" checked> Geometría original</label>
     </div>
     <p class="muted">Forma modal normalizada. La amplitud y la velocidad de reproducción son visuales.</p>
   </section>
   <div id="dynamicResults"></div>
 </dialog>
-<script src="schema-data.js"></script><script src="contract.js"></script><script src="slabs.js"></script><script src="loading.js"></script><script src="placement.js"></script><script src="model.js"></script><script src="session.js"></script><script src="viewer-results.js"></script><script src="beam-curvature.js"></script><script src="geometry-tools.js"></script><script src="bar-properties.js"></script><script src="app.js"></script><script src="editor-ui.js"></script>
+<script src="schema-data.js"></script><script src="contract.js"></script><script src="slabs.js"></script><script src="loading.js"></script><script src="placement.js"></script><script src="connectors/etabs/nec-spectrum.js"></script><script src="model.js"></script><script src="session.js"></script><script src="viewer-results.js"></script><script src="beam-curvature.js"></script><script src="geometry-tools.js"></script><script src="connectors/etabs/section-area.js"></script><script src="bar-properties.js"></script><script src="app.js"></script><script src="editor-ui.js"></script>
 <dialog id="steelMemberDialog" class="steel-member-dialog" aria-labelledby="steelMemberTitle">
   <div class="dialog-heading"><h2 id="steelMemberTitle"></h2><button id="closeSteelMember" aria-label="Cerrar resultados de acero">✕</button></div>
   <p id="steelMemberSummary"></p><p id="steelMemberReasons"></p>
@@ -478,4 +787,4 @@
     </div>
   </section>
 </dialog>
-<script src="etabs-ui.js"></script><script src="idea-pedestal.js"></script><script src="idea-export-ui.js"></script><script src="etabs-import-ui.js"></script><script src="connectors/etabs/nec-spectrum.js"></script><script src="modal-viewer.js"></script><script src="dynamic-ui.js"></script><script src="steel-review-ui.js"></script><script src="loading-ui.js"></script><script src="slabs-ui.js"></script><script src="element-ui.js"></script><script src="service-review.js"></script><script src="service-review-ui.js"></script><script src="workspace-ui.js"></script><script src="design-desk.js"></script><script src="foundation-view.js"></script><script src="foundation-ui.js"></script><script src="bar-edit-ui.js"></script><script src="geometry-ui.js"></script></body></html>
+<script src="etabs-ui.js"></script><script src="idea-pedestal.js"></script><script src="weld-screen.js"></script><script src="idea-export-ui.js"></script><script src="etabs-import-ui.js"></script><script src="modal-viewer.js"></script><script src="dynamic-ui.js"></script><script src="seismic-site-ui.js"></script><script src="steel-review-ui.js"></script><script src="rc-beams-ui.js"></script><script src="steel-sizing-ui.js"></script><script src="loading-ui.js"></script><script src="slabs-ui.js"></script><script src="element-ui.js"></script><script src="service-review.js"></script><script src="service-review-ui.js"></script><script src="workspace-ui.js"></script><script src="design-desk.js"></script><script src="foundation-view.js"></script><script src="foundation-ui.js"></script><script src="bar-edit-ui.js"></script><script src="geometry-ui.js"></script><script src="support-link.js"></script><script src="support-memo.js"></script><script src="support-review-ui.js"></script><script src="project-inputs.js"></script></body></html>

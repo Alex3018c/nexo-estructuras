@@ -16,7 +16,7 @@ globalThis.designDesk=(()=>{
  const active=desk=>desk.items.find(x=>x.id===desk.pick.value);
  function unavailable(key){
   if(key==='reports'&&$('#ideaBaseBatchResults').hidden)
-   return ['Genera el lote BP1 / U1 para consultar los informes de cada columna.','export'];
+   return ['Genera el lote de placas para consultar los informes de cada columna.','export'];
   if(key==='proposal'&&$('#soilResults').hidden)
    return ['Activa el predimensionamiento, completa los parámetros y pulsa «Calcular zapatas».','soil'];
   if(key==='actions'&&$('#safeValues').hidden)
@@ -52,6 +52,7 @@ globalThis.designDesk=(()=>{
   if(!desk.root.open)return;
   if(desk.key)desk.positions.set(desk.key,desk.body.scrollTop);
   desk.key=key;
+  if(id==='idea'&&key==='catalog')$('#ideaCatalog').refresh();
   display(desk);
   desk.body.scrollTop=desk.positions.get(key)||0;
   desk.find('[data-go="'+key+'"]').scrollIntoView({block:'nearest',inline:'nearest'});
@@ -151,7 +152,7 @@ globalThis.designDesk=(()=>{
   const rows=columns.map(e=>{
    const n=nodes.get(e.start),assignment=assignments.get(e.id);
    return {id:e.id,x:n.x,y:n.y,z:n.z,link:n.support!=='free'?n.id:null,info:()=>[
-    ['Perfil',e.section],['Extremo I',e.start],['Placa',assignment?'BP1 asignada':'Sin asignar'],
+    ['Perfil',e.section],['Extremo I',e.start],['Placa',assignment?[assignment.family||'BP1',assignment.baseSeries].filter(Boolean).join(' '):'Sin asignar'],
     ['Pedestal guardado',assignment?[assignment.pedestalWidth,assignment.pedestalDepth,assignment.pedestalHeight].join(' × ')+' m':'—']
    ]};
   });
@@ -177,7 +178,7 @@ globalThis.designDesk=(()=>{
   idea.pick.value=member;
   idea.pick.disabled=busy||!idea.items.length;
   $('#ideaProgress').textContent=dirty?'Cambios sin aplicar · vuelve a Placas y pedestales':busy?'Procesando…':
-   (model.basePlates?.length||0)+' de '+idea.items.length+' columnas con BP1';
+   (model.basePlates?.length||0)+' de '+idea.items.length+' columnas con placa';
   display(idea);
   highlight(idea);
  }
@@ -186,7 +187,7 @@ globalThis.designDesk=(()=>{
   const items=rows.map(r=>({
    id:r.base,x:r.x,y:r.y,z:r.z,
    link:r.columns.find(id=>starts.get(id)===r.base),
-   info:()=>[['Columnas',r.columns.join(', ')||'—'],['Placa',r.detail?'BP1 asignada':'Sin asignar'],
+   info:()=>[['Columnas',r.columns.join(', ')||'—'],['Placa',r.detail?(r.detail.family||'BP1'):'Sin asignar'],
     ['Zapata',!$('#soilResults').hidden&&r.footing?[r.footing.side,r.footing.side,r.footing.thickness].join(' × ')+' m':'Sin propuesta']]
   }));
   setItems(safe,items,safe.preferred);

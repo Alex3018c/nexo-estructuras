@@ -25,10 +25,64 @@
    * @returns {object} El modelo recibido si cumple el contrato implementado.
    * @throws {Error} Ante datos incompatibles, antes de reemplazar el proyecto abierto.
    */
+  const profileFields={
+  "I": [
+    "webThickness",
+    "flangeThickness"
+  ],
+  "RHS": [
+    "thickness"
+  ],
+  "RECT": [],
+  "ROUND": [],
+  "CHS": [
+    "thickness"
+  ],
+  "U": [
+    "webThickness",
+    "flangeThickness"
+  ],
+  "L": [
+    "webThickness",
+    "flangeThickness"
+  ],
+  "C": [
+    "thickness",
+    "radius",
+    "lip"
+  ],
+  "Z": [
+    "thickness",
+    "radius",
+    "lip"
+  ],
+  "BUILT_I": [
+    "webThickness",
+    "flangeThickness",
+    "bottomWidth",
+    "bottomThickness"
+  ]
+};
+  function checkProfile(s,mat,fail){
+    const {depth:h,width:b,shape:k,thickness:t,webThickness:tw,flangeThickness:tf,radius:r,lip:l}=s;
+    const invalid=()=>fail('Dimensiones o material incompatibles con '+k+' en '+s.id+'.');
+    if(mat.type!=='steel'&&!(k==='ROUND'&&mat.type==='concrete'))invalid();
+    const keys=profileFields[k];
+    if(!keys.every(p=>Number.isFinite(s[p])&&s[p]>0))invalid();
+    for(const p of new Set(Object.values(profileFields).flat()))if(s[p]!==undefined&&!keys.includes(p))invalid();
+    if(['ROUND','CHS'].includes(k)&&(h!==b||k==='CHS'&&2*t>=h))invalid();
+    if(['L','U'].includes(k)&&(tw>=b||tf*(k==='U'?2:1)>=h))invalid();
+    if(k==='BUILT_I'&&(tw>=Math.min(b,s.bottomWidth)||tf+s.bottomThickness>=h||s.bottomWidth>20))invalid();
+    if(['C','Z'].includes(k)&&(2*(r+t)>=Math.min(b,h)||l<=r+t||2*l>=h))invalid();
+  }
   function assertModel(m){
     const fail=s=>{throw new Error(s)};
     if(!m||m.format!=='nexo-structural'||!['0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8'].includes(m.version))fail('Formato o versión no compatible. Se requiere nexo-structural 0.1 a 0.8.');
     if(!m.project||typeof m.project.name!=='string'||!m.project.name.trim())fail('El proyecto necesita un nombre.');
+    if(m.project.site?.seismic!==undefined){
+      if(!m.project.site.seismic)fail('Configuración sísmica inválida.');
+      (typeof module!=='undefined'?require('./connectors/etabs/nec-spectrum'):root.NexoSpectrum).checkSite(m.project);
+    }
     if(m.project.units?.length!=='m'||m.project.units?.force!=='kN'||m.project.units?.stress!=='MPa')fail('Esta versión admite únicamente m, kN y MPa.');
     for(const key of ['nodes','elements','sections','materials','loads','loadPatterns','combinations'])if(!Array.isArray(m[key]))fail(`Falta la lista ${key}.`);
     if(m.nodes.length<2||m.elements.length<1)fail('El modelo necesita al menos dos nodos y un elemento.');
@@ -48,9 +102,12 @@
       if(!Number.isFinite(a.E)||a.E<=0)fail(`Material inválido: ${a.id}.`);
       if(a.type==='etabs_no_design'&&imported){if(![a.poisson,a.thermal,a.gamma,a.massDensity].every(Number.isFinite)||a.gamma<0||a.massDensity<0)fail(`Propiedades de material ETABS inválidas: ${a.id}.`);continue}
       if(!['steel','concrete'].includes(a.type))fail(`Material inválido: ${a.id}.`);
+      if(a.poisson!==undefined&&(!Number.isFinite(a.poisson)||a.poisson<0||a.poisson>=.5))fail('Poisson debe estar entre 0 y 0,5 sin incluir 0,5 en '+a.id+'.');
+      if(a.thermal!==undefined&&(!Number.isFinite(a.thermal)||a.thermal<0||a.thermal>0.001))fail('Dilatación fuera del intervalo admitido en '+a.id+' (1/°C).');
+      if(a.fu!==undefined&&(a.type!=='steel'||!Number.isFinite(a.fu)||a.fu<a.fy))fail('Fu debe corresponder a acero y ser al menos Fy en '+a.id+'.');
       const strength=a.type==='steel'?a.fy:a.fc;if(!Number.isFinite(strength)||strength<=0)fail(`Resistencia inválida: ${a.id}.`);
     }
-    for(const s of m.sections){if(!materials.has(s.material))fail(`Material inexistente en ${s.id}.`);if(!['I','RHS','RECT','CONCRETE_T','ETABS_GENERAL','ETABS_SD'].includes(s.shape))fail(`Forma de sección no soportada: ${s.id}.`);
+    for(const s of m.sections){if(!materials.has(s.material))fail(`Material inexistente en ${s.id}.`);if(["ROUND","CHS","U","L","C","Z","BUILT_I"].includes(s.shape))checkProfile(s,materials.get(s.material),fail);if(!Object.hasOwn(profileFields,s.shape)&&!['CONCRETE_T','ETABS_GENERAL','ETABS_SD'].includes(s.shape))fail(`Forma de sección no soportada: ${s.id}.`);
       const reference=['ETABS_GENERAL','ETABS_SD'].includes(s.shape);
       if(reference&&!imported)fail(`La sección ${s.id} requiere un borrador de ETABS.`);
       if(reference||s.etabsProperties!==undefined){
@@ -73,6 +130,15 @@
       const columns=new Set(m.elements.filter(e=>e.type==='column').map(e=>e.id));
       if(Array.isArray(m.basePlates)&&m.basePlates.some(p=>p?.baseSeries!==undefined&&
          !(p.family==='BP8R'||(p.family==='BP4R'&&p.baseSeries==='C'))))fail('Serie incompatible con la familia de placa.');
+      if(Array.isArray(m.basePlates)&&m.basePlates.some(p=>p?.castInHead&&
+         !(p.castInHead.diameter_mm>(['BP4R','BP8R'].includes(p.family)?31.75:19.05))))
+        fail('La cabeza debe ser mayor que el diámetro del perno.');
+      if(Array.isArray(m.basePlates)&&m.basePlates.some(p=>
+         (p?.castInHead?.rodTolerance_mm===undefined)!==(p?.castInHead?.cageTolerance_mm===undefined)))
+        fail('Define juntas las tolerancias radiales de perno y armado.');
+      if(Array.isArray(m.basePlates)&&m.basePlates.some(p=>Array.isArray(p?.requiredBaseActions)&&
+         new Set(p.requiredBaseActions.map(c=>String(c?.id).toUpperCase())).size!==p.requiredBaseActions.length))
+        fail('Identificador repetido en acciones requeridas de la base.');
       if(m.version==='0.1'||!Array.isArray(m.basePlates)||!m.basePlates.length||
          new Set(m.basePlates.map(p=>p?.member)).size!==m.basePlates.length||
          m.basePlates.some(p=>!columns.has(p?.member)))fail('Las placas base requieren columnas existentes y una sola asignación por columna.');
@@ -161,5 +227,5 @@
     for(const e of m.elements){const a=nodes.get(e.start),b=nodes.get(e.end);if(level!==null&&(Math.abs(a.z-level)>1e-5||Math.abs(b.z-level)>1e-5))continue;const p=n=>view==='front'?[n.x,n.z,0]:view==='plan'?[n.x,n.y,0]:[n.x,n.y,n.z];const axis=e.placement?(typeof module!=='undefined'?require('./placement'):root.NexoPlacement).centerline(m,e):{i:a,j:b};const x=p(axis.i),y=p(axis.j);out.push('0','LINE','8',e.type.toUpperCase(),'10',String(x[0]),'20',String(x[1]),'30',String(x[2]),'11',String(y[0]),'21',String(y[1]),'31',String(y[2]));}
     out.push('0','ENDSEC','0','EOF');return out.join('\r\n')+'\r\n';
   }
-  const api={types,demo,assertModel,review,length,dxf};if(typeof module!=='undefined')module.exports=api;else root.NexoModel=api;
+  const api={profileFields,types,demo,assertModel,review,length,dxf};if(typeof module!=='undefined')module.exports=api;else root.NexoModel=api;
 })(typeof window!=='undefined'?window:globalThis);

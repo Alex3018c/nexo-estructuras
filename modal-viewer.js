@@ -56,13 +56,13 @@ function createViewer(panel){
  }
  function animate(time){
   if(!running||!panel.closest('dialog')?.open||document.hidden){stop();return}
-  if(previous!==null)phase.value=String((Number(phase.value)+(time-previous)*.144*Number(get('modalSpeed').value))%360);
+  if(previous!==null)phase.value=String((Number(phase.value)+(time-previous)*.144*Number(get('modalSpeed').value==='manual'?get('modalCustomSpeed').value:get('modalSpeed').value))%360);
   previous=time;draw();frame=requestAnimationFrame(animate);
  }
  function choose(mode){
   const row=shapes.find(candidate=>candidate.mode===Number(mode));if(!row)return;
   selection.value=String(row.mode);shape=row;offsets=normalizedOffsets(row.vectors);
-  phase.value='90';
+  phase.value=get('modalPhaseValue')?.value||'90';
   const n=(value,maximumFractionDigits)=>value.toLocaleString('es-EC',{maximumFractionDigits});
   summary.textContent='T '+n(row.period,6)+' s · f '+n(1/row.period,4)+' Hz · masa del modo en X '+n(row.ratios[0]*100,3)+' % y en Y '+n(row.ratios[1]*100,3)+' %.';
   draw();

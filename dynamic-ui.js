@@ -123,6 +123,20 @@ function refreshDynamicControls(){
  $('#pilotReferenceNotice').hidden=$('#runSemirigidNec').hidden;
  $('#saveDynamicSetup').disabled=dynamicRunning||!validModes||!curve||!validDesign;
  for(const field of dynamicInput.querySelectorAll('input,select,textarea'))field.disabled=dynamicRunning;
+ if(nec&&model.project.site?.seismic){
+  const p=NexoSpectrum.siteParameters(model.project.site);
+  for(const id of ['dynamicRegion','dynamicZone','dynamicSoil','dynamicZ'])$('#'+id).disabled=true;
+  if(model.project.site.seismic.structure)for(const id of ['necRegularity','necR','necPhiP','necPhiE'])$('#'+id).disabled=true;
+  description.textContent+=' · '+model.project.site.city+' · I '+p.importance+' · Edita los datos en Parámetros sísmicos.';
+ }
+ const building=model.project.site?.seismic?.analysis;
+ $('#buildingTransfer').hidden=!building||steelDialogMode;
+ if(building){
+  $('#buildingTransfer').disabled=dynamicRunning;
+  $('#dynamicModes').value=building.modes;
+  $('#dynamicModes').disabled=$('#dynamicFamily').disabled=$('#saveDynamicSetup').disabled=true;
+  $('#dynamicMassNote').textContent='Fuente por patrones · '+(building.occupancy==='storage'?'D + 0,25 Li':'D')+' · '+building.modes+' modos solicitados. Edita el uso y los modos en Parámetros sísmicos.';
+ }
  if(design?.cracked){$('#necDriftClass').value='masonry';$('#necDriftClass').disabled=true}
 }
 
@@ -145,17 +159,19 @@ function openDynamicDialog(designOnly=false){
  dynamicInput.hidden=designOnly;
  if(dynamicProject!==model&&!dynamicRunning){
   dynamicProject=model;modalConfirmed=false;dynamicResults.replaceChildren();modalViewer.clear();dynamicInput.open=true;
-  const saved=model.project.dynamicSetup,curve=saved?.spectrum;
+  const saved=model.project.dynamicSetup,site=model.project.site;
+  const configured=site?.seismic?NexoSpectrum.siteParameters(site):null;
+  const curve=saved?.spectrum??configured?.spectrum;
   $('#dynamicModes').value=saved?.modes??30;
-  $('#dynamicFamily').value=curve?.family??'NEC';
-  $('#dynamicRegion').value=curve?.region??'';
-  $('#dynamicZone').value=curve?.zone??'';
-  $('#dynamicSoil').value=curve?.profile??'';
-  $('#dynamicZ').value=curve?.z??'';
+  $('#dynamicFamily').value=curve?.family??(configured?.requiresStudy?'international':'NEC');
+  $('#dynamicRegion').value=configured?.region??curve?.region??'';
+  $('#dynamicZone').value=configured?.zone??curve?.zone??'';
+  $('#dynamicSoil').value=configured?.profile??curve?.profile??'';
+  $('#dynamicZ').value=configured?.z??curve?.z??'';
   $('#dynamicDamping').value=curve?.damping!=null?100*curve.damping:5;
   $('#dynamicPoints').value=curve?.points?.map(pair=>pair.join(' ')).join('\n')??'';
-  const design=saved?.necDesign;
-  $('#enableNecDesign').checked=!!design;
+  const design={...saved?.necDesign,...site?.seismic?.structure};
+  $('#enableNecDesign').checked=!!saved?.necDesign;
   $('#necPDelta').checked=Array.isArray(design?.pDeltaLive);
   $('#necApplyAx').checked=!!design?.applyAx;
   $('#necCracked').checked=!!design?.cracked;
@@ -163,8 +179,8 @@ function openDynamicDialog(designOnly=false){
   $('#necOccupancy').value=design?.occupancy??'';
   $('#necRegularity').value=design?.regularity??'';
   for(const [field,key,fallback] of [['necR','r',''],['necPhiP','phiP',1],['necPhiE','phiE',1],['necTaX','taX',''],['necTaY','taY','']])$('#'+field).value=design?.[key]??fallback;
-  loadNecPatterns(design);
-  dynamicStatus.textContent=model.analysis?.etabsRebuild?'Ejecuta primero el análisis modal. El ensayo usa la fuente de masa del EDB.':'Abre un .estruct preparado con una referencia dinámica local para comparar con ETABS.';
+  loadNecPatterns(saved?.necDesign||null);
+  dynamicStatus.textContent=site?.seismic?.analysis?'El espectro mostrado es elástico. ETABS aplica la escala de diseño al ejecutar la transferencia del edificio.':model.analysis?.etabsRebuild?'Ejecuta primero el análisis modal. El ensayo usa la fuente de masa del EDB.':'Abre un .estruct preparado con una referencia dinámica local para comparar con ETABS.';
  }
  if(designOnly&&!dynamicStatus.textContent.startsWith('ETABS devolvió')&&!dynamicRunning){
   dynamicStatus.textContent=isGalponSteelReview()?'Abre la revisión de las barras y los paños a partir del cálculo estático verificado.':model.analysis?.etabsRebuild?.referenceId==='398f8860-6fd5-479d-b4df-145176cc45d5'
@@ -174,6 +190,7 @@ function openDynamicDialog(designOnly=false){
  $('#dynamicProject').textContent=model.project.name;
  refreshDynamicControls();dynamicDialog.showModal();
 }
+$('#buildingTransfer').onclick=()=>{dynamicDialog.close();$('#openEtabs').click()};
 $('#openDynamic').onclick=()=>openDynamicDialog();
 $('#openStrengthReview').onclick=()=>openDynamicDialog(true);
 $('#closeDynamic').onclick=()=>dynamicDialog.close();
@@ -187,7 +204,7 @@ $('#saveDynamicSetup').onclick=()=>{
  try{
   NexoSpectrum.prepareSpectrum(spectrum);
   const necDesign=readNecDesign();
-  applyChange('Configuración dinámica',draft=>{draft.project.dynamicSetup={modes,spectrum,...(necDesign?{necDesign}:{})}});
+  if(!applyChange('Configuración dinámica',draft=>{draft.project.dynamicSetup={modes,spectrum,...(necDesign?{necDesign}:{})}}))return;
   dynamicProject=model;
   dynamicStatus.textContent='Configuración asignada. Guarda el .estruct para conservarla.';
  }catch(error){dynamicStatus.textContent=error.message}
@@ -443,6 +460,7 @@ async function runSemirigidComparison(editable,nec=false,steel=false,reopen=fals
    label.textContent='Límite vertical de servicio del proyecto (mm) ';
    limit.type='number';limit.min='0.001';limit.step='any';limit.placeholder='Sin límite asignado';
    label.append(limit);dynamicResults.append(label,assessment);
+   globalThis.projectInputs?.verticalLimit(limit);
    limit.oninput=()=>{
     const max=Math.abs(service.maxima.UZ.value)*1000,allowed=limit.valueAsNumber;
     report.service.verticalCheck=Number.isFinite(allowed)&&allowed>0?{limitMm:allowed,withinLimit:max<=allowed}:null;

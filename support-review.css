@@ -1,0 +1,39 @@
+#supportDialog{width:min(1160px,96vw);max-width:96vw;height:min(850px,94dvh);max-height:94dvh;padding:0;color:#173342;background:#fff;border:0;border-radius:14px}
+#supportDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#supportDialog .dialog-heading,#supportDialog .sr-bar{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid #dae5ea;flex-wrap:wrap}
+#supportDialog .dialog-heading h2,.sr-bar>span{flex:1;margin:0}
+#supportDialog .sr-bar{font-size:12px;background:#f3f7fa;border-top:1px solid #dae5ea}
+#supportDialog button{width:auto;min-height:32px}
+#supportDialog #supportClose{min-width:32px}
+#supportDialog .sr-grid{display:grid;grid-template-columns:215px minmax(0,1fr);min-height:0;flex:1}
+#supportDialog nav{padding:14px 10px;background:#f6f9fb;border-right:1px solid #dae5ea;overflow:auto;font-size:12px}
+#supportFind{width:100%;margin:6px 0 12px}
+#supportList button{display:block;text-align:left;width:100%;margin:0 0 6px;padding:10px;white-space:normal;overflow-wrap:anywhere}
+#supportList button[aria-current=true],#supportSave:enabled{background:#105568;color:white}
+#supportList small{display:block;margin-top:4px;font-weight:400}
+#supportBody{overflow:auto;padding:16px 22px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#supportBody h3{font-size:19px;margin:0 0 4px}
+#supportBody h4{margin:18px 0 6px;font-size:14px}
+#supportBody p{margin:5px 0}
+#supportBody .sr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px;margin:14px 0}
+#supportBody .sr-cards div{padding:11px;background:#eef5f8;border-radius:8px}
+#supportBody .sr-cards strong{display:block;font-size:15px}
+#supportBody .sr-warn{background:#fff3d8;color:#794100;padding:7px 10px;border-radius:5px}
+#supportBody .sr-fail{background:#ffe9e5;color:#912d21;font-weight:600}
+#supportBody .sr-scroll{overflow:auto}
+#supportBody table{width:100%;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#supportBody :is(td,th){padding:6px 9px;text-align:right;border-bottom:1px solid #e0e9ed}
+#supportBody th{background:#edf3f6;color:#29495b}
+#supportBody :is(td,th):first-child{text-align:left}
+#supportBody select{width:auto;max-width:100%;margin:4px 8px}
+#supportBody details{margin-top:12px}
+#supportBody summary{cursor:pointer;font-weight:600}
+@media(max-width:740px){
+ #supportDialog .sr-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ #supportDialog nav{padding:6px;max-height:140px}
+ #supportList{display:flex;overflow:auto;gap:5px}
+ #supportList button{flex:0 0 155px}
+ #supportBody{padding:12px}
+ #supportDialog .sr-bar{padding:6px}
+ #supportDialog .sr-bar>span{flex-basis:100%}
+}

@@ -95,3 +95,10 @@ dialog.design-desk:is(#ideaBaseDialog,#safeDialog) {
  .desk-foot p[role=status]:not(:empty) {font-size:11px}
  .desk-body #safeSoil .soil-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
 }
+
+#ideaCatalog .catalog-panel {display:grid;grid-template-columns:minmax(160px,32%) 1fr;gap:18px;align-items:center;margin-block:16px}
+#ideaCatalog .catalog-plan {display:block;position:static;width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+#ideaCatalog button[aria-pressed=true] {background:#264875;color:white}
+#ideaCatalog :is(details,.idea-base-actions) {margin-block:12px}
+#ideaCatalog :is(select,section,div) {min-width:0;max-width:100%}
+@media(max-width:900px){#ideaCatalog .catalog-panel {grid-template-columns:1fr}#ideaCatalog .catalog-plan {max-width:260px}}

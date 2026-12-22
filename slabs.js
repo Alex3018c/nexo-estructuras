@@ -54,7 +54,8 @@
    const gamma=model.loadSetup.densities.find(d=>d.id===s.material)?.gamma;if(!gamma)throw Error('Losas: falta peso específico del hormigón.');
    const p=s.parameters,isSolid=s.type!=='filled_deck';
    const equivalentThickness=isSolid?p.thickness:p.topping+p.ribDepth*(p.ribWidthTop+p.ribWidthBottom)/(2*p.ribSpacing);
-   return {...JSON.parse(JSON.stringify(s)),gamma,equivalentThickness,weightPerArea:gamma*equivalentThickness+(isSolid?0:p.deckWeight)};
+   const fc=model.materials.find(m=>m.id===s.material).fc;
+   return {...JSON.parse(JSON.stringify(s)),...(fc>0?{fc}:{}),gamma,equivalentThickness,weightPerArea:gamma*equivalentThickness+(isSolid?0:p.deckWeight)};
   });
   const types=new Set(sections.map(s=>s.type));
   if((types.has('solid_two_way')||types.has('solid_one_way'))&&system.diaphragms.some(d=>!d.rigid))throw Error('Losas: el análisis de losas macizas admite diafragmas rígidos.');
@@ -87,5 +88,73 @@
   if(meshSize===null)delete system.meshSize;else if(meshSize!==undefined)system.meshSize=meshSize;
   const modelApi=typeof module!=='undefined'?require('./model'):root.NexoModel;modelApi.assertModel(next);return next;
  }
- const api={catalog,labels,geometry,validate,compile,edit};if(typeof module!=='undefined')module.exports=api;else root.NexoSlabs=api;
+ // Diagnóstico geométrico independiente de las asignaciones de análisis.
+ function classify(model){
+  const system=model.floorSystem;
+  if(!system)return [];
+  validate(system,model);
+  const key=(a,b)=>JSON.stringify([a,b].sort());
+  const frames=new Map(),adjacent=new Map(),points=new Map();
+  function append(map,id,v){if(!map.has(id))map.set(id,[]);map.get(id).push(v)}
+  for(const e of model.elements){
+   if(e.type==='beam')append(frames,key(e.start,e.end),e);
+   if(e.type==='column')for(const n of [e.start,e.end])append(points,n,e.id);
+  }
+  for(const p of system.panels)p.nodes.forEach((a,i)=>append(adjacent,key(a,p.nodes[(i+1)%4]),p.id));
+  return system.panels.map(panel=>{
+   const g=geometry(panel,model),s=system.sections.find(v=>v.id===panel.section),t=s.parameters;
+   const spec=catalog[s.type],notes=[];
+   const material=model.materials.find(m=>m.id===s.material);
+   const steel=s.type.endsWith('deck')&&model.materials.find(m=>m.id===s.deckMaterial);
+   const gamma=model.loadSetup?.densities?.find(d=>d.id===s.material)?.gamma;
+   const concrete=material.type==='concrete';
+   if(concrete&&!(material.fc>=21))notes.push('Confirmar f′c mínimo de 21 MPa para hormigón normal.');
+   if(concrete&&!(gamma>0))notes.push('Falta peso específico del hormigón.');
+   if(steel&&!steel.fu)notes.push('Sin fu de chapa. ETABS solo recibe propiedades elásticas del acero.');
+   if(steel&&!(steel.fy>0))notes.push('Confirmar fluencia de la chapa.');
+   const edges=panel.nodes.map((a,i)=>{
+    const b=panel.nodes[(i+1)%4],k=key(a,b),candidates=frames.get(k)||[];
+    const beam=candidates.length===1?candidates[0]:null;
+    const section=beam&&model.sections.find(x=>x.id===beam.section);
+    const side=['Sur','Este','Norte','Oeste'][i];
+    const width=section?.shape==='RECT'&&!beam.placement&&!beam.angle&&section.width>0?section.width:null;
+    if(!beam)notes.push(side+(candidates.length?' con vigas superpuestas.':' sin viga directa entre vértices.'));
+    else if(!width)notes.push(side+' sin ancho de apoyo centrado verificable.');
+    return {side,ambiguous:candidates.length>1,beam:beam?.id??null,width,neighbors:adjacent.get(k).filter(id=>id!==panel.id)};
+   });
+   const clear=(a,b,length)=>{
+    if(!a.width||!b.width)return null;
+    const span=length-(a.width+b.width)/2;
+    if(span<=0)notes.push('Los anchos de apoyo agotan la luz.');
+    return span>0?span:null;
+   };
+   const spans={X:clear(edges[1],edges[3],g.width),Y:clear(edges[0],edges[2],g.depth)};
+   const x=!!(edges[1].beam&&edges[3].beam),y=!!(edges[0].beam&&edges[2].beam);
+   const ratio=Math.max(g.width,g.depth)/Math.min(g.width,g.depth);
+   const assigned=spec.directions===2?'XY':panel.spanAxis;
+   let suggested=null;
+   if(edges.some(e=>e.ambiguous))
+    notes.push('Resolver apoyos ambiguos antes de clasificar.');
+   else if(s.type.startsWith('solid_')){
+    // ACI 318, R13.6.1.2. Cribado por luces entre ejes, sin habilitar diseño directo.
+    if(x&&y)suggested=ratio<=2?'XY':g.width<g.depth?'X':'Y';
+    else if(x||y)suggested=x?'X':'Y';
+   }else if(assigned==='XY'?x&&y:assigned==='X'?x:y)suggested=assigned;
+   if(!suggested)notes.push('No se identifica un par de apoyos compatible con el sistema.');
+   else if(suggested!==assigned)notes.push('La hipótesis asignada difiere de la estimación geométrica. Verificar rigidez, continuidad y reparto.');
+   if(!spec.analysis)notes.push('Familia sin transferencia de análisis.');
+   if(model.analysis?.etabsImport)notes.push('Borrador importado. Verificar conectividad antes de calcular.');
+   const thickness=t.thickness??((t.topping??0)+t.ribDepth);
+   let equivalent=t.thickness;
+   if(s.type==='filled_deck')equivalent=t.topping+t.ribDepth*(t.ribWidthTop+t.ribWidthBottom)/(2*t.ribSpacing);
+   if(s.type==='ribbed')equivalent=t.topping+t.ribDepth*t.ribWidth/t.ribSpacing;
+   if(s.type==='waffle')equivalent=t.topping+t.ribDepth*(1-(1-t.ribWidthX/t.spacingX)*(1-t.ribWidthY/t.spacingY));
+   const weight=concrete?(gamma>0?gamma*equivalent+(t.deckWeight??0):null):t.deckWeight;
+   return {id:panel.id,section:s.id,type:s.type,geometry:g,thickness,weight,ratio,spans,edges,
+    corners:panel.nodes.map(node=>({node,columns:points.get(node)??[]})),
+    material:material.id,fc:material.fc,E:material.E,gamma,deckMaterial:steel?.id,fy:steel?.fy,
+    diaphragm:panel.diaphragm,assigned,suggested,notes,designReady:false};
+  });
+ }
+ const api={classify,catalog,labels,geometry,validate,compile,edit};if(typeof module!=='undefined')module.exports=api;else root.NexoSlabs=api;
 })(typeof window!=='undefined'?window:globalThis);
