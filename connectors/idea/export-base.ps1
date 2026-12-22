@@ -5,34 +5,7 @@ param(
  [switch]$Lote
 )
 $ErrorActionPreference='Stop'
-Add-Type -TypeDefinition @'
-using System;
-using System.IO;
-using System.Reflection;
-using System.Runtime.Loader;
-public sealed class NexoIdeaMetadata : AssemblyLoadContext {
- private readonly string directory;
- public NexoIdeaMetadata(string path) : base(true) { directory=path; }
- protected override Assembly Load(AssemblyName name) {
-  string candidate=Path.Combine(directory,name.Name+".dll");
-  return File.Exists(candidate) ? LoadFromAssemblyPath(candidate) : null;
- }
- protected override IntPtr LoadUnmanagedDll(string name) {
-  string file=name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase)?name:name+".dll";
-  foreach(string root in new [] { directory, Path.Combine(directory,"runtimes","win-x64","native") }) {
-   string candidate=Path.Combine(root,file);
-   if(File.Exists(candidate)) return LoadUnmanagedDllFromPath(candidate);
-  }
-  return IntPtr.Zero;
- }
-}
-'@
-
-$folder=(Resolve-Path -LiteralPath $IdeaDir).Path
-$ctx=[NexoIdeaMetadata]::new($folder)
-function Read-Assembly([string]$file) {
- $ctx.LoadFromAssemblyPath((Join-Path $folder $file))
-}
+. (Join-Path $PSScriptRoot 'archive-loader.ps1')
 function Confirm-Value($actual,$expected,[double]$tolerance,[string]$label) {
  if(![double]::IsFinite([double]$actual) -or [Math]::Abs([double]$actual-[double]$expected) -gt $tolerance) {
   throw "La relectura de IDEA difiere en $label."
@@ -52,12 +25,62 @@ $null=Read-Assembly 'System.Runtime.Serialization.Formatters.dll'
 $linkType=(Read-Assembly 'IdeaRS.ConnectionLink.dll').GetType('IdeaRS.ConnectionLink.ConnectionLink')
 $archive=(Read-Assembly 'IdeaRS.IdeaProject.dll').GetType('IdeaRs.IdeaProject.IdeaProjectTools')
 $reader=(Read-Assembly 'IdeaStatiCa.ConnectionChecks.dll').GetType('ConModeler.DataProviderService.ConProjectTools')
+. (Join-Path $PSScriptRoot 'reinforced-project.ps1')
+# BP1 asignada. El catálogo mide el paso entre ejes y el pedestal en ancho, fondo y altura.
+function Set-BaseSupport($data,$assembly,$detail){
+ $width=($detail.pedestal_m[0]-$detail.width_mm/1000)/2
+ $depth=($detail.pedestal_m[1]-$detail.depth_mm/1000)/2
+ $offset=([string][math]::Round($width,9))+' '+([string][math]::Round($depth,9))
+ if($width -le 0 -or $depth -le 0 -or $cmdTools::IsOffsetValid($offset)){throw 'Márgenes de pedestal BP1 incompatibles.'}
+ $data.WriteString(13,$offset)
+ $data.WriteDouble(18,$detail.pedestal_m[2])
+ foreach($id in 407,412){$data.WriteEnum($id,'Axis')}
+ foreach($id in 404,409,425,426){
+  $xml=Read-Record $data.Data[$id].Data
+  $xml.DocumentElement.FirstChild.FirstChild.Value=[string]($detail.anchorPitch_mm/2000)
+  $data.Data[$id].Data=ConvertTo-Record $xml
+ }
+ $data.WriteDouble(419,$detail.anchorEmbedment_mm/1000)
+ $assembly.WriteDouble(15,$detail.hole_mm/1000)
+ $head=$detail.review.anchorage.head
+ if($head){
+  $data.WriteEnum(438,'CastInPlace')
+  $data.WriteEnum(439,'WasherPlate')
+  $data.WriteEnum(440,'WasherPlateCircular')
+  $data.WriteDouble(421,$head.diameter_mm/1000)
+  $assembly.WriteDouble(19,$head.thickness_mm/1000)
+ }
+}
+function Read-BaseSupport($data,$assembly){
+ if($data.ReadEnum(403) -ne 'Cartesian' -or $data.ReadEnum(406) -ne 'Symmetrical' -or $data.ReadEnum(411) -ne 'Symmetrical' -or
+    $data.ReadEnum(407) -ne 'Axis' -or $data.ReadEnum(412) -ne 'Axis'){throw 'Cuadrícula BP1 incompatible.'}
+ $offsets=$data.ReadString(13).Split(' ')
+ if($offsets.Count -ne 2){throw 'Márgenes BP1 incompletos.'}
+ $steps=foreach($id in 404,409,425,426){
+  $xml=Read-Record $data.Data[$id].Data
+  $group=$xml.DocumentElement.FirstChild
+  if($xml.DocumentElement.ChildNodes.Count -ne 1 -or $group.ChildNodes.Count -ne 1 -or $group.FirstChild.Count -ne 1){throw 'Distribución BP1 incompatible.'}
+  [double]$group.FirstChild.Value*1000
+ }
+ $head=$null
+ if($data.ReadEnum(438) -eq 'CastInPlace'){
+  if($data.ReadEnum(439) -ne 'WasherPlate' -or $data.ReadEnum(440) -ne 'WasherPlateCircular'){throw 'Cabeza BP1 incompatible.'}
+  $head=@($data.ReadDouble(421)*1000; $assembly.ReadDouble(19)*1000)
+ }
+ return @{
+  pedestal_m=@(($s.width+$data.ReadDouble(9)+$data.ReadDouble(10)+2*[double]$offsets[0]);($s.depth+$data.ReadDouble(3)+$data.ReadDouble(4)+2*[double]$offsets[1]);$data.ReadDouble(18))
+  semipasos_mm=$steps; cabeza_mm=$head; diametro_mm=$assembly.ReadDouble(14)*1000
+  agujero_mm=$assembly.ReadDouble(15)*1000; empotramiento_mm=$data.ReadDouble(419)*1000
+ }
+}
 function Write-BaseProject([string]$directory) {
  $request=Get-Content -LiteralPath (Join-Path $directory 'entrada.json') -Raw | ConvertFrom-Json
- if($request.preliminary.family -and $request.preliminary.family -ne 'BP1'){throw 'Esta familia no corresponde a la plantilla BP1.'}
+ $full=$request.reinforcement
+ $starter=$request.scope -eq 'column-loads'
+ if(!$starter -and $request.preliminary.family -and $request.preliminary.family -ne 'BP1'){throw 'Esta familia no corresponde a la plantilla BP1.'}
  $work=Join-Path $directory 'modelo'
  $verify=Join-Path $directory 'verificacion'
- $file=Join-Path $directory 'placa-base-U1.ideaCon'
+ $file=Join-Path $directory $(if($full){'reforzada.ideaCon'}elseif($starter){'columna-SIN-PLACA.ideaCon'}else{'placa-base-U1.ideaCon'})
 
  $null=New-Item -ItemType Directory -Path $work,$verify
  $archive::ExtractProjectToDir($Plantilla,$work)
@@ -102,7 +125,26 @@ function Write-BaseProject([string]$directory) {
  $newProfile.WriteDataName($s.id)
  $project.CrossSection[$profile.Id]=$newProfile
 
- $detail=$request.preliminary
+ $detail=if(!$starter){$request.preliminary}
+ if($starter){
+  $joint.OpCommands.Clear()
+  $joint.Loads.Clear()
+  $joint.Forces.Clear()
+  $index=0
+  foreach($row in $request.effects){
+   $index++
+   $l=[Activator]::CreateInstance($load.GetType())
+   $f=[Activator]::CreateInstance($force.GetType())
+   $l.Id=$index;$l.Name=$row.name;$l.IsActive=$true;$l.Purpose=$load.Purpose
+   $l.Description=if($full){"$($row.id) · $($request.family) · ensayo"}else{"Solo columna · $($row.id) · $($request.family) pendiente de modelar"}
+   $l.InternalForces=[Collections.Generic.List[int]]::new()
+   $l.InternalForces.Add($index)
+   $f.Id=$index;$f.LoadId=$index;$f.BeamId=$beam.Id
+   $f.IsBegin=$force.IsBegin;$f.AbsPosition=$force.AbsPosition;$f.ForceIn=$force.ForceIn
+   foreach($key in 'N','Vy','Vz','Mx','My','Mz'){$f.$key=$row.forces.$key}
+   $joint.Loads.Add($index,$l);$joint.Forces.Add($index,$f)
+  }
+ }
  if($detail) {
   $data=$operation.Data
   $plate=$data.ReadObject(151,$plateType)
@@ -117,8 +159,10 @@ function Write-BaseProject([string]$directory) {
    $data.WriteObject($id,$weld)
   }
   $data.WriteDouble(103,$detail.weld_mm/1000)
+  Set-BaseSupport $data $project.BoltAssembly[1].LibData $detail
  }
 
+ if($full){Add-Reinforcement $full}
  $joint.Header.ConnectionID=[guid]::NewGuid()
  $joint.Header.Name=$request.node.id
  $joint.Header.Position.X=$request.node.x
@@ -137,16 +181,33 @@ function Write-BaseProject([string]$directory) {
  $saved=$reader::ReadConnectionData($outputData)
  $conn=@($saved.Connections.Values)[0]
  $savedBeam=@($conn.Beams.Values)[0]
- $savedLoad=@($conn.Loads.Values)[0]
- $savedForce=@($conn.Forces.Values)[0]
+ $savedLoad=if($starter){$conn.Loads[1]}else{@($conn.Loads.Values)[0]}
+ $savedForce=if($starter){$conn.Forces[1]}else{@($conn.Forces.Values)[0]}
  if($saved.Connections.Count -ne 1 -or $conn.Beams.Count -ne 1 -or $savedBeam.Name -cne $request.member -or
     $conn.Header.Name -cne $request.node.id -or $conn.Header.ConnectionID -ne $joint.Header.ConnectionID -or
-    $conn.Loads.Count -ne 1 -or $savedLoad.Name -cne 'U1' -or $conn.Forces.Count -ne 1 -or
+    (!$starter -and ($conn.Loads.Count -ne 1 -or $conn.Forces.Count -ne 1)) -or $savedLoad.Name -cne 'U1' -or
     $savedForce.BeamId -ne $savedBeam.Id -or $savedForce.LoadId -ne $savedLoad.Id) {
   throw 'La relectura no confirmó el nodo, la columna y U1.'
  }
 
- if($savedLoad.Description -cne $description){throw 'Cambió la referencia de la combinación de origen.'}
+ $readback=@()
+ if($starter){
+  if($conn.OpCommands.Count -ne $(if($full){1+3*$full.ribs.Count}else{0}) -or $conn.Loads.Count -ne $index -or $conn.Forces.Count -ne $index){throw 'Inventario incorrecto de la columna sin placa.'}
+  foreach($k in 1..$index){
+   $row=$request.effects[$k-1];$l=$conn.Loads[$k];$f=$conn.Forces[$k]
+   if(!$f -or !$l -or $l.Name -cne $row.name -or !$l.IsActive -or $l.InternalForces.Count -ne 1 -or
+      $l.InternalForces[0] -ne $k -or $f.BeamId -ne $savedBeam.Id -or $f.LoadId -ne $k -or
+      $f.IsBegin -ne $force.IsBegin -or $f.ForceIn -ne $force.ForceIn -or $f.AbsPosition -ne $force.AbsPosition){
+    throw "Vínculo de carga incorrecto $k"
+   }
+   $values=[ordered]@{}
+   foreach($key in 'N','Vy','Vz','Mx','My','Mz'){
+    Confirm-Value $f.$key $row.forces.$key .005 "$($l.Name) $key"
+    $values[$key]=$f.$key
+   }
+   $readback+=@{id=$row.id;name=$l.Name;forces=$values}
+  }
+ }elseif($savedLoad.Description -cne $description){throw 'Cambió la referencia de la combinación de origen.'}
  $after=[xml](Get-Content -LiteralPath $outputData -Raw)
  $afterPlate=$after.SelectSingleNode($operationPath)
  if($detail) {
@@ -158,14 +219,14 @@ function Write-BaseProject([string]$directory) {
   foreach($id in 25,32,33,105) { Confirm-Value ($data.ReadObject($id,$weldType).Size) ($detail.weld_mm/1000) 1e-8 "soldadura de BP1 $id" }
   Confirm-Value ($data.ReadDouble(103)) ($detail.weld_mm/1000) 1e-8 'soldadura de BP1'
   foreach($tree in $beforePlate,$afterPlate) {
-   foreach($id in 3,4,9,10,25,32,33,103,105,151) {
+   foreach($id in 3,4,9,10,13,18,25,32,33,103,105,151,404,407,409,412,419,421,425,426,438,439,440) {
     $entry=$tree.SelectSingleNode(".//*[local-name()='KeyValueOfintDataRec5AD2XczX'][*[local-name()='Key']='$id']")
     if(!$entry){throw "La plantilla o BP1 guardada no contiene el parámetro $id."}
     $null=$entry.ParentNode.RemoveChild($entry)
    }
   }
  }
- if(!$beforePlate -or !$afterPlate -or $beforePlate.InnerXml -cne $afterPlate.InnerXml) {
+ if(!$starter -and (!$beforePlate -or !$afterPlate -or $beforePlate.InnerXml -cne $afterPlate.InnerXml)) {
   throw 'El archivo guardado cambió el detalle de placa BP1.'
  }
  foreach($axis in 'X','Y','Z') { Confirm-Value $conn.Header.Position.$axis $request.node.$axis 1e-8 "coordenada $axis" }
@@ -180,7 +241,9 @@ function Write-BaseProject([string]$directory) {
  foreach($key in 'N','Vy','Vz','Mx','My','Mz') { Confirm-Value $savedForce.$key $request.forces.$key .005 $key }
 
  [ordered]@{
-  idea=$ideaVersion; efecto=$savedLoad.Name; placa='BP1'; columna=$savedBeam.Name; nodo=$conn.Header.Name
+  apoyoBP1=$(if($detail){Read-BaseSupport $conn.OpCommands[1].Data $saved.BoltAssembly[1].LibData})
+  operaciones=$(if($full){Test-Reinforcement $full})
+  idea=$ideaVersion; efecto=$savedLoad.Name; placa=$(if($full){$full.family}elseif($starter){'SIN_PLACA'}else{'BP1'}); efectos=$readback; columna=$savedBeam.Name; nodo=$conn.Header.Name
   fuerzasN_Nm=$request.forces; seccion=$s; tipoSeccion=$savedProfile.CssType.ToString(); bibliotecaSeccion=$savedProfile.LibraryId
   predimensionamiento=$detail
   toleranciaFuerzas=.005; toleranciaGeometria=1e-8
@@ -202,9 +265,9 @@ try {
   @($manifest | ForEach-Object {
    if($_ -notmatch '^[0-9a-f-]{36}$'){ throw 'Identificador inválido en el lote BP1.' }
    Write-BaseProject (Join-Path (Split-Path $Carpeta -Parent) $_)
-  }) | ConvertTo-Json -AsArray -Depth 8 -Compress
+  }) | ConvertTo-Json -AsArray -Depth 24 -EscapeHandling EscapeNonAscii -Compress
  }else{
-  Write-BaseProject $Carpeta | ConvertTo-Json -Depth 8 -Compress
+  Write-BaseProject $Carpeta | ConvertTo-Json -Depth 24 -EscapeHandling EscapeNonAscii -Compress
  }
 } finally {
  if($link) { $null=$link.DisposeAsync().AsTask().Wait(5000) }

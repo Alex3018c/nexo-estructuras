@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {sizeBasePlate, reviewBasePlate} = require('./base-sizing');
 
+const starterName='columna-SIN-PLACA.ideaCon';
 const outputName = 'placa-base-U1.ideaCon';
 const exportRoot = root => path.join(root, 'results-local', 'idea-exports');
 const sha256 = data => crypto.createHash('sha256').update(data).digest('hex');
@@ -37,7 +38,17 @@ function jointCases(report,base,cases) {
   });
 }
 
-function buildBaseExport(model, plan, report, member) {
+function buildBaseExport(model, plan, report, member, trial) {
+  return prepareBase(model, plan, report, member, trial, false);
+}
+
+// El cálculo local usa todas las combinaciones de resistencia, sin renombrarlas.
+// La plantilla de exportación mantiene su contrato U1 independiente.
+function buildBaseDesign(model, plan, report, member) {
+  const {node, preliminary} = prepareBase(model, plan, report, member, undefined, true);
+  return {node, preliminary};
+}
+function prepareBase(model, plan, report, member, trial, local) {
   const element = plan.elements.find(bar => bar.id === member);
   if (element?.type !== 'column' || element.insertion) {
     throw Error('Selecciona una columna de acero centrada para exportar su base.');
@@ -61,9 +72,12 @@ function buildBaseExport(model, plan, report, member) {
     throw Error('El detalle BP1 validado admite perfiles I de acero con Fy 345 MPa y E 200 000 MPa.');
   }
   const combinations = plan.static?.combinations || [];
-  const source = combinations.some(c => c.id === 'U1') ? 'U1' :
+  const source = local && !combinations.some(c => c.purpose === 'strength' && ['U1','V_U1'].includes(c.id))
+    ? combinations.find(c => c.purpose === 'strength')?.id ?? 'U1'
+    : combinations.some(c => c.id === 'U1' && (!local || c.purpose === 'strength')) ? 'U1' :
     combinations.some(c => c.id === 'V_U1' && c.purpose === 'strength') ? 'V_U1' : 'U1';
   const ids = combinations.filter(c => c.purpose === 'strength').map(c => c.id);
+  if (local && combinations.length && !ids.length) throw Error('Falta una combinación de resistencia.');
   if (new Set(ids).size !== ids.length) throw Error('Combinación de resistencia repetida en el plan.');
   const cases = assignment ? (ids.length ? ids : [source]).map(id => ({id, forces: readCombination(report, member, id)})) : [];
   // Los proyectos antiguos permiten transferir U1 individual sin predimensionar ni asignar BP1.
@@ -78,13 +92,31 @@ function buildBaseExport(model, plan, report, member) {
     etabsVersion: report.etabsFileVersion || report.etabsVersion || report.apiVersion, sourceHash: plan.sourceHash
   };
   if (assignment) {
+    // Estados documentados por el proyectista en ejes de IDEA. Nunca se
+    // combinan con las reacciones ETABS ni se asignan al efecto exportado.
+    const extra=(assignment.requiredBaseActions||[]).map(({id,values,source})=>{
+      if(values.length!==6||!values.every(Number.isFinite)||!source.trim())throw Error('Acción requerida incompleta.');
+      const [N,Vy,Vz,Mx,My,Mz]=values.map(v=>1000*v);
+      return {id:'REQ/'+id,forces:{N,Vy,Vz,Mx,My,Mz},source};
+    });
+    const designCases=cases.concat(extra);
+    if(new Set(designCases.map(c=>c.id.toUpperCase())).size!==designCases.length)throw Error('Estado requerido ambiguo.');
     if (assignment.family !== undefined && assignment.family !== 'BP1') {
-      input.preliminary = require('./reinforced').reinforced(input.section, assignment, cases,
-        assignment.baseSeries && adjacent.length ? jointCases(report,node.id,cases) : []);
+      input.preliminary = require('./reinforced').reinforced(input.section, assignment, designCases,
+        assignment.baseSeries && adjacent.length ? jointCases(report,node.id,cases) : [], trial);
     } else {
-      input.preliminary = sizeBasePlate(input.section, forces, assignment, cases);
-      input.preliminary.review = reviewBasePlate(input.section, input.preliminary, cases, assignment);
+      input.preliminary = sizeBasePlate(input.section, forces, assignment, designCases);
+      input.preliminary.review = reviewBasePlate(input.section, input.preliminary, designCases, assignment);
     }
+    require('./anchor-design').reviewAnchors(input.preliminary,assignment);
+    const {review}=input.preliminary;
+    if(extra.length){
+      review.requiredCombinations=review.combinations.splice(cases.length);
+      review.requiredCombinations.forEach((row,i)=>{row.source='requerida';row.reference=extra[i].source});
+      if(review.requiredCombinations.some(c=>c.combination===review.governing.combination))review.governing.source='requerida';
+      review.additionalStrength=cases.length>1;
+      input.preliminary.pending.push('Confirmar suficiencia de los estados requeridos declarados y su transmisión a la cimentación.');
+    }else input.preliminary.pending.push('Sin estados adicionales documentados de resistencia requerida de la base.');
     input.preliminary.sourceCombination = source;
     if (adjacent.length) {
       input.preliminary.sharedSupport = adjacent.map(b => b.id);
@@ -104,12 +136,25 @@ function manualData({project, member, node, section, forces, etabsVersion, sourc
     etabsVersion, sourceHash, reportHash, ...(preliminary ? {preliminary} : {})}};
 }
 
+function verifyBaseSupport(p, support) {
+  const head = p.review?.anchorage?.head;
+  const match = (values, expected, tolerance = 1e-5) => Array.isArray(values) && values.length === expected.length &&
+    values.every((v, i) => Number.isFinite(v) && Math.abs(v - expected[i]) <= tolerance);
+  if (!support || !match(support.pedestal_m, p.pedestal_m, 1e-8) ||
+      !match(support.semipasos_mm, Array(4).fill(p.anchorPitch_mm / 2)) ||
+      !match([support.diametro_mm, support.agujero_mm, support.empotramiento_mm],
+        [p.anchorDiameter_mm, p.hole_mm, p.anchorEmbedment_mm]) ||
+      (head ? !match(support.cabeza_mm, [head.diameter_mm, head.thickness_mm]) : support.cabeza_mm !== null)) {
+    throw Error('La relectura del pedestal o los anclajes de BP1 difiere del catálogo.');
+  }
+}
+
 async function exportBaseList({root, execute, powershell}, inputs, batch) {
-  const native = inputs.filter(input => !input.preliminary?.family);
+  const native = inputs.filter(input => input.scope==='column-loads'||!input.preliminary?.family);
   if (native.length !== inputs.length) {
     const results = native.length ? await exportBaseList({root, execute, powershell}, native, batch) : [];
     let i = 0;
-    return inputs.map(input => input.preliminary?.family ? manualData(input) : results[i++]);
+    return inputs.map(input => input.preliminary?.family && !input.scope ? manualData(input) : results[i++]);
   }
   let config;
   try {
@@ -148,10 +193,13 @@ async function exportBaseList({root, execute, powershell}, inputs, batch) {
   if (!Array.isArray(reports) || reports.length !== inputs.length) throw Error('IDEA no devolvió todos los resultados de BP1/U1.');
   const results = [];
   for (const [index, evidence] of reports.entries()) {
-    const file = path.join(folders[index], outputName);
+    const file = path.join(folders[index], inputs[index].reinforcement?'reforzada.ideaCon':inputs[index].scope==='column-loads'?starterName:outputName);
+    const starter=inputs[index].scope==='column-loads';
+    if(starter)require('./catalog').verifyColumn(inputs[index],evidence);
+    else if(inputs[index].preliminary) verifyBaseSupport(inputs[index].preliminary, evidence.apoyoBP1);
     if (sha256(await fs.readFile(file)) !== evidence.archivoSha256?.toLowerCase() ||
-        evidence.efecto !== 'U1' || evidence.placa !== 'BP1' || evidence.columna !== inputs[index].member) {
-      throw Error('IDEA no devolvió un proyecto BP1/U1 verificado.');
+        evidence.efecto !== 'U1' || evidence.placa !== (inputs[index].reinforcement?.family||(starter?'SIN_PLACA':'BP1')) || evidence.columna !== inputs[index].member) {
+      throw Error('IDEA no devolvió un proyecto verificado para la columna.');
     }
     results.push({id: ids[index], file, evidence});
   }
@@ -167,9 +215,9 @@ const exportBaseBatch = (options, inputs) => exportBaseList(options, inputs, tru
 async function readBaseExport(root, id) {
   const folder = path.join(exportRoot(root), id);
   const metadata = JSON.parse(await fs.readFile(path.join(folder, 'resultado.json'), 'utf8'));
-  const data = await fs.readFile(path.join(folder, outputName));
+  const data = await fs.readFile(path.join(folder, metadata.placa==='SIN_PLACA'?starterName:metadata.operaciones?'reforzada.ideaCon':outputName));
   if (sha256(data) !== metadata.archivoSha256?.toLowerCase()) throw Error('El .ideaCon cambió después de verificarse.');
   return data;
 }
 
-module.exports = {buildBaseExport, exportBase, exportBaseBatch, readBaseExport, outputName};
+module.exports = {readCombination, buildBaseExport, buildBaseDesign, exportBase, exportBaseBatch, readBaseExport, outputName};

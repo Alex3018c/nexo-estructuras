@@ -59,7 +59,11 @@ function sizeBasePlate(section, forces, assignment, cases = []) {
   const {actions, pitch, shears} = loadState(section, forces);
   const shear = Math.max(...shears);
   const demands = cases.map(c => loadState(section, c.forces));
-  for (let projection = 100; projection <= 200; projection += 10) {
+  const {projection_mm:fixed,plateThickness_mm:plate,fillet_mm:leg}=assignment;
+  if(fixed!==undefined&&(!Number.isFinite(fixed)||fixed<100||fixed>200)||
+     plate!==undefined&&(!Number.isFinite(plate)||plate<12||plate>50)||
+     leg!==undefined&&(!Number.isFinite(leg)||leg<5||leg>8))throw Error('Revisa BP1. Vuelo 100–200, espesor 12–50 y filete 5–8 mm.');
+  for (let projection = fixed??100; projection <= (fixed??200); projection += 10) {
     const plateDepth = depth + 2 * projection, plateWidth = width + 2 * projection;
     if (Math.max(plateDepth, plateWidth) + 100 > Math.min(dimensions[0], dimensions[1]) * 1000) break;
     const {contact, bearingRatio, requiredThickness} = bearingAndStrip(Math.min(plateDepth, plateWidth), projection, pitch, actions);
@@ -67,15 +71,15 @@ function sizeBasePlate(section, forces, assignment, cases = []) {
     if (bearingRatio > 1 || anchorRatio > 1) continue;
     const required = Math.max(requiredThickness, ...demands.map(d =>
       bearingAndStrip(Math.min(plateDepth, plateWidth), projection, pitch, d.actions).requiredThickness));
-    const thickness = plateSizes.find(size => size >= required) ?? plateSizes.find(size => size >= requiredThickness);
-    if (!thickness) continue;
+    const thickness = plate ?? plateSizes.find(size => size >= required) ?? plateSizes.find(size => size >= requiredThickness);
+    if (!thickness||thickness<requiredThickness) continue;
     const minimumWeld = thickness <= 19 ? 5 : 6;
-    for (const size of [5, 6, 8].filter(value => value >= minimumWeld &&
+    for (const size of (leg===undefined?[5,6,8]:[leg]).filter(value => value >= minimumWeld &&
       value <= (Math.min(section.webThickness, section.flangeThickness) * 1000 - 2))) {
       const weldRatio = weldRatioFor(section, size, thickness, actions);
       if (weldRatio > 1) continue;
       const candidate = {depth_mm: plateDepth, width_mm: plateWidth, projection_mm: projection, thickness_mm: thickness,
-        weld_mm: size, anchorPitch_mm: pitch, anchorDiameter_mm: anchorDiameter, anchorEmbedment_mm: embedment,
+        weld_mm: size, anchorPitch_mm: pitch, hole_mm: anchorHole, anchorDiameter_mm: anchorDiameter, anchorEmbedment_mm: embedment,
         concreteFc_MPa: concreteFc, plateFy_MPa: plateFy, pedestal_m: dimensions,
         bearing_MPa: contact.maximumPressure, bearingRatio, anchorTension_kN: contact.anchorTension,
         anchorShear_kN: shear, anchorSteelRatio: anchorRatio, requiredThickness_mm: required,

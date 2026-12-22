@@ -31,21 +31,53 @@ function pattern(section, geometry) {
 
 // Grupo elástico de uniones verticales. No se suma el filete de pie de columna.
 // Cada cartela se comprueba como ménsula con la resultante en la punta.
-function ribChecks(ribs,[vx,vy,n,mx,my,t]) {
+function ribChecks(ribs,[vx,vy,n,mx,my,t],leg=weld) {
   const xx = sum(ribs.map(p=>p.x0**2)), yy = sum(ribs.map(p=>p.y0**2));
-  let stiffener=0, weldRatio=0;
+  let stiffener=0, weldRatio=0,critical=null,index=0;
   for (const {x0:x,y0:y,height:H,length:L,thickness:b} of ribs) {
+    index++;
     const vertical = Math.abs(n*1000/ribs.length + mx*1e6*y/yy - my*1e6*x/xx);
     const lateral = Math.hypot(vx*1000/ribs.length-t*1e6*y/(xx+yy),vy*1000/ribs.length+t*1e6*x/(xx+yy));
     const moment = vertical*L + lateral*H;
     const force = Math.hypot(vertical,lateral);
     stiffener = Math.max(stiffener, (6*moment/H**2 + 1.5*force/H/.6)/(.9*fy*b));
     for (const line of [H,L]) {
-      const effective = line-2*weld;
-      weldRatio = Math.max(weldRatio,(force/effective + 6*moment/effective**2)/(2*.707*weld*.75*.6*490));
+      const effective=line-2*leg;
+      if(effective<4*leg||effective>100*leg)throw Error('Longitud de filete fuera del intervalo de diseño.');
+      const demand=force/effective+6*moment/effective**2;
+      const capacity=2*.707*leg*.75*.6*490;
+      if(!critical||demand/capacity>weldRatio){
+        weldRatio=demand/capacity;
+        critical={rib:index,line:line===H?'ala':'placa',leg_mm:leg,effective_mm:effective,
+          force_N:force,moment_Nmm:moment,demand_N_mm:demand,capacity_N_mm:capacity};
+      }
     }
   }
-  return {stiffener,weld:weldRatio};
+  return {stiffener,weld:weldRatio,critical};
+}
+
+// AISC 360-10 J2. Dos filetes continuos E70 en la cartela.
+// Longitud útil conservadora descontando un cateto en cada extremo.
+// Sin aumento por dirección de carga. Se conserva el modelo elástico de grupo.
+function sizeWeld(ribs,section,rows,firstLeg=12,fixed){
+  const thin=Math.min(section.flangeThickness*1000,...ribs.map(r=>r.thickness));
+  const min=thin<=6?3:thin<=13?5:thin<=19?6:8;
+  const max=Math.floor(thin-2);
+  const trials=[];
+  if(fixed!==undefined&&(!Number.isFinite(fixed)||fixed<min||fixed>Math.min(max,14)))throw Error('Filete manual incompatible con el espesor de cartela o ala.');
+  for(let leg=fixed??Math.max(firstLeg,min);leg<=max;leg++){
+    const checks=rows.map(row=>ribChecks(ribs,row.reactionAtPlate_kN_kNm,leg));
+    const ratio=Math.max(...checks.map(c=>c.weld));
+    trials.push({leg_mm:leg,ratio});
+    if(fixed!==undefined||ratio<=.90||leg===max||leg===14){
+      for(const [i,row] of rows.entries()){
+        row.checks.weld=checks[i].weld;
+        row.weldDetail=checks[i].critical;
+      }
+      return {leg_mm:leg,min_mm:min,max_mm:max,target:.90,ratio,trials,electrode_MPa:490};
+    }
+  }
+  throw Error('Espesor incompatible con los filetes de cartela.');
 }
 
 // Tamiz geométrico, no una resistencia. Unión de proyecciones individuales
@@ -66,7 +98,7 @@ function projectedArea(anchors,bolts,[width,depth],embedment) {
   return {active:boxes.length,union_mm2:area,isolatedSum_mm2:boxes.length*4*reach**2};
 }
 
-function reinforced(section, assignment, cases, joint = []) {
+function reinforced(section, assignment, cases, joint = [], trial) {
   const family = assignment.family, geometry = reinforcedGeometry(family,assignment.baseSeries);
   if (!geometry) throw Error('Familia de placa desconocida.');
   const {side,embedment,pedestal} = geometry;
@@ -74,6 +106,17 @@ function reinforced(section, assignment, cases, joint = []) {
   if (pedestal_m.some((v,i)=>!Number.isFinite(v)||v<[pedestal.pedestalWidth,pedestal.pedestalDepth,pedestal.pedestalHeight][i]))
     throw Error(family+' requiere pedestal mínimo de '+Object.values(pedestal).join(' × ')+' m. Aplica la sugerencia.');
   const {anchors,ribs} = pattern(section, geometry);
+  if(trial){
+    if(![12,14,16].includes(trial.rib)||![19,22,25,55,60].includes(trial.plate)||
+       ![8,10,12].includes(trial.firstLeg)||!Number.isFinite(trial.height)||trial.height<=0)
+      throw Error('Variante de ensayo incompatible.');
+    for(const rib of ribs){
+      if(trial.height>rib.height||trial.height<.75*rib.height||trial.rib<16&&Math.max(trial.height,rib.length)>25*trial.rib)
+        throw Error('Cartela fuera del intervalo experimental.');
+      rib.thickness=trial.rib;
+      rib.height=trial.height;
+    }
+  }
   const polar = sum(anchors.map(p=>p.x**2+p.y**2));
   const coordinates = anchors.map(p=>[p.x/1000,p.y/1000]);
   const outer = geometry.outer ?? side/2-90;
@@ -99,7 +142,8 @@ function reinforced(section, assignment, cases, joint = []) {
     const concrete = concreteReview(bolts,assignment.concreteAnchorage);
     concrete.projection=projectedArea(anchors,bolts,pedestal_m,embedment);
     const strength = .9*fy*thickness**2/4;
-    const checks = {...ribChecks(ribs,actions),bearing:contact.maximumPressure/bearingLimit_MPa,
+    const {stiffener,weld:initialWeld}=ribChecks(ribs,actions);
+    const checks = {stiffener,weld:initialWeld,bearing:contact.maximumPressure/bearingLimit_MPa,
       plateStrip:(contact.maximumPressure*span**2/2+contact.anchorTension*1000*(1+pryingFactor)*75/strip)/strength,
       anchorSteel:Math.max(...bolts.map(a=>a.totalTension_kN/tension+a.shear_kN/shear)),
       pryingBoltLine:contact.anchorTension*pryingFactor*1000*toe/(strength*strip)};
@@ -110,13 +154,18 @@ function reinforced(section, assignment, cases, joint = []) {
       residual:contact.residual,anchors:bolts,concrete,checks};
   }
   let thickness_mm, combinations, jointCombinations, all;
-  for (const size of [25,32,40,50,60,70,80,90,100]) {
+  const fixed=assignment.plateThickness_mm;
+  if(assignment.projection_mm!==undefined)throw Error('El vuelo manual solo se admite en BP1.');
+  if(fixed!==undefined&&(!Number.isFinite(fixed)||fixed<19||fixed>100))throw Error('Espesor manual fuera de 19–100 mm para placa reforzada.');
+  if(trial&&(fixed!==undefined||assignment.fillet_mm!==undefined))throw Error('Retira los valores manuales antes de optimizar esta placa.');
+  for (const size of fixed!==undefined?[fixed]:trial?[trial.plate]:[25,32,40,50,60,70,80,90,100]) {
     thickness_mm=size;
     combinations=cases.map(c=>evaluate(c,size));
     jointCombinations=joint.map(c=>({...evaluate(c,size),source:'reaccion_nudo'}));
     all=combinations.concat(jointCombinations);
     if (all.every(c=>c.checks.plateStrip<=1&&c.checks.pryingBoltLine<=1)) break;
   }
+  const weldDesign=sizeWeld(ribs,section,all,trial?.firstLeg,assignment.fillet_mm);
   const governing = all.flatMap(c=>Object.entries(c.checks).map(([check,ratio])=>
     ({combination:c.combination,check,ratio,...(c.source?{source:c.source}:{})}))).reduce((a,b)=>a.ratio>=b.ratio?a:b);
   const peak = all.reduce((a,b)=>a.bearingCompression_kN>=b.bearingCompression_kN?a:b);
@@ -124,15 +173,15 @@ function reinforced(section, assignment, cases, joint = []) {
     anchors.length*Math.PI*diameter**2/4*(embedment+thickness_mm);
   return {family,...(assignment.baseSeries ? {baseSeries:assignment.baseSeries} : {}),
     steelEstimate_kg:steelVolume*7.85e-6,edge_mm:edge,spacing_mm:nearest,
-    width_mm:side,depth_mm:side,thickness_mm,weld_mm:weld,plateFy_MPa:fy,concreteFc_MPa,pedestal_m,
+    width_mm:side,depth_mm:side,thickness_mm,weld_mm:weldDesign.leg_mm,plateFy_MPa:fy,concreteFc_MPa,pedestal_m,
     anchorGrade:'ASTM F1554 Gr.105 1-1/4"-7 UNC',anchorArea_mm2:area,anchorFu_MPa:fu,
     anchorDiameter_mm:diameter,anchorEmbedment_mm:embedment,hole_mm:hole,anchors_mm:anchors,stiffeners_mm:ribs,
-    pending:[...(edge<1.5*embedment?['Borde inferior a 1,5 hef. Verificar el grupo con esta geometría según NEC-SE-AC y Apéndice D de ACI 318.']:[]),
+    pending:[...(edge<1.5*embedment&&!assignment.castInHead?['Borde inferior a 1,5 hef. Verificar el grupo con esta geometría según NEC-SE-AC y Apéndice D de ACI 318.']:[]),
       'Predimensionamiento experimental. Confirmar ficha del grupo, hormigón y requisitos sísmicos.',
       'Verificar en Connection contacto, pandeo, soldaduras, ala local, holguras y montaje.'],
-    review:{status:governing.ratio>1?'requiere_ajuste':'revision_incompleta',governing,combinations,jointCombinations,
+    review:{weldDesign,status:governing.ratio>1?'requiere_ajuste':'revision_incompleta',governing,combinations,jointCombinations,
       concreteDesignResistance_kN:assignment.concreteAnchorage??null,additionalStrength:cases.length>1,
       recommendedPedestal:{...pedestal,compression_kN:peak.bearingCompression_kN,compressionCombination:peak.combination},
       prying:{model:'Franja entre punta de rigidizador y perno',toeArm_mm:toe,loadArm_mm:arm,netWidthRatio:delta,pryingFactor}}};
 }
-module.exports = {reinforced,projectedArea};
+module.exports = {reinforced,projectedArea,sizeWeld};
