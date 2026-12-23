@@ -247,7 +247,9 @@
     "viewer-results.js",
     "weld-screen.js",
     "workspace-ui.js",
-    "workspace.css"
+    "workspace.css",
+    "docs/plantilla-idea.md",
+    "connectors/idea/Nexo-BP1.xml"
   ],
   "developmentOnly": [
     ".gitignore",
@@ -376,7 +378,8 @@
     "tests/viewer-interaction.test.js",
     "tests/viewer-results.test.js",
     "tests/wind-panels.test.js",
-    "tests/workspace-navigation.test.js"
+    "tests/workspace-navigation.test.js",
+    "tests/idea-template.test.js"
   ],
   "exampleSha256": {
     "examples/acero-cuatro-plantas.estruct": "a34015471eef7e1ed03fbde47d6530b18e750beb238497280f519ac53f3004db",
