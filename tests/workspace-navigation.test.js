@@ -112,3 +112,39 @@ test('La navegación distingue una propuesta de SAFE, un análisis y un informe 
  control('#safeComparison').hidden=true;
  assert.equal(available('safe','detail'),false);
 });
+
+test('El diseño sigue al paño y mantiene los valores al alternar las vistas',()=>{
+ const nodes={},$=id=>nodes[id]??={};
+ const steps=['setup','loads','design'].map(step=>({dataset:{step},setAttribute(k,v){this[k]=v}}));
+ $('#slabSteps').children=steps;
+ const ctx={$};
+ vm.runInNewContext(source.slice(source.indexOf('function showSlabStep('),source.indexOf("$('#slabSteps').onclick")),ctx);
+ $('#slabPanel').value='P1';
+ $('#slabSource').value='Ficha manual';
+ for(const type of ['solid_one_way','solid_two_way','ribbed','waffle','filled_deck']){
+  $('#slabType').value=type;
+  ctx.showSlabStep('design');
+  assert.equal($('#slabDesign').hidden,!type.startsWith('solid'));
+  assert.equal($('#slabChecks').hidden,type.startsWith('solid'));
+  ctx.showSlabStep('loads');
+  assert.equal($('#slabLoads').hidden,false);
+  assert.equal($('#slabSource').value,'Ficha manual');
+  assert.equal(steps.filter(b=>b['aria-pressed']==='true').length,1);
+ }
+ $('#slabType').value='unfilled_deck';
+ ctx.showSlabStep('design');
+ assert.equal(steps[2].hidden,true);
+ assert.equal($('#slabSetup').hidden,false);
+ $('#slabPanel').value='';
+ ctx.showSlabStep('loads');
+ assert.equal($('#slabEmpty').hidden,false);
+ assert.equal($('#slabApply').hidden,true);
+});
+
+test('Los destinos de búsqueda y diseño son únicos y la navegación no envía el formulario',()=>{
+ for(const id of ['toolFinder','finderDialog','finderQuery','finderList','browseExamples','reviewSlabs','slabSteps','slabSetup','slabLoads','slabChecks','slabCommit']){
+  assert.equal(html.split('id="'+id+'"').length,2,id);
+ }
+ assert.ok(html.indexOf('id="slabSteps"')<html.indexOf('id="slabForm"'));
+ assert.ok(html.indexOf('id="slabCommit"')<html.indexOf('id="slabDesign"'));
+});
