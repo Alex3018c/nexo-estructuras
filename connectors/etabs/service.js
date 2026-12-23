@@ -277,6 +277,19 @@ function createService({root,port,execute=run,powershell=process.env.NEXO_POWERS
   if(req.method==='GET'&&url.pathname==='/api/session'){send(res,200,{token});return true}
   if(req.headers.authorization!=='Bearer '+token){send(res,403,{error:'Sesión local inválida. Recarga Nexo.'});return true}
   try{
+   if(req.method==='POST'&&['/api/project/rib-building','/api/project/deck-strips'].includes(url.pathname)){
+    const {model,id}=await body(req);
+    const release=await reserveEtabs();
+    try{
+     if(exportingSafe)throw Error('Hay una transferencia a SAFE en curso.');
+     exportingSafe=true;
+     try{
+      const adapter=url.pathname.endsWith('deck-strips')?require('../../scripts/compare-deck'):require('../../rib-building');
+      const report=await adapter.transfer({root,execute,powershell,etabsPath},model,id);
+      send(res,200,report);return true;
+     }finally{exportingSafe=false}
+    }finally{release()}
+   }
    if(req.method==='POST'&&['/api/project/rc-slabs','/api/project/rc-slabs/preview','/api/project/rc-slabs/safe'].includes(url.pathname)){
     const {model,options}=await body(req),plan=createStaticPlan(model);
     const job=url.pathname.endsWith('/preview')?null:await exportJob(plan,'las losas macizas');
