@@ -249,7 +249,20 @@
     "workspace-ui.js",
     "workspace.css",
     "docs/plantilla-idea.md",
-    "connectors/idea/Nexo-BP1.xml"
+    "connectors/idea/Nexo-BP1.xml",
+    "ribbed-slabs.js",
+    "examples/losa-nervada.estruct",
+    "examples/losa-casetonada.estruct",
+    "examples/losa-aligerada.estruct",
+    "rib-building.js",
+    "scripts/rib-building.ps1",
+    "examples/continua-nervada.estruct",
+    "examples/continua-casetonada.estruct",
+    "examples/continua-aligerada.estruct",
+    "deck-catalog.js",
+    "deck-design.js",
+    "scripts/deck-strips.ps1",
+    "scripts/compare-deck.js"
   ],
   "developmentOnly": [
     ".gitignore",
@@ -379,7 +392,16 @@
     "tests/viewer-results.test.js",
     "tests/wind-panels.test.js",
     "tests/workspace-navigation.test.js",
-    "tests/idea-template.test.js"
+    "tests/idea-template.test.js",
+    "tests/ribbed-slabs.test.js",
+    "scripts/compare-ribs.js",
+    "scripts/compare-ribs.ps1",
+    "docs/losas-nervadas.md",
+    "tests/rib-building.test.js",
+    "scripts/compare-building.js",
+    "tests/deck-catalog.test.js",
+    "tests/deck-design.test.js",
+    "docs/steel-deck.md"
   ],
   "exampleSha256": {
     "examples/acero-cuatro-plantas.estruct": "a34015471eef7e1ed03fbde47d6530b18e750beb238497280f519ac53f3004db",
@@ -408,6 +430,12 @@
     "examples/torsion-estatica-0.11.estruct": "0a7c4b9435fc0bd86dd8403f38e089022e9dc824016bec25e5bc198fac518620",
     "examples/vivienda-deck-0.13.estruct": "4e98ef400da104650d0b27c0267bb500e6a579ade143aa10d9f89776aa4ab1a4",
     "examples/voladizo-estatico-0.5.estruct": "197775df0ae869155b7504040afc34d31156a8ed633ea0b34c23b667d01534ba",
-    "examples/voladizo-peso-propio-0.6.estruct": "eca1083c2934e6f42ac9b2d80e02072491bbebacde4c3b0c500c48b95281d2ff"
+    "examples/voladizo-peso-propio-0.6.estruct": "eca1083c2934e6f42ac9b2d80e02072491bbebacde4c3b0c500c48b95281d2ff",
+    "examples/losa-nervada.estruct": "f4c1a96dd42f1b9fee59bdee7150d8560ef83ad6e30f41611bfea72ddfe594ef",
+    "examples/losa-casetonada.estruct": "f6937216cb175fcc8866c20812113f040ea9ccc9b68a3cab1d5e627fa29de139",
+    "examples/losa-aligerada.estruct": "3e236d0928f4c6426985add94077a9f7a57f71f287986173bf6cbd39baa75c3f",
+    "examples/continua-nervada.estruct": "72e904c07f7a6075c0a8d88bede9d0c27cc4e6d3f4c2a87a7ed787a32dfcecbe",
+    "examples/continua-casetonada.estruct": "ccbe9bf5e27a4777a4bdabe99c3ad2657122952b7373d35f9d919783a95d5257",
+    "examples/continua-aligerada.estruct": "dc63df2bc0528e64880623fccabe72fefd0e9b66d4ba2ee6acf62aa938694221"
   }
 }
