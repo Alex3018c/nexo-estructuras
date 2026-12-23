@@ -1,5 +1,9 @@
 # Hoja de ruta de Nexo
 
+**3.3.4.4 · [Steel deck](steel-deck.md)**. Cerrada para el piloto gravitatorio de losas mixtas con Novalosa 55 y 76. Selección de chapa, capa y puntales, edificio en ETABS y franjas en ETABS y SAFE. Verificar condiciones de suministro, anclaje y obra en cada proyecto.
+
+**3.3.4.3 · [Nervadas y aligeradas](losas-nervadas.md)**. Cerrada para el piloto gravitatorio de dos vanos. Incluye continuidad por parrilla, flechas con inercia efectiva y cotejo de acero longitudinal en ETABS y SAFE. Pendientes el detallado transversal y el servicio con redistribución global por fisuración.
+
 ## Prioridades después de la fase 1 · 16 de diciembre de 2026
 
 Esta sección ordena el trabajo a partir de 0.27.0 y los cambios locales de anclajes. Las secciones posteriores conservan la historia de versiones. Los hitos son propuestas, sin fechas ni números de versión comprometidos.
