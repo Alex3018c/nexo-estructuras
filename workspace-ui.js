@@ -121,6 +121,18 @@ function renderHealth(data){
   (loaded?'Consulta cargada para estas entradas. ':result.available?'Consulta los esfuerzos de la selección. ':'Requiere una estática coincidente. ')+
   (selected?'Selección actual · '+selected:'Selecciona una barra.'),
   result.available?'Ver resultados':'Ir a cálculo',result.available?'review':'analysis',result.available?'openSelectedReview':'openEtabs',loaded||result.available);
+ const panels=model.floorSystem?.panels||[];
+ if(panels.length){
+  const types=new Set(panels.map(p=>model.floorSystem.sections.find(s=>s.id===p.section)?.type));
+  healthRow('slabs','Losas',panels.length+' paños',
+   [...types].map(t=>NexoSlabs.catalog[t]?.name||t).join(' · ')+'. Revisa el diseño por sistema.',
+   'Diseñar losas','review','reviewSlabs');
+ }
+ if(model.rcBeams||model.materials.some(m=>m.type==='concrete')){
+  healthRow('concrete','Hormigón armado',model.rcBeams?'Con parámetros':'Sin configurar',
+   'Revisa materiales, vigas, columnas y nudos. La configuración por sí sola no acredita el diseño.',
+   'Revisar','review','openRcBeams');
+ }
  healthRow('idea','IDEA · Placas / U1',idea.available?'Datos listos':'Pendiente',
   idea.detail+origin(idea),'Ver placas','review','ideaBaseReview',idea.available);
  healthRow('safe','SAFE · Cimentaciones',safe.available?'Datos listos':'Pendiente',
@@ -636,3 +648,148 @@ $('#safeRun').onclick=async()=>{
  finally{delete button.dataset.busy;button.disabled=generation!==session.generation||safePreviewKey!==JSON.stringify(safeInput());$('#soilFields').disabled=false;$('#sizeFootings').disabled=false}
 };
 for(const id of ['import','openSlabs','openNewNode','openNewBar','openNodeConnections','openSectionLibrary','openLoading','openEtabs','openEtabsImport','openSite','openDynamic','openStrengthReview','openSizing','openRcBeams','openServiceReview','openSelectedReview','toggleSteelReview','ideaBaseAssignments','ideaBaseReview','houseDemo','solidHouseDemo','mixedHouseDemo','placementDemo','demo','galponDemo','galponNecWindDemo','galponFullWindDemo','galponBasesDemo'])$('#'+id).addEventListener('click',closeWorkspacePanels);
+
+// Accesos al mismo conjunto de acciones que usan los paneles laterales.
+(()=>{
+ const dialog=$('#finderDialog'),query=$('#finderQuery'),list=$('#finderList');
+ const names={all:'Todo',project:'Proyecto',model:'Modelo',analysis:'Cálculo',review:'Diseño',examples:'Ejemplos'};
+ const keywords={
+  reviewSlabs:'nervada aligerada casetonada maciza unidireccional bidireccional chapa novalosa novacero catálogo apuntalamiento armado',
+  openRcBeams:'nudos estribos torsión cortante flexión confinamiento pórticos armado',
+  openSizing:'perfiles estabilidad comercial',openSectionLibrary:'perfiles catálogo acero hormigón',
+  openSite:'NEC suelo espectro ubicación',openDynamic:'sismo modal derivas irregularidades masas',
+  supportOpen:'planos memoria cantidades familias',safeReview:'suelo geotecnia cimentaciones pedestales punzonamiento',
+  ideaBaseReview:'anclajes soldaduras conexiones',openEtabs:'resultados análisis',mixedHouseDemo:'losas mixtas steel deck'
+ };
+ const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ let filter;
+ function render(){
+  for(const button of $('#finderFilters').children)button.setAttribute('aria-pressed',String(button.dataset.key===filter));
+  list.replaceChildren();
+  const terms=normalize(query.value.trim()).split(/\s+/);
+  const targets=document.querySelectorAll('#editModel,#save,#projectHealth,#workspaceAlerts,[data-stage-panel] button[id]');
+  for(const key of Object.keys(names).slice(1)){
+   if(filter!=='all'&&filter!==key)continue;
+   let heading;
+   for(const target of targets){
+    const example=target.closest('.example-library');
+    const stage=target.closest('[data-stage-panel]')?.dataset.stagePanel||'project';
+    if((example?'examples':stage)!==key||target.hidden||target.id==='browseExamples')continue;
+    const title=target.textContent.replace(target.querySelector('.nav-icon')?.textContent||'','').trim();
+    const tags=keywords[target.id]||'';
+    const matches=text=>terms.every(term=>normalize(text).includes(term));
+    if(!matches(names[key]+' '+title+' '+tags))continue;
+    if(!heading){
+     heading=document.createElement('h3');heading.textContent=names[key];list.append(heading);
+    }
+    const action=document.createElement('button');
+    action.textContent=title;
+    action.disabled=target.disabled;
+    if(!matches(names[key]+' '+title)){
+     const hint=document.createElement('small');hint.textContent=tags;action.append(hint);
+    }
+    action.onclick=()=>{
+     dialog.close();closeWorkspacePanels();
+     if(target.closest('[data-stage-panel]')){expandWorkspace(false);setWorkspaceStage(stage)}
+     target.click();
+    };
+    list.append(action);
+   }
+  }
+  if(!list.children.length)list.textContent='Sin coincidencias. Prueba otra palabra o elige Todo.';
+  list.scrollTop=0;
+ }
+ function open(key){
+  filter=key;query.value='';
+  $('#finderTitle').textContent=key==='examples'?'Biblioteca de ejemplos':'Buscar herramienta';
+  render();dialog.showModal();query.focus();
+ }
+ for(const [key,label] of Object.entries(names)){
+  const button=document.createElement('button');button.dataset.key=key;button.textContent=label;
+  button.onclick=()=>{filter=key;render();query.focus()};
+  $('#finderFilters').append(button);
+ }
+ $('#toolFinder').onclick=()=>open('all');
+ $('#browseExamples').onclick=()=>open('examples');
+ $('#finderClose').onclick=()=>dialog.close();
+ query.oninput=render;
+ dialog.onkeydown=e=>{
+  const items=[...list.querySelectorAll('button:enabled')],i=items.indexOf(e.target);
+  if(e.key==='Enter'&&e.target===query){e.preventDefault();items[0]?.focus();return}
+  if((i>=0||e.target===query)&&['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault();
+   (e.key==='ArrowDown'?items[i+1]||items[0]:i>0?items[i-1]:query)?.focus();
+  }
+ };
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+   e.preventDefault();open('all');
+  }
+ });
+ document.querySelectorAll('[data-stage-panel] button').forEach(b=>b.addEventListener('click',closeWorkspacePanels));
+})();
+
+// Mantiene un solo formulario y conserva los campos manuales al cambiar de tarea.
+function showSlabStep(step){
+ const type=$('#slabType').value,hasPanel=!!$('#slabPanel').value;
+ const solid=['solid_one_way','solid_two_way'].includes(type);
+ const label=solid?'Macizas':type==='filled_deck'?'Steel deck':['ribbed','waffle'].includes(type)?'Nervios':'';
+ if(!hasPanel||(!label&&step==='design'))step='setup';
+ for(const b of $('#slabSteps').children){
+  const key=b.dataset.step;
+  b.setAttribute('aria-pressed',String(key===step));
+  b.disabled=!hasPanel&&key!=='setup';
+  if(key==='design'){b.hidden=!label;b.textContent='Diseño · '+label}
+ }
+ $('#slabSetup').hidden=step!=='setup';
+ $('#slabLoads').hidden=step!=='loads';
+ $('#slabChecks').hidden=step!=='design'||solid;
+ $('#slabDesign').hidden=step!=='design'||!solid;
+ $('#slabGuide').hidden=step!=='setup';
+ $('#slabCommit').hidden=step==='design'&&solid;
+ $('#slabContext').hidden=!hasPanel;
+ $('#slabApply').hidden=!hasPanel;
+ $('#slabEmpty').hidden=hasPanel;
+ $('#slabDialog').scrollTop=0;
+}
+$('#slabSteps').onclick=e=>{if(e.target.dataset.step)showSlabStep(e.target.dataset.step)};
+$('#reviewSlabs').onclick=()=>{openSlabs();showSlabStep('design')};
+$('#slabForm').addEventListener('change',e=>{
+ if(['slabPanel','slabSection','slabType','slabDirections'].includes(e.target.id)){
+  showSlabStep($('#slabSteps [aria-pressed="true"]').dataset.step);
+ }
+});
+$('#slabForm').addEventListener('invalid',e=>{
+ if(e.target.closest('[hidden]')){
+  showSlabStep(e.target.closest('#slabLoads')?'loads':e.target.closest('#slabChecks')?'design':'setup');
+ }
+},true);
+
+function addSectionLinks(id,sections){
+ const root=$(id),nav=document.createElement('nav');
+ nav.className='form-links';nav.setAttribute('aria-label','Ir a sección');
+ for(const [label,selector] of sections){
+  const target=root.querySelector(selector);
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>{
+   if(target.tagName==='DETAILS')target.open=true;
+   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+  };
+  const sync=()=>{button.hidden=target.hidden};
+  new MutationObserver(sync).observe(target,{attributes:true,attributeFilter:['hidden']});
+  sync();nav.append(button);
+ }
+ root.querySelector('.dialog-heading').append(nav);
+}
+addSectionLinks('#rcDialog',[['Materiales','#rcForm'],['Vigas','#rcFlex'],['Columnas y nudos','#rcFlex details'],['Resultados','#rcStatus']]);
+addSectionLinks('#siteDialog',[['Ubicación','#siteForm fieldset'],['Sistema','#siteStructure'],['Masas','#siteAnalysis'],['Rigidez','#siteMechanicsRow'],['Guardar','#siteSave']]);
+
+// Al completar una consulta, mostrar el inicio del informe en el diálogo activo.
+for(const output of document.querySelectorAll('#deckResults,#ribResult,#solidReview,#rcResult')){
+ new MutationObserver(()=>{
+  if(output.textContent&&output.getClientRects().length){
+   output.scrollIntoView({block:'start'});
+  }
+ }).observe(output,{childList:true});
+}

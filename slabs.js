@@ -11,6 +11,25 @@
   filled_deck:{name:'Steel deck con hormigón',fields:['topping','ribDepth','ribWidthTop','ribWidthBottom','ribSpacing','shearThickness','deckWeight','studDiameter','studHeight','studFu'],analysis:true},
   unfilled_deck:{name:'Chapa deck sin hormigón',fields:['ribDepth','ribWidthTop','ribWidthBottom','ribSpacing','shearThickness','deckWeight'],analysis:false}
  };
+ const deckFields={
+  work:['Obra con hormigón fresco (kPa)',.96],bare:['Obra sobre chapa desnuda (kPa)',2.4],
+  point:['Carga puntual por metro (kN)',2.19],lines:['Líneas de puntales (0 a 8)',0],cover:['Recubrimiento interior de barras (mm)',20],
+  thickness:['Espesor base sin revestimiento (mm)',.1],effectiveI:['Inercia efectiva (mm⁴/m)',1],
+  formM:['Flexión de chapa de diseño (kN·m/m)',.01],formV:['Cortante de chapa de diseño (kN/m)',.01],
+  bearing:['Reacción admisible de diseño (kN/m)',.01],compositeM:['Flexión compuesta de diseño (kN·m/m)',.01],
+  compositeV:['Cortante vertical de diseño (kN/m)',.01],bondM:['Momento de diseño por adherencia ensayada (kN·m/m)',.01]
+ };
+ function validateDeck(o){
+  keys(o,[...Object.keys(deckFields),'reference']);
+  for(const [k,v] of Object.entries(o)){
+   if(k==='reference'){
+    if(typeof v!=='string'||!v.trim()||v.length>300)throw Error('Identifica la ficha de deck.');
+   }else if(!Number.isFinite(v)||v<deckFields[k][1]||k==='lines'&&(!Number.isInteger(v)||v>8)||k==='thickness'&&v>5)
+    throw Error('Valor inválido en '+deckFields[k][0]);
+  }
+  if(['formM','formV','bearing','effectiveI','compositeM','compositeV','bondM'].some(k=>k in o)&&!o.reference)
+   throw Error('Indica la ficha o ensayo de origen de las propiedades resistentes.');
+ }
  const labels={thickness:'Espesor total (m)',topping:'Hormigón sobre la cresta del nervio (m)',ribDepth:'Altura del nervio (m)',ribWidth:'Ancho del nervio (m)',ribSpacing:'Separación entre nervios (m)',ribWidthTop:'Ancho superior del nervio (m)',ribWidthBottom:'Ancho inferior del nervio (m)',shearThickness:'Espesor equivalente de cortante de la chapa (m)',deckWeight:'Peso de la chapa por superficie (kN/m²)',studDiameter:'Diámetro de conector de referencia (m)',studHeight:'Altura de conector de referencia (m)',studFu:'Fu del conector de referencia (MPa)',ribWidthX:'Ancho del nervio X (m)',ribWidthY:'Ancho del nervio Y (m)',spacingX:'Separación X (m)',spacingY:'Separación Y (m)'};
  const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  function keys(v,allowed){if(!record(v)||Object.keys(v).some(k=>!allowed.includes(k)))throw Error('Losas: campos no admitidos.');}
@@ -35,7 +54,7 @@
    const p=s.parameters;if(p.ribWidth&&p.ribWidth>=p.ribSpacing||p.ribWidthX&&p.ribWidthX>=p.spacingX||p.ribWidthY&&p.ribWidthY>=p.spacingY||p.ribWidthTop&&Math.max(p.ribWidthTop,p.ribWidthBottom)>=p.ribSpacing)throw Error('Losas: nervios incompatibles con su separación.');
   }
   const geometryRows=[];
-  for(const p of system.panels){keys(p,['id','nodes','section','spanAxis','diaphragm','loads','source']);if(model.elements.some(e=>e.id.toLowerCase()===p.id.toLowerCase())||!system.sections.some(s=>s.id===p.section)||!['X','Y'].includes(p.spanAxis)||(!(imported&&p.diaphragm===null)&&!system.diaphragms.some(d=>d.id===p.diaphragm)))throw Error('Losas: sección, dirección, diafragma o identificador incompatible.');
+  for(const p of system.panels){keys(p,['id','nodes','section','spanAxis','diaphragm','loads','source','deckDesign']);if(p.deckDesign!==undefined){validateDeck(p.deckDesign);if(!system.sections.some(s=>s.id===p.section&&s.type==='filled_deck'))throw Error('Ficha sin deck con hormigón.')}if(model.elements.some(e=>e.id.toLowerCase()===p.id.toLowerCase())||!system.sections.some(s=>s.id===p.section)||!['X','Y'].includes(p.spanAxis)||(!(imported&&p.diaphragm===null)&&!system.diaphragms.some(d=>d.id===p.diaphragm)))throw Error('Losas: sección, dirección, diafragma o identificador incompatible.');
    const g=geometry(p,model);geometryRows.push(g);
    // El borrador puede mostrar la discretización original. El cálculo exige vigas de borde.
    if(!imported)for(let i=0;i<4;i++){const a=p.nodes[i],b=p.nodes[(i+1)%4];if(!model.elements.some(e=>e.type==='beam'&&(e.start===a&&e.end===b||e.start===b&&e.end===a)))throw Error('Losas: falta viga de borde en '+p.id+'.');}
@@ -50,7 +69,7 @@
   validate(system,model);if(model.loadSetup?.selfWeight!=='from_materials')throw Error('Losas: este adaptador requiere peso propio automático explícito.');
   if(model.loadSetup.cases.some(c=>c.type!=='linear_static'))throw Error('Losas: primer piloto limitado a casos estáticos lineales.');
   const used=new Set(system.panels.map(p=>p.section));const sections=system.sections.filter(s=>used.has(s.id)).map(s=>{
-   if(!catalog[s.type].analysis)throw Error('Losas: '+catalog[s.type].name+' disponible para preparar datos; su cálculo aún no está implementado y validado.');
+   if(!catalog[s.type].analysis)throw Error('Losas: '+catalog[s.type].name+' · el análisis por láminas no está implementado para este tipo. Para nervios usa Contrastar edificio en ETABS y SAFE.');
    const gamma=model.loadSetup.densities.find(d=>d.id===s.material)?.gamma;if(!gamma)throw Error('Losas: falta peso específico del hormigón.');
    const p=s.parameters,isSolid=s.type!=='filled_deck';
    const equivalentThickness=isSolid?p.thickness:p.topping+p.ribDepth*(p.ribWidthTop+p.ribWidthBottom)/(2*p.ribSpacing);
@@ -76,7 +95,7 @@
  }
  // Cantidad de direcciones pertenece al tipo, no a un indicador sin equivalencia.
  for(const [id,spec]of Object.entries(catalog))spec.directions=['solid_two_way','waffle'].includes(id)?2:1;
- function edit(input,{panelId,sectionId,definition,scope='panel',spanAxis,loads,diaphragm,meshSize}={}){
+ function edit(input,{panelId,sectionId,definition,scope='panel',spanAxis,loads,diaphragm,meshSize,deckDesign}={}){
   const next=JSON.parse(JSON.stringify(input)),system=next.floorSystem,panel=system?.panels.find(p=>p.id===panelId);if(!panel)throw Error('Selecciona un paño existente.');if(!['panel','shared'].includes(scope))throw Error('Ámbito de losa no válido.');
   const section=system.sections.find(s=>s.id===(sectionId||panel.section));if(!section)throw Error('Sección de losa inexistente.');panel.section=section.id;
   if(definition){keys(definition,['name','type','material','deckMaterial','parameters','source']);const proposed={...section,...JSON.parse(JSON.stringify(definition))};if(!['filled_deck','unfilled_deck'].includes(proposed.type))delete proposed.deckMaterial;const same=['name','type','material','deckMaterial','source'].every(k=>proposed[k]===section[k])&&Object.keys(proposed.parameters).length===Object.keys(section.parameters).length&&Object.keys(proposed.parameters).every(k=>proposed.parameters[k]===section.parameters[k]);if(!same){
@@ -85,6 +104,24 @@
    }else{let id=section.id+'-copia',n=2;while(system.sections.some(s=>s.id.toLowerCase()===id.toLowerCase()))id=section.id+'-copia-'+n++;proposed.id=id;system.sections.push(proposed);panel.section=id;}
   }}
   if(spanAxis!==undefined)panel.spanAxis=spanAxis;if(loads!==undefined)panel.loads=JSON.parse(JSON.stringify(loads));if(diaphragm!==undefined)panel.diaphragm=diaphragm;
+  if(deckDesign!==undefined){
+   if(deckDesign===null)delete panel.deckDesign;
+   else panel.deckDesign=JSON.parse(JSON.stringify(deckDesign));
+  }
+  for(const item of system.panels){
+   if(!item.deckDesign)continue;
+   const current=system.sections.find(s=>s.id===item.section);
+   if(current?.type!=='filled_deck'){delete item.deckDesign;continue}
+   const prev=input.floorSystem.panels.find(p=>p.id===item.id);
+   const old=input.floorSystem.sections.find(s=>s.id===prev.section);
+   const fingerprint=s=>JSON.stringify([s.material,s.deckMaterial,{...s.parameters,topping:undefined}]);
+   if(!prev.deckDesign)continue;
+   if(prev.spanAxis!==item.spanAxis||fingerprint(old)!==fingerprint(current)){
+    for(const k of ['reference','formM','formV','bearing','effectiveI','compositeM','compositeV','bondM','thickness'])delete item.deckDesign[k];
+   }else if(old.parameters.topping!==current.parameters.topping){
+    for(const k of ['compositeM','compositeV','bondM'])delete item.deckDesign[k];
+   }
+  }
   if(meshSize===null)delete system.meshSize;else if(meshSize!==undefined)system.meshSize=meshSize;
   const modelApi=typeof module!=='undefined'?require('./model'):root.NexoModel;modelApi.assertModel(next);return next;
  }
@@ -142,7 +179,7 @@
    }else if(assigned==='XY'?x&&y:assigned==='X'?x:y)suggested=assigned;
    if(!suggested)notes.push('No se identifica un par de apoyos compatible con el sistema.');
    else if(suggested!==assigned)notes.push('La hipótesis asignada difiere de la estimación geométrica. Verificar rigidez, continuidad y reparto.');
-   if(!spec.analysis)notes.push('Familia sin transferencia de análisis.');
+   if(!spec.analysis)notes.push(['ribbed','waffle'].includes(s.type)?'Transferencia por parrilla desde Contrastar edificio en ETABS y SAFE.':'Familia sin transferencia global de análisis.');
    if(model.analysis?.etabsImport)notes.push('Borrador importado. Verificar conectividad antes de calcular.');
    const thickness=t.thickness??((t.topping??0)+t.ribDepth);
    let equivalent=t.thickness;
@@ -156,5 +193,5 @@
     diaphragm:panel.diaphragm,assigned,suggested,notes,designReady:false};
   });
  }
- const api={classify,catalog,labels,geometry,validate,compile,edit};if(typeof module!=='undefined')module.exports=api;else root.NexoSlabs=api;
+ const api={deckFields,classify,catalog,labels,geometry,validate,compile,edit};if(typeof module!=='undefined')module.exports=api;else root.NexoSlabs=api;
 })(typeof window!=='undefined'?window:globalThis);

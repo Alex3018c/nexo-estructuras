@@ -4,6 +4,17 @@ El historial describe comportamiento, compatibilidad, validación y límites. La
 
 ## Pendiente de publicar
 
+## 0.29.0 — 2026-12-23
+
+- Interfaz. Ctrl+K busca herramientas y ejemplos por etapa. Estado del proyecto enlaza los sistemas de losa y la configuración de hormigón. Sismo y hormigón incorporan navegación por secciones.
+- Losas. Modelo abre la edición y Revisión abre el diseño del paño activo. Las pestañas conservan los campos del formulario. El catálogo de deck compara las alternativas en tabla y distingue aplicar la selección de aplicar los datos manuales.
+
+- Catálogo de Ecuador para steel deck. Se evalúan 28 alternativas de Novalosa 55 y 76 según la ficha del fabricante, con prioridades de apuntalamiento o peso, selección por paño y verificación de esfuerzos y flechas en el piloto mixto.
+
+- [Steel deck · 3.3.4.4](docs/steel-deck.md). Revisión de chapa durante el vertido, apuntalamiento, acción compuesta condicionada a ensayos y propuesta de armado independiente. Ficha opcional por paño y cotejo de franjas en ETABS y SAFE. Se conserva el ejemplo original.
+
+- Losas nervadas y casetonadas (3.3.4.3). Se propone o revisa geometría, canto, acero de nervios y malla por paño rectangular aislado. Tres modelos de ensayo y cotejo de esfuerzos de parrilla en ETABS y SAFE. Se conserva el formato .estruct. Se añade el contraste de tres edificios de dos vanos con continuidad, alternancia de carga, flechas fisuradas y ajuste de armado longitudinal según ETABS y SAFE 23.3.2. Ver [alcance y reproducción](docs/losas-nervadas.md).
+
 ## 0.28.1 — 2026-12-23
 
 - La plantilla [Nexo BP1](docs/plantilla-idea.md) se incluye en el código, el portable y el paquete de desarrollo. Con IDEA Connection 26.1.0.5973 se pueden generar archivos .ideaCon sin REST ni proyecto externo. Omite template en la configuración local. Se conserva la opción heredada verificada.

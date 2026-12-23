@@ -492,3 +492,64 @@ body:not([data-workspace-stage="review"]) .viewer-controls {
     grid-template-columns: 1fr;
   }
 }
+
+/* Navegación transversal */
+#toolFinder{margin-left:auto;margin-right:14px;height:32px;border:1px solid #d2dfef;border-radius:7px;padding:0 10px;background:#f5f8fc;font-size:12px}
+#toolFinder kbd{font:11px "Segoe UI",sans-serif;background:white;border:1px solid #d4dfec;border-radius:4px;padding:1px 5px}
+#browseExamples,#reviewSlabs{color:#acd5ff;font-weight:600}
+#finderDialog{width:min(590px,94vw);overflow:hidden}
+#finderDialog[open]{display:flex;flex-direction:column;max-height:88dvh}
+#finderQuery{width:100%;min-height:40px;font-size:15px}
+#finderList{overflow:auto;height:45dvh;min-height:60px;scrollbar-gutter:stable}
+#finderList h3{margin:12px 0 4px;color:#536985;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+#finderList button{display:flex;align-items:center;text-align:left;width:100%;border:0;border-bottom:1px solid #edf2f8;border-radius:0;padding:9px;color:#1a3659;gap:8px;flex-wrap:wrap}
+#finderList button:after{content:'→';margin-left:auto;color:#5480bb}
+#finderList small{flex-basis:100%;font-weight:400;color:#496684}
+#finderList button:is(:focus,:hover){background:#ebf4ff;outline-offset:-2px}
+#finderFilters,#slabSteps,.form-links{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+:is(#finderFilters,#slabSteps,.form-links) button{font-size:12px;min-height:30px;padding:5px 10px;border:0;background:#eef3f9;color:#365575;border-radius:6px}
+:is(#finderFilters,#slabSteps,.form-links) button:hover{background:#dbeaff}
+:is(#finderFilters,#slabSteps) button[aria-pressed=true]{background:#195ac4;color:white}
+dialog:is(#slabDialog,#rcDialog,#siteDialog){scroll-padding-top:135px}
+dialog:is(#slabDialog,#rcDialog,#siteDialog)>.dialog-heading{position:sticky;top:0;flex-wrap:wrap;gap:6px;padding:12px 0;background:white}
+.dialog-heading :is(#slabSteps,.form-links){flex-basis:100%;margin:0}
+#slabDialog{width:min(940px,96vw);max-width:96vw;height:90dvh;padding-top:0}
+#slabDialog [hidden],#finderDialog [hidden],.form-links [hidden],#stageProject details[hidden]{display:none!important}
+#slabContext,#slabEmpty{background:#eef5fe;padding:12px;border-radius:8px;margin:10px 0}
+#slabCommit{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:white;border-top:1px solid #dae4ef;padding:10px 0;z-index:2}
+#slabError{margin:0;flex:1}
+#slabDialog :is(#slabSetup,#slabLoads,#slabChecks){padding-bottom:10px}
+#slabDialog :is(#deckDesign,#ribDesign,#slabDesign)>button{margin:5px 3px 5px 0}
+#slabDialog :is(#deckResults,#ribResult,#solidReview):not(:empty){border-left:3px solid #3678d7;background:#f5f9ff;padding:12px;margin-top:12px;overflow:auto}
+#deckDesign fieldset{margin:12px 0;min-width:0}
+@media(max-width:900px){
+ #toolFinder span,#toolFinder kbd{display:none}
+ #toolFinder{padding:0 6px;margin-right:4px}
+}
+@media(max-width:550px){
+ .dialog-heading :is(#slabSteps,.form-links){flex-wrap:nowrap;overflow-x:auto;min-width:0}
+ .dialog-heading :is(#slabSteps,.form-links) button{white-space:nowrap}
+ #slabCommit{flex-wrap:wrap}
+ #slabError:not(:empty){flex-basis:100%}
+ #finderFilters button,#slabSteps button{font-size:11px;padding:4px 6px}
+}
+
+#slabSteps button,#finderFilters button{transition:none}
+#slabDialog #deckUseEC:disabled{display:none}
+#slabDialog #deckUseEC:enabled{display:block;margin:14px 0 6px}
+#deckResults{scroll-margin-top:56px}
+#slabDialog{scroll-padding-bottom:90px}
+.deck-table{max-height:42vh;overflow:auto}
+.deck-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.deck-table :is(th,td){padding:8px;text-align:left;border-bottom:1px solid #d5dfed}
+.deck-table th{position:sticky;top:0;background:#e4eefb}
+:is(#rcDialog,#siteDialog,#slabDialog) fieldset{min-width:0;border:1px solid #cfdaea;border-radius:8px;padding:12px;margin:10px 0}
+#rcDialog .field-grid>label:not([hidden]){display:grid;align-content:end;gap:4px;min-width:0;color:#38516e}
+#rcDialog .field-grid :is(input,select){min-width:0;width:100%}
+@media(max-width:550px){
+ .dialog-heading .form-links{flex-wrap:wrap}
+ .dialog-heading .form-links button{font-size:11px;padding:4px 6px}
+ #rcDialog,#siteDialog{scroll-padding-top:165px}
+}
+
+#slabForm:has(#deckUseEC:enabled) #slabChecks:not([hidden])~#slabCommit{display:none}

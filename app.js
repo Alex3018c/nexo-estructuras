@@ -266,6 +266,12 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 async function loadStructuralExample(file){try{const response=await fetch(file);if(!response.ok)throw Error('No se pudo leer el ejemplo. Abre Nexo desde el servidor local.');const input=M.assertModel(await response.json());if(dirty&&!window.confirm('Hay cambios sin descargar. ¿Cargar el modelo de ejemplo?'))return;session.reset(input);selected=session.current.elements[0].id;level=null;zoom=1;$('#search').value='';$('#typeFilter').value='all';syncSession();storeRecovery();toast('Ejemplo cargado: '+input.elements.length+' barras'+(input.floorSystem?' y '+input.floorSystem.panels.length+' losas.':'.'))}catch(e){toast(e.message)}}
 $('#houseDemo').onclick=()=>loadStructuralExample('examples/vivienda-deck-0.13.estruct');
 $('#solidHouseDemo').onclick=()=>loadStructuralExample('examples/portico-maciza-0.19.estruct');
+$('#demo-nervada').onclick=()=>loadStructuralExample('examples/losa-nervada.estruct');
+$('#demo-casetonada').onclick=()=>loadStructuralExample('examples/losa-casetonada.estruct');
+$('#demo-aligerada').onclick=()=>loadStructuralExample('examples/losa-aligerada.estruct');
+$('#continua-nervada').onclick=()=>loadStructuralExample('examples/continua-nervada.estruct');
+$('#continua-casetonada').onclick=()=>loadStructuralExample('examples/continua-casetonada.estruct');
+$('#continua-aligerada').onclick=()=>loadStructuralExample('examples/continua-aligerada.estruct');
 $('#mixedHouseDemo').onclick=()=>loadStructuralExample('examples/losas-mixtas-0.20.estruct');
 $('#galponDemo').onclick=()=>loadStructuralExample('examples/galpon-dos-porticos-viento.estruct');
 $('#galponNecWindDemo').onclick=()=>loadStructuralExample('examples/galpon-viento-nec.estruct');

@@ -2,15 +2,21 @@
 
 Aplicación local de código abierto para preparar modelos estructurales de acero y hormigón, visualizar geometría y revisar resultados de análisis. Incluye modelos de demostración editables en formato `.estruct`.
 
-## Desarrollo y continuidad 0.28.1
+## Desarrollo y continuidad 0.29.0
 
-[Guía para otra PC y cualquier IA](continuidad/README.md) · [Descargar código e historial Git](https://github.com/Alex3018c/nexo-estructuras/releases/download/v0.28.1/Nexo-0.28.1-Desarrollo.zip) · [Estado técnico](continuidad/ESTADO.md) · [Hoja de ruta](docs/hoja-de-ruta.md)
+[Guía para otra PC y cualquier IA](continuidad/README.md) · [Descargar código e historial Git](https://github.com/Alex3018c/nexo-estructuras/releases/download/v0.29.0/Nexo-0.29.0-Desarrollo.zip) · [Estado técnico](continuidad/ESTADO.md) · [Hoja de ruta](docs/hoja-de-ruta.md)
 
 Incluye revisión por apoyo, memorias y planos, análisis sísmico, diseño de acero y hormigón e integración de momentos por franjas. Para macizas compatibles repite la estática con dos mallas y usa **Contrastar franjas en SAFE**. Consulta [el catálogo de conexiones](docs/catalogo-conexiones.md) para BP1, BP4R y BP8R.
 
+Usa **Ctrl+K** para buscar herramientas y ejemplos. En Revisión y diseño abre Losas para trabajar por paño.
+
+[Steel deck](docs/steel-deck.md) · En el ejemplo de losas mixtas elige **Losas → DECK_E** para estudiar construcción, servicio y alternativas de armado. **Comparar catálogo** selecciona perfil Novalosa, chapa, capa superior y líneas de apuntalamiento.
+
+[Losas nervadas y aligeradas](docs/losas-nervadas.md) · Propuesta por paño y contraste de edificios de dos vanos con ETABS y SAFE. En Losas usa **Contrastar edificio en ETABS y SAFE** para revisar esfuerzos, acero y flechas con fisuración.
+
 ## Empezar
 
-**Windows x64** · Descarga el [ZIP portable de la versión 0.28.1](https://github.com/Alex3018c/nexo-estructuras/releases/download/v0.28.1/Nexo-0.28.1-Portable-Windows-x64.zip), extrae todos los archivos y abre **Abrir-Nexo.cmd**. Incluye Node.js. Cierra la ventana del servidor para salir.
+**Windows x64** · Descarga el [ZIP portable de la versión 0.29.0](https://github.com/Alex3018c/nexo-estructuras/releases/download/v0.29.0/Nexo-0.29.0-Portable-Windows-x64.zip), extrae todos los archivos y abre **Abrir-Nexo.cmd**. Incluye Node.js. Cierra la ventana del servidor para salir.
 
 Para ejecutar desde el código fuente necesitas Node.js 24 o posterior. Ejecuta `npm start` o `node server.js` y abre [Nexo en tu equipo](http://127.0.0.1:4173). La aplicación escucha en la interfaz local y no utiliza dependencias npm.
 
