@@ -62,7 +62,7 @@
       list[i]=clone(value);
     }else list.push(clone(value));
   }
-  const APP_VERSION='0.28.0';
+  const APP_VERSION='0.28.1';
   function projectFilename(model,suffix='.estruct'){
     const clean=model.project.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
     let name=Array.from(clean).slice(0,84).join('').replace(/[ .]+$/,'')||'Proyecto';

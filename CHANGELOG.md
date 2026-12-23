@@ -4,6 +4,11 @@ El historial describe comportamiento, compatibilidad, validación y límites. La
 
 ## Pendiente de publicar
 
+## 0.28.1 — 2026-12-23
+
+- La plantilla [Nexo BP1](docs/plantilla-idea.md) se incluye en el código, el portable y el paquete de desarrollo. Con IDEA Connection 26.1.0.5973 se pueden generar archivos .ideaCon sin REST ni proyecto externo. Omite template en la configuración local. Se conserva la opción heredada verificada.
+- Pruebas de integridad de la plantilla, U1 sin cargas iniciales y selección de plantilla integrada o externa.
+
 ## 0.28.0 — 2026-12-22
 
 - Carpeta de continuidad para equipos y asistentes nuevos, con restauración del historial público y protocolo de verificación.
