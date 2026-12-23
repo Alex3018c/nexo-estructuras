@@ -1,0 +1,535 @@
+{
+  "format": "nexo-structural",
+  "version": "0.7",
+  "project": {
+    "name": "Ensayo de losa casetonada · 3.3.4.3",
+    "country": "EC",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "stress": "MPa"
+    },
+    "purpose": "demonstration",
+    "code": {
+      "family": "NEC",
+      "edition": null
+    },
+    "site": {
+      "city": null,
+      "soilProfile": null
+    },
+    "notes": "Paño aislado P1. Solo cargas gravitatorias ficticias. Casetones removibles sin peso residual.",
+    "provenance": {
+      "author": "JD",
+      "reference": "Piloto Nexo · losas mixtas",
+      "assumptions": "Pórtico simétrico. Hormigón elástico sin fisuración. Sin huecos ni armadura calculada.",
+      "status": "assumed"
+    }
+  },
+  "materials": [
+    {
+      "id": "CONC",
+      "name": "Hormigón elástico de ejemplo",
+      "type": "concrete",
+      "E": 25000,
+      "fc": 28,
+      "source": "Supuesto de ensayo, sin fisuración ni armado"
+    },
+    {
+      "id": "STEEL",
+      "name": "Acero elástico ilustrativo",
+      "type": "steel",
+      "E": 200000,
+      "fy": 250,
+      "source": "Supuesto de ensayo, no certificado de producto"
+    }
+  ],
+  "sections": [
+    {
+      "id": "C400",
+      "name": "Columna 400 × 400 mm",
+      "material": "CONC",
+      "shape": "RECT",
+      "width": 0.4,
+      "depth": 0.4
+    },
+    {
+      "id": "B450",
+      "name": "Viga 300 × 450 mm",
+      "material": "CONC",
+      "shape": "RECT",
+      "width": 0.3,
+      "depth": 0.45
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N0_0",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_1",
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_2",
+      "x": 4,
+      "y": 4,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N0_3",
+      "x": 0,
+      "y": 4,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "N1_0",
+      "x": 0,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_1",
+      "x": 4,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_2",
+      "x": 4,
+      "y": 4,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N1_3",
+      "x": 0,
+      "y": 4,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "N2_0",
+      "x": 0,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_1",
+      "x": 4,
+      "y": 0,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_2",
+      "x": 4,
+      "y": 4,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "N2_3",
+      "x": 0,
+      "y": 4,
+      "z": 6,
+      "support": "free"
+    },
+    {
+      "id": "E0_0",
+      "x": 8,
+      "y": 0,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "E0_1",
+      "x": 8,
+      "y": 4,
+      "z": 0,
+      "support": "fixed"
+    },
+    {
+      "id": "E1_0",
+      "x": 8,
+      "y": 0,
+      "z": 3,
+      "support": "free"
+    },
+    {
+      "id": "E1_1",
+      "x": 8,
+      "y": 4,
+      "z": 3,
+      "support": "free"
+    }
+  ],
+  "elements": [
+    {
+      "id": "C1_0",
+      "type": "column",
+      "start": "N0_0",
+      "end": "N1_0",
+      "section": "C400"
+    },
+    {
+      "id": "B1_0",
+      "type": "beam",
+      "start": "N1_0",
+      "end": "N1_1",
+      "section": "B450"
+    },
+    {
+      "id": "C1_1",
+      "type": "column",
+      "start": "N0_1",
+      "end": "N1_1",
+      "section": "C400"
+    },
+    {
+      "id": "B1_1",
+      "type": "beam",
+      "start": "N1_1",
+      "end": "N1_2",
+      "section": "B450"
+    },
+    {
+      "id": "C1_2",
+      "type": "column",
+      "start": "N0_2",
+      "end": "N1_2",
+      "section": "C400"
+    },
+    {
+      "id": "B1_2",
+      "type": "beam",
+      "start": "N1_3",
+      "end": "N1_2",
+      "section": "B450"
+    },
+    {
+      "id": "C1_3",
+      "type": "column",
+      "start": "N0_3",
+      "end": "N1_3",
+      "section": "C400"
+    },
+    {
+      "id": "B1_3",
+      "type": "beam",
+      "start": "N1_0",
+      "end": "N1_3",
+      "section": "B450"
+    },
+    {
+      "id": "C2_0",
+      "type": "column",
+      "start": "N1_0",
+      "end": "N2_0",
+      "section": "C400"
+    },
+    {
+      "id": "B2_0",
+      "type": "beam",
+      "start": "N2_0",
+      "end": "N2_1",
+      "section": "B450"
+    },
+    {
+      "id": "C2_1",
+      "type": "column",
+      "start": "N1_1",
+      "end": "N2_1",
+      "section": "C400"
+    },
+    {
+      "id": "B2_1",
+      "type": "beam",
+      "start": "N2_1",
+      "end": "N2_2",
+      "section": "B450"
+    },
+    {
+      "id": "C2_2",
+      "type": "column",
+      "start": "N1_2",
+      "end": "N2_2",
+      "section": "C400"
+    },
+    {
+      "id": "B2_2",
+      "type": "beam",
+      "start": "N2_3",
+      "end": "N2_2",
+      "section": "B450"
+    },
+    {
+      "id": "C2_3",
+      "type": "column",
+      "start": "N1_3",
+      "end": "N2_3",
+      "section": "C400"
+    },
+    {
+      "id": "B2_3",
+      "type": "beam",
+      "start": "N2_0",
+      "end": "N2_3",
+      "section": "B450"
+    },
+    {
+      "id": "CE_0",
+      "type": "column",
+      "start": "E0_0",
+      "end": "E1_0",
+      "section": "C400"
+    },
+    {
+      "id": "CE_1",
+      "type": "column",
+      "start": "E0_1",
+      "end": "E1_1",
+      "section": "C400"
+    },
+    {
+      "id": "BE_S",
+      "type": "beam",
+      "start": "N1_1",
+      "end": "E1_0",
+      "section": "B450"
+    },
+    {
+      "id": "BE_E",
+      "type": "beam",
+      "start": "E1_0",
+      "end": "E1_1",
+      "section": "B450"
+    },
+    {
+      "id": "BE_N",
+      "type": "beam",
+      "start": "N1_2",
+      "end": "E1_1",
+      "section": "B450"
+    }
+  ],
+  "loadPatterns": [],
+  "loads": [],
+  "combinations": [],
+  "analysis": {
+    "requested": [
+      "linear_static"
+    ],
+    "massSource": null,
+    "diaphragms": [],
+    "designSystem": "Pórtico elástico de hormigón con losa maciza ShellThin."
+  },
+  "review": {
+    "status": "draft",
+    "pending": [
+      "Confirmar norma y edición",
+      "Definir uso y ubicación",
+      "Definir cargas y combinaciones",
+      "Definir fuente de masas y parámetros sísmicos",
+      "Revisar apoyos, rigideces y sistema resistente"
+    ]
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Base",
+      "z": 0
+    },
+    {
+      "id": "L1",
+      "name": "Entrepiso",
+      "z": 3
+    },
+    {
+      "id": "L2",
+      "name": "Cubierta",
+      "z": 6
+    }
+  ],
+  "grids": [],
+  "metadata": {
+    "revision": 0,
+    "createdAt": "2026-11-20T15:00:00.000Z",
+    "updatedAt": "2026-11-20T15:00:00.000Z",
+    "resultsValid": false
+  },
+  "loadSetup": {
+    "version": "0.2",
+    "patterns": [
+      {
+        "id": "G",
+        "name": "Peso propio",
+        "category": "dead",
+        "selfWeightMultiplier": 1,
+        "source": "Hipótesis del piloto; no generación normativa"
+      },
+      {
+        "id": "L",
+        "name": "Uso ilustrativo",
+        "category": "live",
+        "selfWeightMultiplier": 0,
+        "source": "Hipótesis del piloto; no generación normativa"
+      }
+    ],
+    "loads": [],
+    "cases": [
+      {
+        "id": "G",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "G",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      },
+      {
+        "id": "L",
+        "type": "linear_static",
+        "terms": [
+          {
+            "pattern": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Ensayo lineal completo desde cero; no combinación normativa"
+      }
+    ],
+    "combinations": [
+      {
+        "id": "S",
+        "name": "Gravedad de servicio ilustrativa",
+        "purpose": "service",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1
+          },
+          {
+            "case": "L",
+            "factor": 1
+          }
+        ],
+        "source": "Superposición para ensayo"
+      },
+      {
+        "id": "R1",
+        "name": "Resistencia gravitatoria 1,4 G",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1.4
+          }
+        ],
+        "source": "Ensayo NEC-SE-CG con G como única carga permanente"
+      },
+      {
+        "id": "R2",
+        "name": "Resistencia gravitatoria 1,2 G + 1,6 L",
+        "purpose": "strength",
+        "terms": [
+          {
+            "case": "G",
+            "factor": 1.2
+          },
+          {
+            "case": "L",
+            "factor": 1.6
+          }
+        ],
+        "source": "Ensayo de gravedad, 1,2 G + 1,6 L"
+      }
+    ],
+    "spectra": [],
+    "densities": [
+      {
+        "id": "CONC",
+        "gamma": 24,
+        "source": "24 kN/m3, supuesto"
+      },
+      {
+        "id": "STEEL",
+        "gamma": 77,
+        "source": "77 kN/m3, supuesto"
+      }
+    ],
+    "selfWeight": "from_materials",
+    "mass": {
+      "includeSelfMass": false,
+      "gravity": 9.80665,
+      "terms": []
+    },
+    "reference": "Paño P1 con 5 kN/m² de uso y peso propio.",
+    "driftChecks": []
+  },
+  "floorSystem": {
+    "version": "0.1",
+    "source": "Paño aislado P1. Solo cargas gravitatorias ficticias. Casetones removibles sin peso residual.",
+    "sections": [
+      {
+        "id": "NERV",
+        "name": "Nervios de ensayo",
+        "source": "Paño aislado P1. Solo cargas gravitatorias ficticias. Casetones removibles sin peso residual.",
+        "material": "CONC",
+        "type": "waffle",
+        "parameters": {
+          "topping": 0.08,
+          "ribDepth": 0.17,
+          "spacingX": 0.5,
+          "spacingY": 0.5,
+          "ribWidthX": 0.14,
+          "ribWidthY": 0.14
+        }
+      }
+    ],
+    "panels": [
+      {
+        "id": "P1",
+        "nodes": [
+          "N1_0",
+          "N1_1",
+          "N1_2",
+          "N1_3"
+        ],
+        "section": "NERV",
+        "spanAxis": "Y",
+        "diaphragm": "D1",
+        "loads": [
+          {
+            "pattern": "L",
+            "value": -5,
+            "source": "Sobrecarga de ensayo, no normativa"
+          }
+        ],
+        "source": "Cada borde comparte una viga del pórtico"
+      }
+    ],
+    "diaphragms": [
+      {
+        "id": "D1",
+        "z": 3,
+        "rigid": true,
+        "source": "Diafragma rígido supuesto para estudiar el piloto, sin comprobación normativa de clasificación"
+      }
+    ]
+  }
+}
