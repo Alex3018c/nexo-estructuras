@@ -160,9 +160,10 @@ async function exportBaseList({root, execute, powershell}, inputs, batch) {
   try {
     config = JSON.parse((await fs.readFile(path.join(root, 'results-local', 'idea-local.json'), 'utf8')).replace(/^\uFEFF/, ''));
   } catch (error) {
-    if (error.code === 'ENOENT') throw Error('Falta la configuración local de IDEA y la plantilla BP1.');
+    if (error.code === 'ENOENT') throw Error('Falta la configuración local de IDEA. Configura installation en results-local/idea-local.json para usar la plantilla Nexo BP1.');
     throw error;
   }
+  if (config.template === undefined) config.template = path.resolve(root, 'connectors', 'idea', 'Nexo-BP1.xml');
   if (typeof config.installation !== 'string' || !path.isAbsolute(config.installation) ||
       typeof config.template !== 'string' || !path.isAbsolute(config.template)) {
     throw Error('Configura rutas absolutas para IDEA y la plantilla local BP1.');

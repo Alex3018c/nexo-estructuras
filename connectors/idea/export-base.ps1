@@ -12,8 +12,10 @@ function Confirm-Value($actual,$expected,[double]$tolerance,[string]$label) {
  }
 }
 
-$templateHash=(Get-FileHash -LiteralPath $Plantilla).Hash
-if($templateHash -ne '9AE08B5EC92D29B9038778FB01BEECBFB6C6DFF08EA169098FE3D9BDF5C72267') {
+$templateBytes=[IO.File]::ReadAllBytes($Plantilla)
+$templateHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($templateBytes))
+$nexo = $templateHash -eq '1B55974F58538ABEF90248E6644104FDCDC0D59F2E437AAA109958196D9AA48B'
+if(!$nexo -and $templateHash -ne '9AE08B5EC92D29B9038778FB01BEECBFB6C6DFF08EA169098FE3D9BDF5C72267') {
  throw 'La plantilla local BP1 no coincide con la copia verificada.'
 }
 $ideaVersion=(Get-Item -LiteralPath (Join-Path $folder 'IdeaRS.ConnectionLink.dll')).VersionInfo.ProductVersion
@@ -83,12 +85,21 @@ function Write-BaseProject([string]$directory) {
  $file=Join-Path $directory $(if($full){'reforzada.ideaCon'}elseif($starter){'columna-SIN-PLACA.ideaCon'}else{'placa-base-U1.ideaCon'})
 
  $null=New-Item -ItemType Directory -Path $work,$verify
- $archive::ExtractProjectToDir($Plantilla,$work)
- $sourceData=Join-Path $work 'ModelerData/Data.wsCon'
+ if($nexo){
+  $sourceData=Join-Path $directory 'Nexo-BP1.xml'
+  [IO.File]::WriteAllBytes($sourceData,$templateBytes)
+  $type=$reader.GetMethods() | Where-Object Name -eq ReadConnectionData | Select-Object -First 1 -ExpandProperty ReturnType
+  $serializer=[Runtime.Serialization.DataContractSerializer]::new($type)
+  $stream=[IO.MemoryStream]::new($templateBytes,$false)
+  try{$project=$serializer.ReadObject($stream)}finally{$stream.Dispose()}
+ }else{
+  $archive::ExtractProjectToDir($Plantilla,$work)
+  $sourceData=Join-Path $work 'ModelerData/Data.wsCon'
+  $project=$reader::ReadConnectionData($sourceData)
+ }
  $operationPath="//*[local-name()='OpCommands']"
  $before=[xml](Get-Content -LiteralPath $sourceData -Raw)
  $beforePlate=$before.SelectSingleNode($operationPath)
- $project=$reader::ReadConnectionData($sourceData)
  $joint=@($project.Connections.Values)[0]
  $profile=@($project.CrossSection.Values)[0]
  $beam=@($joint.Beams.Values)[0]
