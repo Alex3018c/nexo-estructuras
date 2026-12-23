@@ -1,4 +1,4 @@
-# Estado técnico en v0.28.0
+# Estado técnico en v0.28.1
 
 ## Mapa de trabajo
 
@@ -13,9 +13,13 @@
 
 Lee [arquitectura](../docs/arquitectura.md), [formato](../docs/formato.md) y [prioridades](../docs/hoja-de-ruta.md). La documentación de entregas anteriores es histórica. Contrasta cualquier discrepancia con el código y las pruebas.
 
+## IDEA Connection
+
+La [plantilla Nexo BP1](../docs/plantilla-idea.md) está incluida en connectors/idea. Prueba con `node --test tests/idea-template.test.js tests/idea-base-export.test.js`. La relectura local se verificó con seis entradas R4 y Connection 26.1.0.5973. Quedan pendientes la apertura gráfica y el cálculo de esas nuevas copias.
+
 ## Punto de reanudación
 
-La fase 3.3.4.2 integra momentos por franjas en macizas rectangulares. La referencia anterior al empaquetado fue de 534 pruebas automatizadas. Para aislar el módulo ejecuta `node --test tests/rc-slabs.test.js tests/slab-strips.test.js`. Para otros flujos están los ejemplos galpon-placas-base.estruct y acero-cuatro-plantas.estruct.
+La fase 3.3.4.2 integra momentos por franjas en macizas rectangulares. La referencia anterior al empaquetado fue de 536 pruebas automatizadas. Para aislar el módulo ejecuta `node --test tests/rc-slabs.test.js tests/slab-strips.test.js`. Para otros flujos están los ejemplos galpon-placas-base.estruct y acero-cuatro-plantas.estruct.
 
 1. Repetir desde el navegador el flujo completo con una copia de examples/losas-mixtas-0.20.estruct. En el ensayo se usaron P1 de 140 mm y P2 de 200 mm, con U junto con L en S y R2. Revisar explícitamente la cobertura de U en la copia. Estos supuestos son exclusivos del piloto.
 2. Ejecutar estáticas verificadas de ETABS con pasos 0,50, 0,25, 0,125 y 0,1053 m, cambiando solo malla y metadatos. Los trabajos antiguos sin valores por vértice requieren repetición. En Macizas elegir **Contrastar franjas en SAFE**. Comprobar que los resultados se invaliden al editar entradas.

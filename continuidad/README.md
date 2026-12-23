@@ -1,4 +1,4 @@
-# Nexo Estructuras 0.28.0 · Empieza aquí
+# Nexo Estructuras 0.28.1 · Empieza aquí
 
 Este directorio sirve para retomar el proyecto con cualquier editor o asistente. La raíz del código contiene package.json y AGENTS.md. El ZIP de desarrollo incluye además Nexo.bundle con el historial público y el identificador de la revisión en REVISION.txt.
 
@@ -18,7 +18,7 @@ node --test tests/*.test.js
 node scripts/launch-nexo.js --sin-navegador
 ```
 
-Comprueba que HEAD coincida con REVISION.txt. Abre http://127.0.0.1:4173 y detén el servidor con Ctrl+C. Si prefieres obtener el código en línea, usa `git clone https://github.com/Alex3018c/nexo-estructuras.git` y crea una rama desde v0.28.0. Al clonar el bundle, origin apunta al archivo local. Para contrastar con GitHub añade `git remote add github https://github.com/Alex3018c/nexo-estructuras.git` y ejecuta `git fetch github`. Comprueba los cambios de main antes de integrar.
+Comprueba que HEAD coincida con REVISION.txt. Abre http://127.0.0.1:4173 y detén el servidor con Ctrl+C. Si prefieres obtener el código en línea, usa `git clone https://github.com/Alex3018c/nexo-estructuras.git` y crea una rama desde v0.28.1. Al clonar el bundle, origin apunta al archivo local. Para contrastar con GitHub añade `git remote add github https://github.com/Alex3018c/nexo-estructuras.git` y ejecuta `git fetch github`. Comprueba los cambios de main antes de integrar.
 
 ## Entregar el contexto
 
@@ -26,4 +26,4 @@ Abre la raíz del proyecto como espacio de trabajo y pega [el mensaje de inicio]
 
 ## Integraciones opcionales
 
-Usa Windows con PowerShell 7 y licencias independientes. Configura la ruta de ETABS en ETABS-local.txt o NEXO_ETABS_PATH. Ejecuta Diagnosticar-ETABS.cmd y verifica la versión antes de analizar. Para SAFE cierra previamente los modelos guardados. Para IDEA configura installation y template en results-local/idea-local.json según [el catálogo](../docs/catalogo-conexiones.md). Se necesita una plantilla compatible con la huella verificada. Los programas, licencias, plantillas propietarias, proyectos privados y cálculos locales quedan fuera de la entrega. Si faltan, continúa con pruebas simuladas y registra qué falta validar.
+Usa Windows con PowerShell 7 y licencias independientes. Configura la ruta de ETABS en ETABS-local.txt o NEXO_ETABS_PATH. Ejecuta Diagnosticar-ETABS.cmd y verifica la versión antes de analizar. Para SAFE cierra previamente los modelos guardados. Para IDEA configura installation en results-local/idea-local.json. Usa la [plantilla Nexo BP1](../docs/plantilla-idea.md) sin la clave template. Los programas, licencias, plantillas propietarias, proyectos privados y cálculos locales quedan fuera de la entrega. Si faltan, continúa con pruebas simuladas y registra qué falta validar.
