@@ -1,4 +1,4 @@
-# Nexo Estructuras 0.28.1 · Empieza aquí
+# Nexo Estructuras 0.29.0 · Empieza aquí
 
 Este directorio sirve para retomar el proyecto con cualquier editor o asistente. La raíz del código contiene package.json y AGENTS.md. El ZIP de desarrollo incluye además Nexo.bundle con el historial público y el identificador de la revisión en REVISION.txt.
 
@@ -18,7 +18,7 @@ node --test tests/*.test.js
 node scripts/launch-nexo.js --sin-navegador
 ```
 
-Comprueba que HEAD coincida con REVISION.txt. Abre http://127.0.0.1:4173 y detén el servidor con Ctrl+C. Si prefieres obtener el código en línea, usa `git clone https://github.com/Alex3018c/nexo-estructuras.git` y crea una rama desde v0.28.1. Al clonar el bundle, origin apunta al archivo local. Para contrastar con GitHub añade `git remote add github https://github.com/Alex3018c/nexo-estructuras.git` y ejecuta `git fetch github`. Comprueba los cambios de main antes de integrar.
+Comprueba que HEAD coincida con REVISION.txt. Abre http://127.0.0.1:4173 y detén el servidor con Ctrl+C. Si prefieres obtener el código en línea, usa `git clone https://github.com/Alex3018c/nexo-estructuras.git` y crea una rama desde v0.29.0. Al clonar el bundle, origin apunta al archivo local. Para contrastar con GitHub añade `git remote add github https://github.com/Alex3018c/nexo-estructuras.git` y ejecuta `git fetch github`. Comprueba los cambios de main antes de integrar.
 
 ## Entregar el contexto
 

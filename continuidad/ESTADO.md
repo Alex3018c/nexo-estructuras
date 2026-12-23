@@ -1,4 +1,4 @@
-# Estado técnico en v0.28.1
+# Estado técnico en v0.29.0
 
 ## Mapa de trabajo
 
@@ -19,6 +19,10 @@ La [plantilla Nexo BP1](../docs/plantilla-idea.md) está incluida en connectors/
 
 ## Punto de reanudación
 
+La versión 0.29.0 añade búsqueda con Ctrl+K y diseño por paño. Consulta [losas nervadas](../docs/losas-nervadas.md) y [steel deck](../docs/steel-deck.md). En el ejemplo mixto abre Revisión y diseño, elige losas y selecciona DECK_E para comparar el catálogo. La plantilla BP1 de 0.28.1 se conserva.
+
+## Referencias de macizas
+
 La fase 3.3.4.2 integra momentos por franjas en macizas rectangulares. La referencia anterior al empaquetado fue de 536 pruebas automatizadas. Para aislar el módulo ejecuta `node --test tests/rc-slabs.test.js tests/slab-strips.test.js`. Para otros flujos están los ejemplos galpon-placas-base.estruct y acero-cuatro-plantas.estruct.
 
 1. Repetir desde el navegador el flujo completo con una copia de examples/losas-mixtas-0.20.estruct. En el ensayo se usaron P1 de 140 mm y P2 de 200 mm, con U junto con L en S y R2. Revisar explícitamente la cobertura de U en la copia. Estos supuestos son exclusivos del piloto.
@@ -26,4 +30,4 @@ La fase 3.3.4.2 integra momentos por franjas en macizas rectangulares. La refere
 3. Referencia nativa de ETABS 23.3.2.4670 en P1. Las dos últimas mallas pasaron 24 comparaciones de franjas. El pico M22 de esquina pasó de −20,46 a −22,95 kN·m/m y requiere revisión local. En P2 se contrastó el reparto de membrana. SAFE 23.3.2 usó submodelos con vigas y columnas y extremos idealizados, mallas de 0,50 y 0,25 m, reacciones R2 de 339,264 y 282,368 kN y acero máximo requerido de 252 y 360 mm²/m respectivamente. El centro de la franja SB2 en P1 dio 6,207 en ETABS y 5,377 kN·m/m en SAFE. Registrar diferencias y separar flexión y torsión. La interfaz se probó por reproducción de resultados. Falta el recorrido nativo completo desde el botón.
 4. Registrar revisión, hash de entrada, versiones, mallas, unidades, condiciones de apoyo, tolerancias y diferencias en results-local/. Los umbrales numéricos de comparación de franjas son el mayor entre 5 % y 0,25 kN·m/m para momentos o 5 mm²/m para acero. No constituyen aceptación normativa.
 
-Después se propone abordar losas nervadas y aligeradas, y posteriormente deck. Revisar continuidad entre paños y concentraciones locales antes de ampliar el alcance. Las verificaciones de software no habilitan el uso de un detalle en obra.
+Revisar continuidad entre paños y concentraciones locales antes de ampliar el alcance. Las verificaciones de software no habilitan el uso de un detalle en obra.
